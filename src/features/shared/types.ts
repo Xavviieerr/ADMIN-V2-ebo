@@ -8,7 +8,7 @@ export type FigureInfoStage =
   | "metadata"
   | "preview";
 
-export type PlaceInfoStage = "basicInfo" | "history" | "metadata" | "preview";
+export type PlaceInfoStage = "basicInfo" | "location" | "business" | "preview";
 
 // Re-export users-specific types from their canonical location
 export type { UserStats } from "@/features/users/types";

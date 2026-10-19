@@ -8,10 +8,10 @@ import ModalLayout from "@/features/shared/modal-layout";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import { tokenStorage } from "@/features/auth/utils/tokenStorage";
-import type { OwnershipClaim } from "../model/types";
-import { approveClaim, fetchClaims, rejectClaim } from "../api/places";
-import { getPlaceErrorMessage } from "../api/errors";
-import { PLACE_VALIDATION_EN, validateReason } from "../model/validation";
+import type { OwnershipClaim } from "../../model/types";
+import { approveClaim, fetchClaims, rejectClaim } from "../../api/places";
+import { getPlaceErrorMessage } from "../../api/errors";
+import { PLACE_VALIDATION_EN, validateReason } from "../../model/validation";
 
 // Ownership-claims queue scoped to one business profile. Claims attach to
 // profiles (verified), so this section only renders with a profile id and

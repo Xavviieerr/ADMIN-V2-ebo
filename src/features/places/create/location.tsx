@@ -4,145 +4,114 @@ import React from "react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useAddPlaceDraft } from "./context";
+import FieldError, { type FieldErrors } from "./field-error";
 
-const LocationForm = () => {
+// Location fields mirror the verified POST /places contract exactly:
+// city, state, country, address, latitude, longitude. Nothing else is
+// collected because the backend whitelist-DTO rejects unknown keys.
+const LocationForm = ({ errors = {} }: { errors?: FieldErrors }) => {
   const { location: formData, setLocation: setFormData } = useAddPlaceDraft();
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
 
   return (
-    <div className=" flex flex-col px-8 py-6 bg-gray-txt-100 rounded-md w-full h-fit">
-      <div className="flex items-center gap-3 text-base font-medium">
-        <div className="h-3 w-3 rounded-full bg-yellow-600" />
-        <h2>Location Details</h2>
+    <div className="flex flex-col w-full gap-4">
+      <div className="grid md:grid-cols-2 grid-cols-1 gap-4 w-full">
+      <div className="flex flex-col gap-2 w-full">
+        <label htmlFor="city">{t("places.form.cityLabel", "City")}</label>
+        <input
+          type="text"
+          id="city"
+          placeholder={t("places.form.cityPh", "Select city")}
+          value={formData.city}
+          onChange={(e) =>
+            setFormData({ ...formData, city: e.target.value })
+          }
+          className="input"
+        />
       </div>
 
-      <div className="flex flex-col w-full mt-6 gap-4">
-        {/* State */}
+      <div className="flex flex-col gap-2 w-full">
+        <label htmlFor="state">{t("places.form.stateLabel", "State")}</label>
+        <input
+          type="text"
+          id="state"
+          placeholder={t("places.form.statePh", "Select state")}
+          value={formData.state}
+          onChange={(e) =>
+            setFormData({ ...formData, state: e.target.value })
+          }
+          className="input"
+        />
+      </div>
+      </div>
+
+      <div className="grid md:grid-cols-2 grid-cols-1 gap-4 w-full">
+      <div className="flex flex-col gap-2 w-full">
+        <label htmlFor="country">{t("places.form.countryLabel", "Country")}</label>
+        <input
+          type="text"
+          id="country"
+          placeholder={t("places.form.countryPh", "Enter the country")}
+          value={formData.country}
+          onChange={(e) =>
+            setFormData({ ...formData, country: e.target.value })
+          }
+          className="input"
+          aria-invalid={Boolean(errors.country)}
+        />
+        <FieldError errors={errors} field="country" t={t} />
+      </div>
+
+      <div className="flex flex-col gap-2 w-full">
+        <label htmlFor="address">{t("places.form.addressLabel", "Address")}</label>
+        <input
+          type="text"
+          id="address"
+          placeholder={t("places.form.addressPh", "Enter address")}
+          value={formData.address}
+          onChange={(e) =>
+            setFormData({ ...formData, address: e.target.value })
+          }
+          className="input"
+        />
+      </div>
+      </div>
+
+      {/* Coordinates are optional, but when present must be numeric —
+          the backend rejects non-numeric strings. */}
+      <div className="flex items-center gap-4 w-full">
         <div className="flex flex-col gap-2 w-full">
-          <label htmlFor="state">{t("places.form.stateLabel", "State")}</label>
+          <label htmlFor="lat">{t("places.form.latLabel", "Latitude")}</label>
           <input
             type="text"
-            id="state"
-            placeholder={t("places.form.statePh", "Enter the state")}
-            value={formData.state}
+            id="lat"
+            inputMode="decimal"
+            placeholder={t("places.form.latPh", "Enter coordinates")}
+            value={formData.lat}
             onChange={(e) =>
-              setFormData({ ...formData, state: e.target.value })
+              setFormData({ ...formData, lat: e.target.value })
             }
             className="input"
+            aria-invalid={Boolean(errors.latitude)}
           />
+          <FieldError errors={errors} field="latitude" t={t} />
         </div>
-
         <div className="flex flex-col gap-2 w-full">
-          <label htmlFor="lga">L.G.A</label>
-          <select
-            onChange={(e) => setFormData({ ...formData, LGA: e.target.value })}
-            id="lga"
-            className="input h-12"
-          >
-            {["Warri"].map((lga) => (
-              <option
-                key={lga}
-                value={lga}
-                className="text-white bg-secondary-bg"
-              >
-                {lga}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="flex flex-col gap-2 w-full">
-          <label htmlFor="province">Province</label>
-          <select
-            onChange={(e) =>
-              setFormData({ ...formData, province: e.target.value })
-            }
-            id="province"
-            className="input h-12"
-          >
-            {["Agabrho"].map((province) => (
-              <option
-                key={province}
-                value={province}
-                className="text-white bg-secondary-bg"
-              >
-                {province}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Coord */}
-        <div className="flex items-center gap-4 w-full">
-          <div className="flex flex-col gap-2 w-full">
-            <label htmlFor="long">{t("places.form.longLabel", "Longitude")}</label>
-            <input
-              type="text"
-              id="long"
-              placeholder={t("places.form.longPh", "Enter longitude")}
-              value={formData.long}
-              onChange={(e) =>
-                setFormData({ ...formData, long: e.target.value })
-              }
-              className="input"
-            />
-          </div>
-          <div className="flex flex-col gap-2 w-full">
-            <label htmlFor="lat">{t("places.form.latLabel", "Latitude")}</label>
-            <input
-              type="text"
-              id="lat"
-              placeholder={t("places.form.latPh", "Enter latitude")}
-              value={formData.lat}
-              onChange={(e) =>
-                setFormData({ ...formData, lat: e.target.value })
-              }
-              className="input"
-            />
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-2 w-full">
-          <label htmlFor="city">{t("places.form.cityLabel", "City")}</label>
+          <label htmlFor="long">{t("places.form.longLabel", "Longitude")}</label>
           <input
             type="text"
-            id="city"
-            placeholder={t("places.form.cityPh", "Enter the city")}
-            value={formData.city}
+            id="long"
+            inputMode="decimal"
+            placeholder={t("places.form.longPh", "Enter coordinates")}
+            value={formData.long}
             onChange={(e) =>
-              setFormData({ ...formData, city: e.target.value })
+              setFormData({ ...formData, long: e.target.value })
             }
             className="input"
+            aria-invalid={Boolean(errors.longitude)}
           />
-        </div>
-
-        <div className="flex flex-col gap-2 w-full">
-          <label htmlFor="country">{t("places.form.countryLabel", "Country")}</label>
-          <input
-            type="text"
-            id="country"
-            placeholder={t("places.form.countryPh", "Enter the country")}
-            value={formData.country}
-            onChange={(e) =>
-              setFormData({ ...formData, country: e.target.value })
-            }
-            className="input"
-          />
-        </div>
-
-        <div className="flex flex-col gap-2 w-full">
-          <label htmlFor="address">{t("places.form.addressLabel", "Address")}</label>
-          <input
-            type="text"
-            id="address"
-            placeholder={t("places.form.addressPh", "Enter the street address")}
-            value={formData.address}
-            onChange={(e) =>
-              setFormData({ ...formData, address: e.target.value })
-            }
-            className="input"
-          />
+          <FieldError errors={errors} field="longitude" t={t} />
         </div>
       </div>
     </div>

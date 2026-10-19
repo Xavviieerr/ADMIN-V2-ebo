@@ -5,10 +5,11 @@ import React from "react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 
-export type DetailTab = "overview" | "related" | "reviews" | "claims";
+export type DetailTab = "overview" | "related" | "reviews";
 
 // Tab bar for the detail workspace. Tab state lives in ?tab= so it survives
-// refresh and is shareable. Reviews/claims tabs only render with a profile.
+// refresh and is shareable. Reviews tab only renders with a profile. Claims
+// are moderated from the centralized /guonopedia/places/claims queue.
 const DetailTabs = ({
   active,
   placeId,
@@ -26,7 +27,6 @@ const DetailTabs = ({
     { value: "overview", label: t("places.detail.tabOverview", "Overview") },
     { value: "related", label: t("places.detail.tabRelated", "Related") },
     { value: "reviews", label: t("places.detail.tabReviews", "Reviews"), disabled: !hasProfile },
-    { value: "claims", label: t("places.detail.tabClaims", "Claims"), disabled: !hasProfile },
   ];
 
   const goTo = (value: DetailTab) => {
@@ -34,7 +34,11 @@ const DetailTabs = ({
   };
 
   return (
-    <div className="flex items-center gap-2 w-full overflow-x-auto custom-scrollbar" role="tablist" aria-label="Place detail sections">
+    <div
+      className="flex items-center gap-2 w-full overflow-x-auto custom-scrollbar sticky top-0 z-10 bg-[#18191f]/95 backdrop-blur py-2"
+      role="tablist"
+      aria-label="Place detail sections"
+    >
       {tabs.map((tab) => (
         <button
           key={tab.value}

@@ -10,21 +10,25 @@ export type ValidationErrors<T> = Partial<Record<keyof T, string>>;
 // English fallbacks for validation keys (used as `t(key, fallback)` so a
 // missing/slow locale never surfaces a raw key).
 export const PLACE_VALIDATION_EN: Record<string, string> = {
-  "places.validation.nameRequired": "Place name is required",
-  "places.validation.nameMin": "Place name must be at least 2 characters",
+  "places.validation.nameRequired": "Name is required",
+  "places.validation.nameMin": "Minimum length not met",
   "places.validation.descriptionRequired": "Description is required",
-  "places.validation.descriptionMin": "Description must be at least 10 characters",
-  "places.validation.typeRequired": "Place type is required",
+  "places.validation.descriptionMin": "Minimum length not met",
+  "places.validation.typeRequired": "This field is required",
   "places.validation.categoryRequired": "Business category is required when a profile is provided",
-  "places.validation.emailInvalid": "Business email must be a valid email address",
-  "places.validation.websiteInvalid": "Website must be a valid URL",
-  "places.validation.latInvalid": "Latitude must be a valid number",
-  "places.validation.longInvalid": "Longitude must be a valid number",
-  "places.validation.timeInvalid": "Opening hours must use HH:MM time format",
+  "places.validation.emailInvalid": "Enter a valid email",
+  "places.validation.websiteInvalid": "Enter a valid URL",
+  "places.validation.latInvalid": "Enter valid coordinates",
+  "places.validation.longInvalid": "Enter valid coordinates",
+  "places.validation.latRange": "Latitude must be between -90 and 90",
+  "places.validation.longRange": "Longitude must be between -180 and 180",
+  "places.validation.timeInvalid": "Invalid opening hours",
   "places.validation.dayInvalid": "Opening hours contains an invalid day",
   "places.validation.hoursIncomplete": "Each open day needs both opening and closing times",
-  "places.validation.reasonRequired": "A reason is required",
-  "places.validation.genericRequired": "Please fill in all required fields",
+  "places.validation.reasonRequired": "Reason is required",
+  "places.validation.countryRequired": "Country is required",
+  "places.validation.genericRequired": "Complete all required fields",
+  "places.validation.imageInvalid": "Invalid Image Format",
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -106,4 +110,50 @@ export function validateBusinessProfile(
 export function validateReason(reason: string | undefined): string | null {
   if (!reason?.trim()) return "places.validation.reasonRequired";
   return null;
+}
+
+/**
+ * Backend rule (verified live): when `location` is present, `country` is
+ * required — anything else (city/lat/long alone) 400s with
+ * "country must be a string". Location itself stays optional.
+ */
+export function validateLocationCountry(location: {
+  city?: string;
+  state?: string;
+  country?: string;
+  address?: string;
+  lat?: string;
+  long?: string;
+}): string | null {
+  const others = [location.city, location.state, location.address, location.lat, location.long].some(
+    (v) => (v ?? "").trim() !== "",
+  );
+  if (others && (location.country ?? "").trim() === "") return "places.validation.countryRequired";
+  return null;
+}
+
+/**
+ * Geographic range guard. The backend 500s on out-of-range coordinates
+ * instead of 400ing, so the client must refuse them first. Empty values
+ * are allowed (location fields are optional); non-numeric strings are
+ * handled by validatePlaceRecord.
+ */
+export function validateCoordinateRange(
+  lat: string | undefined | null,
+  long: string | undefined | null,
+): { latitude?: string; longitude?: string } {
+  const errors: { latitude?: string; longitude?: string } = {};
+  const latTrim = (lat ?? "").trim();
+  const longTrim = (long ?? "").trim();
+  if (latTrim !== "") {
+    const num = Number(latTrim);
+    if (!Number.isNaN(num) && (num < -90 || num > 90))
+      errors.latitude = "places.validation.latRange";
+  }
+  if (longTrim !== "") {
+    const num = Number(longTrim);
+    if (!Number.isNaN(num) && (num < -180 || num > 180))
+      errors.longitude = "places.validation.longRange";
+  }
+  return errors;
 }

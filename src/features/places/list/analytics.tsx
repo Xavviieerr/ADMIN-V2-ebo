@@ -1,7 +1,7 @@
 import React from "react";
 import { LocaleWrapper, PermissionGate } from "@/features/shared";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Gavel } from "lucide-react";
 
 import type { PlaceStats } from "@/features/places/model/types";
 
@@ -66,12 +66,24 @@ const PlacesAnalytics = ({ stats }: { stats: PlaceStats | null }) => {
           </p>
         </div>
 
-        <PermissionGate permission="create_place">
-          <Link href="/guonopedia/places/add" className="primary-btn flex items-center gap-2">
-            <Plus size={18} />
-            <LocaleWrapper item="common.addPlace" fallback="Add Place" />
-          </Link>
-        </PermissionGate>
+        <div className="flex items-center gap-3 max-sm:flex-col max-sm:items-stretch">
+          <PermissionGate permission="moderate_place">
+            <Link
+              href="/guonopedia/places/claims"
+              className="secondary-btn flex items-center gap-2"
+            >
+              <Gavel size={18} strokeWidth={1.4} />
+              <LocaleWrapper item="common.claims" fallback="Claims" />
+            </Link>
+          </PermissionGate>
+
+          <PermissionGate permission="create_place">
+            <Link href="/guonopedia/places/add" className="primary-btn flex items-center gap-2">
+              <Plus size={18} />
+              <LocaleWrapper item="common.addPlace" fallback="Add Place" />
+            </Link>
+          </PermissionGate>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-8">

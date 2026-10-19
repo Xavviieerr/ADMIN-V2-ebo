@@ -174,6 +174,13 @@ export type OwnershipClaim = {
   updatedAt?: string;
   businessProfile?: { id: string; phoneNumber?: string | null; email?: string | null };
   user?: { id: string; email?: string; username?: string };
+  /**
+   * GET /places/claims currently returns only `businessProfileId` — no place
+   * reference. This optional field is typed so that if/when the backend
+   * embeds the owning place, the UI shows it automatically (and links to it)
+   * without a code change. It is never synthesized client-side.
+   */
+  place?: { id: string; name?: string | null } | null;
 };
 
 export type ClaimsPage = {

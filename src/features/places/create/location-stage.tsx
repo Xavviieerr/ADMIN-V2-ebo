@@ -9,6 +9,7 @@ import LocationForm from "./location";
 import { type FieldErrors } from "./field-error";
 import { useAddPlaceDraft } from "./context";
 import { PLACE_VALIDATION_EN, validateCoordinateRange, validateLocationCountry, validatePlaceRecord } from "../model/validation";
+import { placeStageHref } from "../model/routes";
 
 const LocationStage = ({ stage }: { stage: string }) => {
   const router = useRouter();
@@ -42,8 +43,8 @@ const LocationStage = ({ stage }: { stage: string }) => {
     setErrors({});
     router.push(
       basic.type === "business"
-        ? `/guonopedia/places/add?stage=business`
-        : `/guonopedia/places/add`,
+        ? placeStageHref("business")
+        : placeStageHref(),
     );
   };
 

@@ -4,11 +4,12 @@
 // excluded — the backend has no fields for them.
 
 import type { CreatePlaceInput } from "../api/places";
+import type { PlaceDetail } from "./types";
 import type {
   PlaceBasicDraft,
   PlaceLocationDraft,
   PlaceProfileDraft,
-} from "../create/context";
+} from "./draft";
 
 function cleanString(value: string | undefined | null): string | undefined {
   const trimmed = value?.trim();
@@ -73,4 +74,74 @@ export function buildPlaceCreatePayload(
   }
 
   return payload;
+}
+
+/** Editable subset of a place record (business profile is owner-controlled). */
+export type PlaceEditDraft = {
+  name: string;
+  description: string;
+  type: string;
+  city: string;
+  state: string;
+  country: string;
+  address: string;
+  lat: string;
+  long: string;
+  tags: string[];
+  coverImage: string;
+  images: string[];
+};
+
+/** Build the edit draft from a detail payload, preserving blank state. */
+export function createPlaceEditDraft(data: PlaceDetail): PlaceEditDraft {
+  return {
+    name: data.name ?? "",
+    description: data.description ?? "",
+    type: data.type ?? "",
+    city: data.location?.city ?? "",
+    state: data.location?.state ?? "",
+    country: data.location?.country ?? "",
+    address: data.location?.address ?? "",
+    lat:
+      data.location?.latitude === null || data.location?.latitude === undefined
+        ? ""
+        : String(data.location.latitude),
+    long:
+      data.location?.longitude === null || data.location?.longitude === undefined
+        ? ""
+        : String(data.location.longitude),
+    tags: data.tags ?? [],
+    coverImage: data.coverImage ?? "",
+    images: data.images ?? [],
+  };
+}
+
+/**
+ * PATCH payload for the supported place-record fields.
+ *
+ * Location coordinates are sent as numbers; blank fields are omitted (and a
+ * blank cover image is explicitly nulled) rather than sent as empty strings.
+ */
+export function buildPlaceUpdatePayload(
+  draft: PlaceEditDraft,
+): Partial<Omit<CreatePlaceInput, "businessProfile">> {
+  const lat = draft.lat.trim() === "" ? undefined : Number(draft.lat);
+  const long = draft.long.trim() === "" ? undefined : Number(draft.long);
+
+  return {
+    name: draft.name.trim(),
+    description: draft.description.trim(),
+    type: draft.type,
+    location: {
+      ...(draft.city.trim() ? { city: draft.city.trim() } : {}),
+      ...(draft.state.trim() ? { state: draft.state.trim() } : {}),
+      ...(draft.country.trim() ? { country: draft.country.trim() } : {}),
+      ...(draft.address.trim() ? { address: draft.address.trim() } : {}),
+      ...(lat !== undefined ? { latitude: lat } : {}),
+      ...(long !== undefined ? { longitude: long } : {}),
+    },
+    tags: draft.tags,
+    coverImage: draft.coverImage.trim() || null,
+    images: draft.images,
+  };
 }

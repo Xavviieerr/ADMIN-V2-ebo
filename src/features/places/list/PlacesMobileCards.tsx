@@ -8,6 +8,7 @@ import { StatusCard } from "@/features/shared";
 import type { PlaceListItem } from "../model/types";
 import { placeTypeLabel } from "../model/filter-options";
 import { useClearFilters } from "./useClearFilters";
+import { placeDetailHref } from "../model/routes";
 
 // Mobile cards (mirrors the desktop table content).
 const PlacesMobileCards: React.FC<{ items: PlaceListItem[] }> = ({ items }) => {
@@ -36,7 +37,7 @@ const PlacesMobileCards: React.FC<{ items: PlaceListItem[] }> = ({ items }) => {
         {items.map((item) => (
           <Link
             key={item.id}
-            href={`/guonopedia/places/${item.id}`}
+            href={placeDetailHref(item.id)}
             className="lg:hidden bg-[#1E1E1E] rounded-lg border border-white/10 p-4 space-y-3 hover:bg-[#2a2a2a]/50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <div className="flex items-start justify-between">

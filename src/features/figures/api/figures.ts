@@ -41,7 +41,7 @@ export async function fetchFiguresStats(token: ApiToken): Promise<FigureStats | 
 
 export async function fetchFiguresList(params: ListFiguresParams, token: ApiToken): Promise<FiguresPage> {
   return apiGet<FiguresPage>(
-    buildFiguresQuery({ limit: 10, sortBy: "fullName", sortDir: "ASC", ...params }),
+    buildFiguresQuery({ limit: 10, sortBy: "createdAt", sortDir: "ASC", ...params }),
     token,
     "Failed to fetch figures",
   );

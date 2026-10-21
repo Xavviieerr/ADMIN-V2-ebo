@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 
 import type { FigureStats } from "@/features/figures/model/types";
+import { FIGURES_ADD_PATH } from "../model/routes";
 
 const STATS = [
   {
@@ -53,7 +54,7 @@ const FiguresAnalytics = ({ stats }: { stats: FigureStats | null }) => {
         </div>
 
         <PermissionGate permission="create_figure">
-          <Link href="/guonopedia/figures/add" className="primary-btn flex items-center gap-2">
+          <Link href={FIGURES_ADD_PATH} className="primary-btn flex items-center gap-2">
             <Plus size={18} />
             <LocaleWrapper item="common.addFigure" fallback="Add Figure" />
           </Link>

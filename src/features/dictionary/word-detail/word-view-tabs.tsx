@@ -11,7 +11,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 const Tabs = () => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
-  const { tab, setTab, lang, setLang } = useSingleWordView();
+  const { tab, setTab } = useSingleWordView();
   const { setSenseView } = useSingleWordSenseContext();
   const { setReviewView } = useSingleWordReviewContext();
 
@@ -40,33 +40,6 @@ const Tabs = () => {
           </button>
         )}
       </PermissionGate>
-
-      {tab === "translations" && (
-        <div className="flex flex-col gap-2 max-md:w-full">
-          <label htmlFor="translation-lang" className="text-sm">
-            {t("common.dictionary.translationLanguage", "Translation language")}
-          </label>
-          <select
-            value={lang}
-            onChange={(e) => setLang(e.target.value as "English" | "Korean")}
-            id="translation-lang"
-            className="input h-12 w-fit text-sm capitalize bg-secondary-bg max-md:w-full"
-          >
-          {[
-            { value: "English", label: t("common.dictionary.englishLang", "English") },
-            { value: "Korean", label: t("common.dictionary.koreanLang", "Korean") },
-          ].map((lang) => (
-            <option
-              key={lang.value}
-              value={lang.value}
-              className="text-white bg-secondary-bg capitalize"
-            >
-              {lang.label}
-            </option>
-          ))}
-        </select>
-        </div>
-      )}
 
       {tab === "reviews" && (
         <button

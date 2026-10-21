@@ -6,6 +6,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import PlayAudioButton from "@/features/dictionary/word-detail/play-audio";
+import TranslatingFrom from "@/features/dictionary/word-detail/forms/shared/TranslatingFrom";
 import { SenseData } from "@/features/dictionary/lib";
 import { getPOS } from "@/helpers";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -17,9 +18,20 @@ type SenseCardMetaProps = {
 	data: SenseData;
 	setData: React.Dispatch<React.SetStateAction<SenseData>>;
 	ota: string;
+	/** The sense being translated, shown as reference labels above each field. */
+	source?: SenseData;
+	/** Short language tag for the reference labels, e.g. "ENG". */
+	sourceLang?: string;
 };
 
-const SenseCardMeta = ({ lang, data, setData, ota }: SenseCardMetaProps) => {
+const SenseCardMeta = ({
+	lang,
+	data,
+	setData,
+	ota,
+	source,
+	sourceLang,
+}: SenseCardMetaProps) => {
 	const { locale } = useLocale();
 	const { t } = useTranslation(locale);
 	const posDropdownRef = useRef<HTMLDivElement>(null);
@@ -61,7 +73,9 @@ const SenseCardMeta = ({ lang, data, setData, ota }: SenseCardMetaProps) => {
 			</div>
 
       <div className="flex flex-col w-full gap-5">
-        <div className="w-full">
+        <div className="flex flex-col gap-2 w-full">
+          <TranslatingFrom value={source?.headWord} sourceLang={sourceLang} />
+
           {lang === "urh" && (
             <p className="input text-gray-txt-50 w-full">{ota}</p>
           )}
@@ -154,6 +168,8 @@ const SenseCardMeta = ({ lang, data, setData, ota }: SenseCardMetaProps) => {
           */}
 				</div>
 
+				<div className="mt-5 flex flex-col gap-2">
+					<TranslatingFrom value={source?.partOfSpeech} sourceLang={sourceLang} />
 				<div
 					ref={posDropdownRef}
 					role="button"
@@ -171,7 +187,7 @@ const SenseCardMeta = ({ lang, data, setData, ota }: SenseCardMetaProps) => {
 							setShowPosOptions(false);
 						}
 					}}
-					className="flex items-center justify-between gap-4 min-w-30 w-full mt-5 relative bg-gray-txt-100 focus:ring-1 ring-foreground-50 px-5 py-3 rounded-lg outline-none cursor-pointer"
+					className="flex items-center justify-between gap-4 min-w-30 w-full relative bg-gray-txt-100 focus:ring-1 ring-foreground-50 px-5 py-3 rounded-lg outline-none cursor-pointer"
 				>
 					<p className={data.partOfSpeech ? "capitalize" : "text-gray-txt-50"}>
 						{data.partOfSpeech ||
@@ -217,44 +233,67 @@ const SenseCardMeta = ({ lang, data, setData, ota }: SenseCardMetaProps) => {
 						</div>
 					)}
 				</div>
+				</div>
 
 				<>
 					<div className="flex flex-col gap-5 w-full mt-5">
-					<div className="flex max-md:flex-col items-stretch md:items-center gap-4">
-						<BaseInput
-							value={data.pronunciation}
-							setValue={(value) =>
-								setData({ ...data, pronunciation: value as string })
-							}
-							placeholder={t(
-								"common.dictionary.pronunciation",
-								"Pronunciation",
-							)}
-						/>
+					<div className="flex max-md:flex-col items-stretch md:items-start gap-4">
+						<div className="flex w-full flex-col gap-2">
+							<div className="min-h-4">
+								<TranslatingFrom
+									value={source?.pronunciation}
+									sourceLang={sourceLang}
+								/>
+							</div>
+							<BaseInput
+								value={data.pronunciation}
+								setValue={(value) =>
+									setData({ ...data, pronunciation: value as string })
+								}
+								placeholder={t(
+									"common.dictionary.pronunciation",
+									"Pronunciation",
+								)}
+							/>
+						</div>
 
-						<BaseInput
-							value={data.IPA}
-							setValue={(value) => setData({ ...data, IPA: value as string })}
-							placeholder={t("common.dictionary.ipa", "IPA")}
+						<div className="flex w-full flex-col gap-2">
+							<div className="min-h-4">
+								<TranslatingFrom value={source?.IPA} sourceLang={sourceLang} />
+							</div>
+							<BaseInput
+								value={data.IPA}
+								setValue={(value) => setData({ ...data, IPA: value as string })}
+								placeholder={t("common.dictionary.ipa", "IPA")}
+							/>
+						</div>
+					</div>
+
+					<div className="flex flex-col gap-2">
+						<TranslatingFrom value={source?.meaning} sourceLang={sourceLang} />
+						<BaseTextArea
+							value={data.meaning}
+							setValue={(value) => setData({ ...data, meaning: value as string })}
+							placeholder={t("common.dictionary.meaning", "Meaning of the word")}
 						/>
 					</div>
 
-					<BaseTextArea
-						value={data.meaning}
-						setValue={(value) => setData({ ...data, meaning: value as string })}
-						placeholder={t("common.dictionary.meaning", "Meaning of the word")}
-					/>
-
-					<BaseInput
-						value={data.scientificName}
-						setValue={(value) =>
-							setData({ ...data, scientificName: value as string })
-						}
-						placeholder={t(
-							"common.dictionary.scientificName",
-							"Scientific Name",
-						)}
-					/>
+					<div className="flex flex-col gap-2">
+						<TranslatingFrom
+							value={source?.scientificName}
+							sourceLang={sourceLang}
+						/>
+						<BaseInput
+							value={data.scientificName}
+							setValue={(value) =>
+								setData({ ...data, scientificName: value as string })
+							}
+							placeholder={t(
+								"common.dictionary.scientificName",
+								"Scientific Name",
+							)}
+						/>
+					</div>
 					</div>
 				</>
 		</>

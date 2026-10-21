@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
+import { FIGURES_LIST_PATH } from "../model/routes";
 
 export function useClearFilters() {
   const router = useRouter();
@@ -20,7 +21,7 @@ export function useClearFilters() {
     params.delete("category");
     params.delete("status");
     params.set("page", "1");
-    router.replace(`/guonopedia/figures?${params.toString()}`, { scroll: false });
+    router.replace(`${FIGURES_LIST_PATH}?${params.toString()}`, { scroll: false });
   }, [router, searchParams]);
 
   return { hasActiveFilter, clearAll };

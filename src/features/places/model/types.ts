@@ -223,6 +223,31 @@ export type RelatedLink = {
   createdAt?: string;
 };
 
+/**
+ * GET /places/nearby envelope is `{ data: { data, total, totalPages }, message }`
+ * (note the inner `data` array), unlike the list endpoints' `items`.
+ *
+ * The item shape could NOT be observed: the endpoint returns 500 whenever at
+ * least one approved place matches the query, so an empty result is the only
+ * response ever seen. Every field is therefore optional and the UI renders
+ * defensively until the backend is fixed and the real shape is verified.
+ */
+export type NearbyPlace = {
+  id?: string;
+  name?: string | null;
+  type?: string | null;
+  description?: string | null;
+  coverImage?: string | null;
+  location?: PlaceLocation | null;
+  businessProfile?: BusinessProfile | null;
+};
+
+export type NearbyPage = {
+  data?: NearbyPlace[];
+  total?: number;
+  totalPages?: number;
+};
+
 // List URL-filter contract (client toolbar + server feature read the same keys).
 export type PlacesToolbarFilters = {
   search: string;

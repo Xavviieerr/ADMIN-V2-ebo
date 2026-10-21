@@ -7,9 +7,11 @@ import { useRouter } from "next/navigation";
 const GoBackButton = ({
   link,
   onClick,
+  className = "text-gray-300 hover:text-white hover:bg-[#2a2a2a] px-5 py-2 rounded-lg flex items-center gap-2",
 }: {
   link?: string;
   onClick?: () => void;
+  className?: string;
 }) => {
   const router = useRouter();
 
@@ -22,7 +24,7 @@ const GoBackButton = ({
     <div className="mb-6">
       <button
         onClick={handleClick}
-        className="text-gray-300 hover:text-white hover:bg-[#2a2a2a] px-5 py-2 rounded-lg flex items-center gap-2"
+        className={className}
       >
         <ArrowLeft className="h-4 w-4" />
         <LocaleWrapper item="common.back" />

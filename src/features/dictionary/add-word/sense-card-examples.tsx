@@ -4,6 +4,7 @@ import React from "react";
 import { BaseInput } from "@/features/shared";
 import { Trash2 } from "lucide-react";
 import { SenseData } from "@/features/dictionary/lib";
+import TranslatingFrom from "@/features/dictionary/word-detail/forms/shared/TranslatingFrom";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import StagedMediaButton from "./preview/StagedMediaButton";
@@ -14,12 +15,16 @@ const SenseCardExamples = ({
   lang,
   data,
   setData,
-  urhExamples,
+  sourceExamples,
+  sourceLang,
 }: {
   lang: "urh" | "eng" | "kor";
   data: SenseData;
   setData: React.Dispatch<React.SetStateAction<SenseData>>;
-  urhExamples?: SenseData["examples"];
+  /** Examples from the sense being translated, shown above each input. */
+  sourceExamples?: SenseData["examples"];
+  /** Short language tag for the reference labels, e.g. "ENG". */
+  sourceLang?: string;
 }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
@@ -35,10 +40,12 @@ const SenseCardExamples = ({
 
       {data.examples.map((example, index) => (
         <div key={index} className="flex flex-col">
-          {urhExamples && index < urhExamples.length && (
-            <p className="font-medium text-sm text-gray-txt-50 mb-2 md:hidden">
-              URH: {urhExamples[index]?.sentence}
-            </p>
+          {sourceExamples && index < sourceExamples.length && (
+            <TranslatingFrom
+              value={sourceExamples[index]?.sentence}
+              sourceLang={sourceLang}
+              className="mb-2"
+            />
           )}
 
           <div key={index} className="flex flex-col gap-2 w-full">

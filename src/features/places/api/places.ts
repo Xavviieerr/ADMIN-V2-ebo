@@ -9,6 +9,7 @@
 
 import type {
   ClaimsPage,
+  NearbyPage,
   OwnershipClaim,
   PlaceDetail,
   PlacesPage,
@@ -59,6 +60,42 @@ export async function fetchPlacesList(params: ListPlacesParams, token: ApiToken)
 
 export async function fetchSinglePlace(token: ApiToken, id: string): Promise<PlaceDetail> {
   return apiGet<PlaceDetail>(`/places/${id}`, token, "Failed to fetch place");
+}
+
+/**
+ * GET /places/nearby — contract verified live:
+ *   latitude, longitude, radius and type are all required;
+ *   `category` is optional (omit it for "all categories");
+ *   there is NO "all types" mode (omitting `type` 500s).
+ * Envelope differs from the list endpoints: the array lives at `data.data`.
+ */
+export type NearbyPlacesParams = {
+  latitude: string;
+  longitude: string;
+  type: string;
+  radius: string;
+  category?: string;
+  page?: number;
+  limit?: number;
+};
+
+export async function fetchNearbyPlaces(
+  params: NearbyPlacesParams,
+  token: ApiToken,
+): Promise<NearbyPage> {
+  const query = new URLSearchParams();
+  query.set("latitude", params.latitude);
+  query.set("longitude", params.longitude);
+  query.set("type", params.type);
+  query.set("radius", params.radius);
+  if (params.category) query.set("category", params.category);
+  query.set("page", String(params.page ?? 1));
+  query.set("limit", String(params.limit ?? 6));
+  return apiGet<NearbyPage>(
+    `/places/nearby?${query.toString()}`,
+    token,
+    "Failed to fetch nearby places",
+  );
 }
 
 export type BusinessProfileInput = {

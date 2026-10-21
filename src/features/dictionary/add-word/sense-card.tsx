@@ -10,23 +10,45 @@ const SenseCard = ({
   lang = "urh",
   data,
   setData,
-  urhExamples,
+  source,
+  sourceLang,
 }: {
   lang?: "urh" | "eng" | "kor";
   data: SenseData;
   setData: React.Dispatch<React.SetStateAction<SenseData>>;
-  urhExamples?: SenseData["examples"];
+  /** The sense being translated, shown as reference labels above each field. */
+  source?: SenseData;
+  /** Short language tag for the reference labels, e.g. "ENG". */
+  sourceLang?: string;
 }) => {
   const { data: wordData } = useAddWordWizard();
 
   return (
     <div className="dark-box px-4 py-5 md:w-[47%] w-full shrink-0">
-      <SenseCardMeta lang={lang} data={data} setData={setData} ota={wordData.ota} />
+      <SenseCardMeta
+        lang={lang}
+        data={data}
+        setData={setData}
+        ota={wordData.ota}
+        source={source}
+        sourceLang={sourceLang}
+      />
 
       <div className="flex flex-col w-full gap-4 mt-4">
         {/* Plurals, Synonyms, Antonyms, Related Words */}
         <LexicalFields
           lang={lang}
+          source={
+            source
+              ? {
+                  ibuebu: source.plurals.join(", "),
+                  okpo: source.synonyms.map((item) => item.ota).join(", "),
+                  orhan: source.antonyms.join(", "),
+                  ekaeruo: source.relatedWords.join(", "),
+                }
+              : undefined
+          }
+          sourceLang={sourceLang}
           values={{
             ibuebu: data.plurals,
             okpo: data.synonyms,
@@ -51,7 +73,8 @@ const SenseCard = ({
           lang={lang}
           data={data}
           setData={setData}
-          urhExamples={urhExamples}
+          sourceExamples={source?.examples}
+          sourceLang={sourceLang}
         />
       </div>
     </div>

@@ -4,8 +4,9 @@ import { useRouter } from "next/navigation";
 import React from "react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
+import { placeTabHref } from "../model/routes";
 
-export type DetailTab = "overview" | "related" | "reviews";
+export type DetailTab = "overview" | "related" | "reviews" | "nearby";
 
 // Tab bar for the detail workspace. Tab state lives in ?tab= so it survives
 // refresh and is shareable. Reviews tab only renders with a profile. Claims
@@ -26,11 +27,12 @@ const DetailTabs = ({
   const tabs: { value: DetailTab; label: string; disabled?: boolean }[] = [
     { value: "overview", label: t("places.detail.tabOverview", "Overview") },
     { value: "related", label: t("places.detail.tabRelated", "Related") },
+    { value: "nearby", label: t("places.detail.tabNearby", "Nearby") },
     { value: "reviews", label: t("places.detail.tabReviews", "Reviews"), disabled: !hasProfile },
   ];
 
   const goTo = (value: DetailTab) => {
-    router.replace(`/guonopedia/places/${placeId}?tab=${value}`, { scroll: false });
+    router.replace(placeTabHref(placeId, value), { scroll: false });
   };
 
   return (

@@ -16,6 +16,7 @@ import { LexicalFields } from "@/features/dictionary/shared";
 import { useTranslationForm } from "./translation/useTranslationForm";
 import { useTranslationLanguage } from "./translation/translationLanguage";
 import { submitTranslationForm } from "./translation/translationSubmit";
+import type { SingleWordLang } from "../hooks/useSingleWordView";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 
@@ -26,6 +27,7 @@ const AddTranslationForm = ({
   onClose,
   sense,
   ota,
+  language,
 }: {
   selected?: SingleWord["efaEng"][number];
   type?: "add" | "edit";
@@ -33,9 +35,12 @@ const AddTranslationForm = ({
   onClose: () => void;
   sense?: SingleWord["oho"][number];
   ota?: string;
+  /** The language the form was opened in. Pins both the heading and the
+   *  submitted `languageType` so they can never disagree. */
+  language?: SingleWordLang;
 }) => {
   const router = useRouter();
-  const { lang, pos, title, examplesTitle } = useTranslationLanguage();
+  const { lang, pos, title, examplesTitle } = useTranslationLanguage(language);
   const { id, form, setForm } = useTranslationForm({
     type,
     selected,

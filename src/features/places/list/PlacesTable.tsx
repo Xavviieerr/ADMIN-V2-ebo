@@ -9,6 +9,7 @@ import type { PlaceListItem } from "../model/types";
 import { placeTypeLabel } from "../model/filter-options";
 import PlacesMobileCards from "./PlacesMobileCards";
 import { useClearFilters } from "./useClearFilters";
+import { placeDetailHref } from "../model/routes";
 
 // Desktop results table. The toolbar stays mounted even when results fail,
 // so this component only ever receives a successful payload.
@@ -21,7 +22,7 @@ const PlacesTable: React.FC<{ data: PlaceListItem[] }> = ({ data }) => {
   const items = data ?? [];
 
   const openDetail = (id: string) => {
-    router.push(`/guonopedia/places/${id}`);
+    router.push(placeDetailHref(id));
   };
 
   return (

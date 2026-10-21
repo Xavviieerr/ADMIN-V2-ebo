@@ -61,9 +61,9 @@ export const formatSenses: FormatSense = ({ index, image, urh, eng, kor }) => {
             odeUfue: [eng.scientificName],
           }
         : undefined,
-      kor: kor.headWord
+      kor: kor.headWord.trim()
         ? {
-            ota: kor.headWord,
+            ota: kor.headWord.trim(),
             ekerota: [kor.partOfSpeech],
             oto: kor.meaning,
             idje: [...kor.examples],

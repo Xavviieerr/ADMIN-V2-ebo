@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import React from "react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
+import { figureDetailHref } from "../model/routes";
 
 export type FigureDetailTab = "overview" | "biography" | "family" | "links";
 
@@ -26,7 +27,7 @@ const FigureDetailTabs = ({
   ];
 
   const goTo = (value: FigureDetailTab) => {
-    router.replace(`/guonopedia/figures/${figureId}?tab=${value}`, { scroll: false });
+    router.replace(`${figureDetailHref(figureId)}?tab=${value}`, { scroll: false });
   };
 
   return (

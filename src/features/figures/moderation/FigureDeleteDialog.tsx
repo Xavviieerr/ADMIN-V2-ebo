@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { deleteFigure } from "../api/figures";
 import { getFigureErrorMessage } from "../api/errors";
+import { FIGURES_LIST_PATH } from "../model/routes";
 
 const FigureDeleteDialog = ({
   show,
@@ -31,7 +32,7 @@ const FigureDeleteDialog = ({
       await deleteFigure(figureId, tokenStorage.getAccessToken());
       toast.success(t("figures.actions.deletedSuccess", "Figure deleted successfully"));
       setShow(false);
-      router.push("/guonopedia/figures");
+      router.push(FIGURES_LIST_PATH);
       router.refresh();
     } catch (error) {
       toast.error(getFigureErrorMessage(error, t("figures.actions.deleteFailed", "Failed to delete figure")));

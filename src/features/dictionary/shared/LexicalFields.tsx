@@ -23,11 +23,14 @@ const LexicalFields = ({
   onChange,
   lang,
   source,
+  sourceLang,
 }: {
   values: LexicalValues;
   onChange: (patch: Partial<LexicalValues>) => void;
   lang?: "urh" | "eng" | "kor";
   source?: LexicalSource;
+  /** Short language tag for the source hints, e.g. "ENG". */
+  sourceLang?: string;
 }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
@@ -35,7 +38,7 @@ const LexicalFields = ({
   return (
     <>
       <div className="flex flex-col gap-2 w-full">
-        <TranslatingFrom value={source?.ibuebu} />
+        <TranslatingFrom value={source?.ibuebu} sourceLang={sourceLang} />
       <MultiInput
         placeholder={t("common.dictionary.plurals", "Plural forms of the word")}
         selectedLabel={t("common.dictionary.selectedPlurals", "Selected plurals")}
@@ -50,7 +53,7 @@ const LexicalFields = ({
       </div>
 
       <div className="flex flex-col gap-2 w-full">
-        <TranslatingFrom value={source?.okpo} />
+        <TranslatingFrom value={source?.okpo} sourceLang={sourceLang} />
       <SynonymInput
         placeholder={t("common.dictionary.synonyms", "Synonyms of the word")}
         lang={lang}
@@ -64,7 +67,7 @@ const LexicalFields = ({
       </div>
 
       <div className="flex flex-col gap-2 w-full">
-        <TranslatingFrom value={source?.orhan} />
+        <TranslatingFrom value={source?.orhan} sourceLang={sourceLang} />
       <MultiInput
         placeholder={t("common.dictionary.antonyms", "Antonyms of the word")}
         selectedLabel={t("common.dictionary.selectedAntonyms", "Selected antonyms")}
@@ -77,7 +80,7 @@ const LexicalFields = ({
       </div>
 
       <div className="flex flex-col gap-2 w-full">
-        <TranslatingFrom value={source?.ekaeruo} />
+        <TranslatingFrom value={source?.ekaeruo} sourceLang={sourceLang} />
       <MultiInput
         placeholder={t("common.dictionary.relatedWords", "Related words")}
         selectedLabel={t("common.dictionary.selectedRelated", "Selected related words")}

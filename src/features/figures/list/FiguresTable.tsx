@@ -9,6 +9,7 @@ import type { FigureListItem } from "../model/types";
 import { figureOccupationLabel } from "../model/filter-options";
 import FiguresMobileCards from "./FiguresMobileCards";
 import { useClearFilters } from "./useClearFilters";
+import { figureDetailHref } from "../model/routes";
 
 const FiguresTable: React.FC<{ data: FigureListItem[] }> = ({ data }) => {
   const router = useRouter();
@@ -19,7 +20,7 @@ const FiguresTable: React.FC<{ data: FigureListItem[] }> = ({ data }) => {
   const items = data ?? [];
 
   const openDetail = (id: string) => {
-    router.push(`/guonopedia/figures/${id}`);
+    router.push(figureDetailHref(id));
   };
 
   return (
@@ -67,7 +68,7 @@ const FiguresTable: React.FC<{ data: FigureListItem[] }> = ({ data }) => {
                       {item.fullName}
                     </td>
                     <td className="px-4 xl:px-6 py-3 xl:py-4 text-xs sm:text-sm text-gray-300 font-medium">
-                      {figureOccupationLabel(item.occupation)}
+                      {figureOccupationLabel(item.occupation, locale)}
                     </td>
                     <td className="px-4 xl:px-6 py-3 xl:py-4 text-xs sm:text-sm text-gray-300 font-medium">
                       {item.placeOfBirth || item.nationality || "N/A"}

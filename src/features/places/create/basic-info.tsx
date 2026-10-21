@@ -9,6 +9,7 @@ import BasicInfoForm from "./basic-info-form";
 import { type FieldErrors } from "./field-error";
 import { useAddPlaceDraft } from "./context";
 import { PLACE_VALIDATION_EN, validatePlaceRecord } from "../model/validation";
+import { placeStageHref } from "../model/routes";
 
 const BasicInfoStage = ({ stage }: { stage: string }) => {
   const router = useRouter();
@@ -30,7 +31,7 @@ const BasicInfoStage = ({ stage }: { stage: string }) => {
       return;
     }
     setErrors({});
-    router.push(`/guonopedia/places/add?stage=location`);
+    router.push(placeStageHref("location"));
   };
 
   return (

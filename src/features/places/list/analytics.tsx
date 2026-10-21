@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Plus, Gavel } from "lucide-react";
 
 import type { PlaceStats } from "@/features/places/model/types";
+import { PLACES_ADD_PATH, PLACES_CLAIMS_PATH } from "../model/routes";
 
 const STATS = [
   {
@@ -69,7 +70,7 @@ const PlacesAnalytics = ({ stats }: { stats: PlaceStats | null }) => {
         <div className="flex items-center gap-3 max-sm:flex-col max-sm:items-stretch">
           <PermissionGate permission="moderate_place">
             <Link
-              href="/guonopedia/places/claims"
+              href={PLACES_CLAIMS_PATH}
               className="secondary-btn flex items-center gap-2"
             >
               <Gavel size={18} strokeWidth={1.4} />
@@ -78,7 +79,7 @@ const PlacesAnalytics = ({ stats }: { stats: PlaceStats | null }) => {
           </PermissionGate>
 
           <PermissionGate permission="create_place">
-            <Link href="/guonopedia/places/add" className="primary-btn flex items-center gap-2">
+            <Link href={PLACES_ADD_PATH} className="primary-btn flex items-center gap-2">
               <Plus size={18} />
               <LocaleWrapper item="common.addPlace" fallback="Add Place" />
             </Link>

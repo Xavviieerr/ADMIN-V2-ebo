@@ -285,6 +285,8 @@
     "joinedDate": "Ụbọ Ni",
     "addFigure": "Bruba Emoma",
     "addPlace": "Bruba Ubrotọ",
+    "claims": "Ẹvwe r'ẹkpẹ",
+    "backToClaims": "Gbegbe r'ẹvwe r'ẹkpẹ",
     "addName": "Bruba Odẹ",
     "approveUser": "Rhọvwe Ọroruẹ",
     "category": "Uka",
@@ -1107,6 +1109,55 @@
     "actions": {
       "edit": "Gbanẹ",
       "delete": "Rọ"
+    },
+    "claims": {
+      "title": "Ẹvwe r'ẹkpẹ r'ẹsuo",
+      "subtitle": "Kpọ ẹvwe r'ẹkpẹ r'ẹsuo r'ẹvwe r'ẹsuo",
+      "noClaims": "Ẹvwe r'ẹkpẹ ma vẹ",
+      "loadFailed": "Ma kpẹ ẹvwe r'ẹkpẹ",
+      "validationHint": "Fọ status filter, kpẹ ẹvwe r'ẹkpẹ",
+      "empty": "Ẹvwe r'ẹkpẹ ma vẹ",
+      "view": "Kpọ ẹvwe",
+      "unresolvedPlace": "Ẹsuo ma kpẹ r'asa",
+      "table": {
+        "place": "Asa",
+        "business": "Ẹvwe r'ẹsuo",
+        "claimant": "Ẹmẹ r'ẹkpẹ",
+        "submitted": "Vẹ r'ẹkpẹ",
+        "status": "Status",
+        "actions": "Ẹvwe r'ẹruo"
+      },
+      "detail": {
+        "title": "Ẹvwe r'ẹkpẹ",
+        "claimantTitle": "Ẹmẹ r'ẹkpẹ",
+        "businessTitle": "Ẹvwe r'ẹsuo",
+        "businessProfileId": "Ẹvwe r'ẹsuo ID",
+        "placeTitle": "Asa r'ẹkpẹ",
+        "statusTitle": "Status",
+        "noteTitle": "Ẹvwe r'ẹmẹ",
+        "proofsTitle": "Ẹvwe r'ẹkpẹ",
+        "submittedTitle": "Vẹ r'ẹkpẹ",
+        "noNote": "Ẹvwe ma vẹ",
+        "noProofs": "Ẹvwe r'ẹkpẹ ma vẹ",
+        "noUser": "Ẹmẹ ma vẹ",
+        "noPlace": "Asa ma vẹ",
+        "openPlace": "Kpọ asa",
+        "reviewedLabel": "Kpọ r'ẹvwe",
+        "rejectionLabel": "Ẹvwe r'ẹkpẹ ma vẹ"
+      },
+      "actions": {
+        "approveClaim": "Kpọ ẹvwe r'ẹkpẹ",
+        "rejectClaim": "Rọ ẹvwe r'ẹkpẹ",
+        "approveTitle": "Kpọ ẹvwe r'ẹkpẹ r'ẹsuo",
+        "approveBody": "Kpọ ẹvwe r'ẹkpẹ? Ẹsuo r'ẹvwe vẹ r'ẹmẹ r'ẹkpẹ.",
+        "approveSuccess": "Ẹvwe r'ẹkpẹ vẹ r'ẹvwe!",
+        "approveFailed": "Ma vẹ ẹvwe r'ẹkpẹ",
+        "rejectTitle": "Rọ ẹvwe r'ẹkpẹ r'ẹsuo",
+        "rejectBody": "Rọ ẹvwe r'ẹkpẹ? Ẹvwe r'ẹmẹ rọ kpẹ.",
+        "rejectSuccess": "Ẹvwe r'ẹkpẹ rọ vẹ r'ẹvwe",
+        "rejectFailed": "Ma rọ ẹvwe r'ẹkpẹ",
+        "reasonRequired": "Ẹvwe r'ẹmẹ rọ kpẹ"
+      }
     }
   }
 }

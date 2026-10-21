@@ -7,34 +7,16 @@ import { getServerAccessToken } from "@/features/auth/utils/serverTokenStorage";
 import { fetchFiguresList, fetchFiguresStats } from "../api/figures";
 import { getFigureErrorMessage, FigureApiError } from "../api/errors";
 import type { FiguresPage, FiguresSearchParams, FigureStats } from "../model/types";
+import { figuresListHref, parseFiguresListQuery } from "../model/list-query";
 import { redirect } from "next/navigation";
-
-const VALID_SORT_BY = ["fullName", "updatedAt", "createdAt", "name"];
-const VALID_SORT_DIR = ["ASC", "DESC", "asc", "desc"];
-const VALID_STATUS = ["", "pending", "approved", "rejected"];
 
 const FiguresListFeature = async ({
   searchParams,
 }: {
   searchParams: FiguresSearchParams;
 }) => {
-  const {
-    search = "",
-    status = "",
-    createdBy = "",
-  } = searchParams;
-  const occupation = searchParams.occupation ?? searchParams.category ?? "";
-
-  const sortBy = VALID_SORT_BY.includes(searchParams.sortBy ?? "")
-    ? (searchParams.sortBy as string)
-    : "fullName";
-  const sortDir = VALID_SORT_DIR.includes(searchParams.sortDir ?? "")
-    ? (searchParams.sortDir as string)
-    : "ASC";
-  const safeStatus = VALID_STATUS.includes(status) ? status : "";
-
-  const parsed = Number.parseInt(searchParams.page ?? "1", 10);
-  const requestedPage = Number.isFinite(parsed) && parsed >= 1 ? Math.floor(parsed) : 1;
+  const { search, sortBy, sortDir, occupation, status, createdBy, page: requestedPage } =
+    parseFiguresListQuery(searchParams);
 
   const token = await getServerAccessToken();
 
@@ -55,7 +37,7 @@ const FiguresListFeature = async ({
         sortBy,
         sortDir,
         occupation: occupation || undefined,
-        status: safeStatus || undefined,
+        status: status || undefined,
         createdBy: createdBy || undefined,
       },
       token,
@@ -66,13 +48,15 @@ const FiguresListFeature = async ({
   }
 
   if (data && data.totalPages >= 1 && requestedPage > data.totalPages) {
-    const params = new URLSearchParams();
-    if (search) params.set("search", search);
-    if (occupation) params.set("occupation", occupation);
-    if (safeStatus) params.set("status", safeStatus);
-    if (createdBy) params.set("createdBy", createdBy);
-    params.set("page", String(data.totalPages));
-    redirect(`/guonopedia/figures?${params.toString()}`);
+    redirect(
+      figuresListHref({
+        search,
+        occupation,
+        status,
+        createdBy,
+        page: data.totalPages,
+      }),
+    );
   }
 
   if (!data) {

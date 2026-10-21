@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import React, { useCallback } from "react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
+import { FIGURES_LIST_PATH } from "../model/routes";
 
 const FiguresPagination = ({
   currentPage,
@@ -28,7 +29,7 @@ const FiguresPagination = ({
       if (target === currentPage) return;
       const params = new URLSearchParams(searchParams.toString());
       params.set("page", String(target));
-      router.push(`/guonopedia/figures?${params.toString()}`, { scroll: false });
+      router.push(`${FIGURES_LIST_PATH}?${params.toString()}`, { scroll: false });
     },
     [currentPage, router, searchParams, totalPages],
   );

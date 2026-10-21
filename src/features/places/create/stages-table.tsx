@@ -13,6 +13,7 @@ import {
   locationStageState,
   type StageState,
 } from "./stage-status";
+import { placeStageHref } from "../model/routes";
 
 const STAGE_ORDER = ["basicInfo", "location", "business", "preview"] as const;
 
@@ -78,7 +79,7 @@ const StagesTable = ({ stage }: { stage: string }) => {
               <ClearDraftButton className="secondary-btn px-10" />
               <button
                 type="button"
-                onClick={() => router.push(`/guonopedia/places/add?stage=preview`)}
+                onClick={() => router.push(placeStageHref("preview"))}
                 className="primary-btn px-10"
               >
                 {t("places.stages.preview", "Preview")}

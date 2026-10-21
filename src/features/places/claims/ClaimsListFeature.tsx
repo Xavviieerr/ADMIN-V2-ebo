@@ -8,6 +8,7 @@ import { redirect } from "next/navigation";
 import ClaimsToolbar from "./ClaimsToolbar";
 import ClaimsTable from "./ClaimsTable";
 import ClaimsPagination from "./ClaimsPagination";
+import { PLACES_CLAIMS_PATH, PLACES_LIST_PATH } from "../model/routes";
 
 const CLAIMS_PAGE_LIMIT = 10;
 
@@ -52,12 +53,12 @@ const ClaimsListFeature = async ({
     const params = new URLSearchParams();
     if (safeStatus) params.set("status", safeStatus);
     params.set("page", String(data.totalPages));
-    redirect(`/guonopedia/places/claims?${params.toString()}`);
+    redirect(`${PLACES_CLAIMS_PATH}?${params.toString()}`);
   }
 
   return (
     <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 bg-[#18191f] text-white pb-20 font-plus-sans">
-      <GoBackButton link="/guonopedia/places" />
+      <GoBackButton link={PLACES_LIST_PATH} />
 
       <div className="flex flex-col gap-2 text-base">
         <h1 className="text-2xl font-semibold">

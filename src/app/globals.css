@@ -140,6 +140,33 @@
   input[type="date"] {
     color-scheme: dark;
   }
+
+  /* Native selects inherit the dark field styling: strip the OS chevron and
+     draw one in the muted theme colour so every dropdown reads the same.
+     Scoped to .input so bespoke dropdown components are untouched. */
+  select.input {
+    color-scheme: dark;
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A2A1A8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+    background-size: 0.95rem;
+    padding-right: 2.5rem;
+    cursor: pointer;
+  }
+
+  /* The OS paints the option popup separately, so it needs explicit colours
+     or the list renders light-on-light under a dark theme. */
+  select.input option {
+    background-color: var(--color-secondary-bg);
+    color: #f5f5f5;
+  }
+
+  select.input option:checked {
+    background-color: var(--color-gray-txt-100);
+    color: var(--color-foreground);
+  }
 }
 
 @layer components {
@@ -185,7 +212,6 @@
     .custom-scrollbar::-webkit-scrollbar:horizontal {
       height: 3px;
     }
-
 
     .custom-scrollbar::-webkit-scrollbar-thumb {
       background: var(--color-foreground);

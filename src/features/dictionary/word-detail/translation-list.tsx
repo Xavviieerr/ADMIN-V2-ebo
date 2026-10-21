@@ -1,9 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { SingleWord } from "@/features/dictionary/lib";
 import { PenBox } from "lucide-react";
-import { useSingleWordView } from "@/features/dictionary/word-detail/hooks/useSingleWordView";
+import {
+  useSingleWordView,
+  type SingleWordLang,
+} from "@/features/dictionary/word-detail/hooks/useSingleWordView";
 import PermissionGate from "@/features/shared/permission-gate";
 import { TranslationForm } from "./forms";
 import TranslationCard from "./translation-card";
@@ -13,10 +16,36 @@ import { useTranslation } from "@/hooks/useTranslation";
 const TranslationList = ({ data }: { data: SingleWord }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
-  const { lang } = useSingleWordView();
+  const { lang, setLang } = useSingleWordView();
   const [view, setView] = useState<"view" | "add">("view");
   const [selected, setSelected] = useState<SingleWord["efaEng"][number]>();
   const [transIndex, setTransIndex] = useState<number>();
+  // Pin the language when a form opens. The heading and the submitted
+  // `languageType` both read from this value, so they can never disagree if
+  // the selector is changed while the form is mounted.
+  const [draftLang, setDraftLang] = useState<SingleWordLang>(lang);
+
+  // A language switch closes any open form. Without this an English draft
+  // could be saved with languageType "english" while the heading says Korean,
+  // which is how translations ended up in the English list.
+  useEffect(() => {
+    setView("view");
+    setSelected(undefined);
+    setTransIndex(undefined);
+  }, [lang]);
+
+  const openForm = (
+    index: number,
+    translation?: SingleWord["efaEng"][number],
+  ) => {
+    setDraftLang(lang);
+    setTransIndex(index);
+    if (translation) {
+      setSelected(translation);
+      return;
+    }
+    setView("add");
+  };
 
   const getTranslations = () => {
     if (lang === "Korean") return data.efaKor;
@@ -26,6 +55,7 @@ const TranslationList = ({ data }: { data: SingleWord }) => {
   if (view === "add" || (selected && transIndex != undefined)) {
     return (
       <TranslationForm
+        language={draftLang}
         selected={selected}
         type={selected ? "edit" : "add"}
         transIndex={transIndex}
@@ -58,16 +88,7 @@ const TranslationList = ({ data }: { data: SingleWord }) => {
           </p>
           <PermissionGate permission="edit_word">
             <button
-              onClick={() => {
-                if (!translation) {
-                  setTransIndex(transIndex + 1);
-                  setView("add");
-                  return;
-                }
-
-                setSelected(translation);
-                setTransIndex(transIndex + 1);
-              }}
+              onClick={() => openForm(transIndex + 1, translation)}
               className="secondary-btn px-10 flex items-center gap-3 py-2"
             >
               <PenBox width={16} /> {t("common.add", "Add")}
@@ -86,16 +107,44 @@ const TranslationList = ({ data }: { data: SingleWord }) => {
             data.oho.find((s) => s.kere === translation.kere) ??
             data.oho[transIndex]
           }
-          onEdit={() => {
-            setSelected(translation);
-            setTransIndex(transIndex + 1);
-          }}
+          onEdit={() => openForm(transIndex + 1, translation)}
         />,
       );
     }
   }
 
-  return <>{items}</>;
+  return (
+    <>
+      {/* The language selector lives here rather than in the tab bar so it can
+          be hidden while a form is open — the form's language must stay fixed. */}
+      <div className="mt-8 mb-2 flex flex-col gap-2">
+        <label htmlFor="translation-lang" className="text-sm">
+          {t("common.dictionary.translationLanguage", "Translation language")}
+        </label>
+        <select
+          value={lang}
+          onChange={(e) => setLang(e.target.value as SingleWordLang)}
+          id="translation-lang"
+          className="input h-12 w-full max-w-xs text-sm capitalize bg-secondary-bg max-md:max-w-full"
+        >
+          {[
+            { value: "English", label: t("common.dictionary.englishLang", "English") },
+            { value: "Korean", label: t("common.dictionary.koreanLang", "Korean") },
+          ].map((option) => (
+            <option
+              key={option.value}
+              value={option.value}
+              className="text-white bg-secondary-bg capitalize"
+            >
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {items}
+    </>
+  );
 };
 
 export default TranslationList;

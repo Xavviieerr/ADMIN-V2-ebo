@@ -15,7 +15,10 @@ function readParam(
   fallback: string,
 ): string {
   const value = searchParams.get(key);
-  return value && valid.includes(value) ? value : fallback;
+  if (!value) return fallback;
+  // Match case-insensitively so a hand-written ?lang=korean cannot silently
+  // fall back to English, then return the canonical spelling.
+  return valid.find((item) => item.toLowerCase() === value.toLowerCase()) ?? fallback;
 }
 
 export function useSingleWordView() {

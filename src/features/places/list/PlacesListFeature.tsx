@@ -7,6 +7,7 @@ import { getServerAccessToken } from "@/features/auth/utils/serverTokenStorage";
 import { fetchPlacesList, fetchPlacesStats } from "../api/places";
 import { getPlaceErrorMessage, PlaceApiError } from "../api/errors";
 import type { PlacesPage, PlacesSearchParams, PlaceStats } from "../model/types";
+import { placesListHref, parsePlacesListQuery } from "../model/list-query";
 import { redirect } from "next/navigation";
 
 const PlacesListFeature = async ({
@@ -15,29 +16,14 @@ const PlacesListFeature = async ({
   searchParams: PlacesSearchParams;
 }) => {
   const {
-    search = "",
-    type = "",
-    status = "",
-    createdBy = "",
-  } = searchParams;
-
-  // Sanitize sort params. Unknown sortBy is silently ignored by the backend,
-  // but unknown sortDir 400s — and `in-review` status 500s, so the toolbar
-  // never offers it and unknown values are dropped here instead of sent.
-  const sortBy = ["createdAt", "name"].includes(searchParams.sortBy ?? "")
-    ? (searchParams.sortBy as string)
-    : "createdAt";
-  const sortDir = ["ASC", "DESC", "asc", "desc"].includes(searchParams.sortDir ?? "")
-    ? (searchParams.sortDir as string)
-    : "ASC";
-  const safeStatus = ["", "pending", "approved", "rejected"].includes(status)
-    ? status
-    : "";
-
-  // Validate the page up front: non-numeric values 400 on the backend, so
-  // normalize here instead of rendering impossible states.
-  const parsed = Number.parseInt(searchParams.page ?? "1", 10);
-  const requestedPage = Number.isFinite(parsed) && parsed >= 1 ? Math.floor(parsed) : 1;
+    search,
+    type,
+    status,
+    createdBy,
+    sortBy,
+    sortDir,
+    page: requestedPage,
+  } = parsePlacesListQuery(searchParams);
 
   const token = await getServerAccessToken();
 
@@ -59,7 +45,7 @@ const PlacesListFeature = async ({
         sortBy,
         sortDir,
         type: type || undefined,
-        status: safeStatus || undefined,
+        status: status || undefined,
         createdBy: createdBy || undefined,
       },
       token,
@@ -73,13 +59,9 @@ const PlacesListFeature = async ({
   // Clamp stale pages (manual URL, back/forward) back into range instead of
   // rendering impossible states like "Showing 45–52 of 30".
   if (data && data.totalPages >= 1 && requestedPage > data.totalPages) {
-    const params = new URLSearchParams();
-    if (search) params.set("search", search);
-    if (type) params.set("type", type);
-    if (safeStatus) params.set("status", safeStatus);
-    if (createdBy) params.set("createdBy", createdBy);
-    params.set("page", String(data.totalPages));
-    redirect(`/guonopedia/places?${params.toString()}`);
+    redirect(
+      placesListHref({ search, type, status, createdBy, page: data.totalPages }),
+    );
   }
 
   // The toolbar stays mounted in every state (loading data, empty, error) so

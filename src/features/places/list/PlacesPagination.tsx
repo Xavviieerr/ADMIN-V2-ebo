@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import React, { useCallback } from "react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
+import { PLACES_LIST_PATH } from "../model/routes";
 
 // Range pager ("Showing 1–10 of 34") with a sliding page window.
 // URL-driven: page changes push a new query so list state stays shareable
@@ -31,7 +32,7 @@ const PlacesPagination = ({
       if (target === currentPage) return;
       const params = new URLSearchParams(searchParams.toString());
       params.set("page", String(target));
-      router.push(`/guonopedia/places?${params.toString()}`, { scroll: false });
+      router.push(`${PLACES_LIST_PATH}?${params.toString()}`, { scroll: false });
     },
     [currentPage, router, searchParams, totalPages],
   );

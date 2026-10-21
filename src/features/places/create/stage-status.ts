@@ -8,7 +8,7 @@ import type {
   PlaceBasicDraft,
   PlaceLocationDraft,
   PlaceProfileDraft,
-} from "./context";
+} from "../model/draft";
 
 export type StageState = "notStarted" | "inProgress" | "complete";
 

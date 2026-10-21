@@ -10,6 +10,7 @@ import PlaceApproveDialog from '../moderation/PlaceApproveDialog';
 import PlaceRejectDialog from '../moderation/PlaceRejectDialog';
 import PlaceVerifyDialog from '../moderation/PlaceVerifyDialog';
 import PlaceDeleteDialog from '../moderation/PlaceDeleteDialog';
+import { placeEditHref } from '../model/routes';
 
 // Action row for a place. Every action is permission-gated; the backend
 // remains authoritative and 403s surface as toasts from the dialogs.
@@ -27,7 +28,7 @@ const PlaceActions = ({ status, placeId, verificationStatus }: { status: string,
 
                 <PermissionGate permission="edit_place">
                     <Link
-                        href={`/guonopedia/places/${placeId}/edit`}
+                        href={placeEditHref(placeId)}
                         className="secondary-btn flex items-center gap-3">
                         <PenBox strokeWidth={1.4} size={16} />
                         {t("places.actions.edit", "Edit")}

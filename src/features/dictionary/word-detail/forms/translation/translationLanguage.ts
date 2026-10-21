@@ -1,10 +1,21 @@
 import { getPOS } from "@/helpers";
-import { useSingleWordView } from "@/features/dictionary/word-detail/hooks/useSingleWordView";
+import {
+  useSingleWordView,
+  type SingleWordLang,
+} from "@/features/dictionary/word-detail/hooks/useSingleWordView";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 
-export function useTranslationLanguage() {
-  const { lang } = useSingleWordView();
+/**
+ * `language` pins the language an open form was started in. The form header
+ * and the submitted `languageType` must both read from that value, otherwise
+ * switching the language selector mid-form labels the form "Korean" while
+ * still posting `languageType: "english"` (the translation then appears under
+ * the English list).
+ */
+export function useTranslationLanguage(language?: SingleWordLang) {
+  const { lang: urlLang } = useSingleWordView();
+  const lang = language ?? urlLang;
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
 

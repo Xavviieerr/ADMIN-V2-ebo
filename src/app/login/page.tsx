@@ -41,8 +41,9 @@ export default function LoginPage() {
 	};
 
 	return (
-		<div className="min-h-screen flex flex-col items-center justify-center bg-[#191919] relative font-dm-sans">
-			<div className="h-[45vh] md:h-[40vh] w-full relative">
+		<div className="relative flex min-h-[100dvh] flex-col bg-foreground font-dm-sans md:min-h-screen md:items-center md:justify-center md:bg-[#191919]">
+			{/* Desktop illustration */}
+			<div className="relative hidden h-[40vh] w-full md:block">
 				<Image
 					src="/login-banner.png"
 					alt="Background"
@@ -52,17 +53,46 @@ export default function LoginPage() {
 				/>
 			</div>
 
-			<div className="flex flex-col flex-1 items-center z-50 max-w-2xl max-md:rounded-2xl max-md:bg-[#181920] w-full mt-[20vh] sm:-mt-[18vh] md:-mt-[16vh]">
+			{/* Mobile: banner illustration cropped behind the dark logo. The image
+			    is zoomed from its top edge so only the light-brown sky area sits
+			    behind the mark, and a soft cream plate keeps it legible. */}
+			<div className="relative flex h-[20dvh] min-h-[120px] w-full shrink-0 items-center justify-center overflow-hidden bg-foreground md:hidden">
+				<Image
+					src="/login-banner.png"
+					alt=""
+					fill
+					sizes="100vw"
+					className="origin-top scale-[1.7] object-cover object-top"
+					priority
+				/>
+				<div
+					aria-hidden="true"
+					className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(245,222,179,0.92)_0%,rgba(245,222,179,0.6)_45%,rgba(245,222,179,0.12)_78%)]"
+				/>
+				<Image
+					src="/logo.svg"
+					alt="Guọnọ Logo"
+					width={176}
+					height={50}
+					className="relative z-10 h-auto w-[176px] object-contain"
+					priority
+					unoptimized
+				/>
+			</div>
+
+			{/* Form panel: only the top corners are rounded and it overlaps the
+			    brown band slightly, so it reads as layered on top of it. */}
+			<div className="relative z-50 -mt-3 flex w-full flex-1 flex-col items-center overflow-y-auto rounded-t-[28px] bg-[#181920] px-5 pt-8 pb-[max(2.5rem,env(safe-area-inset-bottom))] shadow-[0_-12px_32px_rgba(0,0,0,0.28)] md:-mt-[16vh] md:max-w-2xl md:overflow-visible md:rounded-2xl md:bg-transparent md:px-0 md:pt-0 md:pb-0 md:shadow-none">
 				<Image
 					src="/logo.svg"
 					alt="Guọnọ Logo"
 					width={200}
 					height={56}
-					className="object-contain mb-14 -mt-24"
+					className="hidden object-contain mb-14 -mt-24 md:block"
 					priority
 					unoptimized
 				/>
-				<div className="w-full text-center rounded-2xl bg-[#181920] py-10 px-4 md:px-10 md:shadow-lg ">
+				<div className="w-full text-center md:rounded-2xl md:bg-[#181920] md:py-10 md:px-10 md:shadow-lg">
 					<h2 className="text-2xl font-semibold text-white mb-2">
 						{t("login.welcome")}
 					</h2>

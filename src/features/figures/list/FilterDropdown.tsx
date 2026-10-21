@@ -2,6 +2,8 @@
 
 import { ChevronDown } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
+import { useLocale } from "@/contexts/LocaleContext";
+import { useTranslation } from "@/hooks/useTranslation";
 import type { FilterOption } from "../model/filter-options";
 
 function selectedLabel(options: FilterOption[], value: string, fallback: string): string {
@@ -23,6 +25,8 @@ function FilterDropdown({
 }) {
   const [showOptions, setShowOptions] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const { locale } = useLocale();
+  const { t } = useTranslation(locale);
 
   useEffect(() => {
     if (!showOptions) return;
@@ -53,20 +57,24 @@ function FilterDropdown({
           setShowOptions(false);
         }
       }}
-      className="flex items-center justify-between gap-4 min-w-30 relative bg-gray-txt-100 focus:ring-1 ring-foreground-50 px-5 py-3 rounded-lg outline-none cursor-pointer"
+      className="group flex items-center justify-between gap-4 min-w-30 relative bg-gray-txt-100 hover:bg-gray-txt-100/80 focus:ring-1 ring-foreground-50 px-5 py-3 rounded-lg outline-none cursor-pointer border border-white/5 focus-visible:border-white/20 transition-colors"
     >
       <p className="whitespace-nowrap">
-        {prefix}: {selectedLabel(options, value, "All")}
+        {prefix}:{" "}
+        <span className="text-foreground-50">{selectedLabel(options, value, t("common.all", "All"))}</span>
       </p>
       <ChevronDown
-        className={`h-4 w-4 sm:h-5 sm:w-5 transition-transform ${showOptions ? "rotate-180" : ""}`}
+        className={`h-4 w-4 sm:h-5 sm:w-5 shrink-0 transition-transform ${
+          showOptions ? "rotate-180" : ""
+        }`}
+        aria-hidden="true"
       />
 
       {showOptions && (
         <div
           role="listbox"
           aria-label={`${prefix} options`}
-          className="absolute top-full left-0 mt-2 w-full min-w-44 max-h-60 overflow-y-auto custom-scrollbar z-20 transition-all ease-in-out bg-secondary-bg rounded-lg shadow-lg"
+          className="absolute top-full left-0 mt-2 w-full min-w-44 max-h-60 overflow-y-auto custom-scrollbar z-20 rounded-lg border border-white/10 bg-secondary-bg shadow-xl shadow-black/40 py-1"
         >
           {options.map((item) => {
             const isActive = item.value === value;
@@ -81,11 +89,20 @@ function FilterDropdown({
                   onChange(item.value);
                   setShowOptions(false);
                 }}
-                className={`w-full text-left px-5 py-2.5 cursor-pointer ${
-                  isActive ? "text-foreground-50 font-medium" : "hover:bg-gray-txt-100"
+                className={`flex w-full items-center gap-2 px-5 py-2.5 text-left text-sm cursor-pointer transition-colors ${
+                  isActive
+                    ? "text-foreground-50 font-medium bg-white/[0.05]"
+                    : "text-gray-200 hover:bg-gray-txt-100"
                 }`}
               >
-                {item.label}
+                {/* Marker keeps the selected row identifiable when the list is long. */}
+                <span
+                  aria-hidden="true"
+                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                    isActive ? "bg-foreground-50" : "bg-transparent"
+                  }`}
+                />
+                <span className="truncate">{item.label}</span>
               </button>
             );
           })}

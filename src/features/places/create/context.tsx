@@ -1,6 +1,13 @@
 "use client";
 
 import { createContext, useContext, useState } from "react";
+import {
+  createEmptyPlaceBasic,
+  createEmptyPlaceLocation,
+  type PlaceBasicDraft,
+  type PlaceLocationDraft,
+  type PlaceProfileDraft,
+} from "../model/draft";
 
 // Shared draft ownership for the three-stage create wizard
 // (basicInfo → location → business → preview). Only backend-supported
@@ -8,32 +15,7 @@ import { createContext, useContext, useState } from "react";
 // on never enters the draft. Stage-local editing state stays in each
 // stage; everything that must survive stage navigation lives here.
 
-export type PlaceBasicDraft = {
-  name: string;
-  type: string;
-  summary: string;
-  tags: string[];
-  coverImage: string;
-  images: string[];
-};
-
-export type PlaceLocationDraft = {
-  state: string;
-  lat: string;
-  long: string;
-  city: string;
-  country: string;
-  address: string;
-};
-
-export type PlaceProfileDraft = {
-  phoneNumber: string;
-  email: string;
-  website: string;
-  category: string;
-  logo: string;
-  openingHours: Record<string, { open?: string; close?: string; closed?: boolean }>;
-};
+export type { PlaceBasicDraft, PlaceLocationDraft, PlaceProfileDraft };
 
 type PlaceDraftContextValue = {
   basic: PlaceBasicDraft;
@@ -46,23 +28,9 @@ type PlaceDraftContextValue = {
 };
 
 const defaultValue: PlaceDraftContextValue = {
-  basic: {
-    name: "",
-    type: "",
-    summary: "",
-    tags: [],
-    coverImage: "",
-    images: [],
-  },
+  basic: createEmptyPlaceBasic(),
   setBasic: () => {},
-  location: {
-    state: "",
-    lat: "",
-    long: "",
-    city: "",
-    country: "",
-    address: "",
-  },
+  location: createEmptyPlaceLocation(),
   setLocation: () => {},
   profile: null,
   setProfile: () => {},
@@ -71,33 +39,15 @@ const defaultValue: PlaceDraftContextValue = {
 
 const AddPlaceContext = createContext(defaultValue);
 
-const freshBasic = (): PlaceBasicDraft => ({
-  name: "",
-  type: "",
-  summary: "",
-  tags: [],
-  coverImage: "",
-  images: [],
-});
-
-const freshLocation = (): PlaceLocationDraft => ({
-  state: "",
-  lat: "",
-  long: "",
-  city: "",
-  country: "",
-  address: "",
-});
-
 const AddPlaceProvider = ({ children }: { children: React.ReactNode }) => {
-  const [basic, setBasic] = useState<PlaceBasicDraft>(freshBasic);
+  const [basic, setBasic] = useState<PlaceBasicDraft>(createEmptyPlaceBasic);
   const [location, setLocation] =
-    useState<PlaceLocationDraft>(freshLocation);
+    useState<PlaceLocationDraft>(createEmptyPlaceLocation);
   const [profile, setProfile] = useState<PlaceProfileDraft | null>(null);
 
   const resetDraft = () => {
-    setBasic(freshBasic());
-    setLocation(freshLocation());
+    setBasic(createEmptyPlaceBasic());
+    setLocation(createEmptyPlaceLocation());
     setProfile(null);
   };
 

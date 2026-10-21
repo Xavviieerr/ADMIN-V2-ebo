@@ -1,16 +1,21 @@
 // Single ownership area for Figures domain types.
-// Verified contracts: envelope {data,message}; validation 400 {message:string[]};
-// genders male|female|other; status pending|approved|rejected; sortDir ASC|DESC|asc|desc;
-// occupation enum below; relationship ex_spouse (underscore); date-only/BC/null ok,
-// empty-string/full-datetime rejected; DELETE 204 then 404; image 201 raw sizes.
+// Verified contracts (probed against POST /figures): envelope {data,message};
+// validation 400 {message:string[]} (409 gives a plain string); property-not-
+// exist forbidden for unknown keys anywhere including nested arrays; genders
+// male|female|other; status pending|approved|rejected (not settable on POST);
+// sortDir ASC|DESC|asc|desc; occupation + relationship enums below (all values
+// confirmed accepted); dates YYYY-MM-DD or "N BC" only — empty string and bare
+// years rejected, so omit rather than send ""; DELETE 204 then 404.
 
 export type FigureGender = "male" | "female" | "other";
 
 export type FigureStatus = "pending" | "approved" | "rejected";
 
+// `ọdjonẹ` — NOT `ọdụjonẹ`: the latter is rejected 400 by the backend even
+// though older code (and the backend's own older error text) used it.
 export type FigureOccupation =
   | "ọseghe"
-  | "ọdụjonẹ"
+  | "ọdjonẹ"
   | "ọsoine"
   | "ọboine"
   | "ọyona"
@@ -24,13 +29,20 @@ export type FigureOccupation =
   | "ọfa";
 
 export type FigureRelationship =
-  | "parent"
-  | "spouse"
+  | "ọsẹ"
+  | "oni"
+  | "orivẹ"
   | "ex_spouse"
-  | "child"
-  | "sibling"
-  | "relative"
-  | "other";
+  | "ọmọ"
+  | "oniovo"
+  | "ọsẹ ode"
+  | "oni ode"
+  | "uvwiomọ"
+  | "oniosẹ"
+  | "onioni"
+  | "uyuvwi"
+  | "ọse"
+  | "ọfa";
 
 export type BiographyEntry = {
   id?: string;
@@ -135,6 +147,8 @@ export type FigureListItem = {
   occupation?: string | null;
   era?: string | null;
   region?: string | null;
+  /** Death cause. Optional on the create contract and echoed on reads. */
+  causeOfDeath?: string | null;
   status: string;
   submissionType?: string | null;
   createdBy?: { id: string; username?: string } | null;
@@ -195,7 +209,6 @@ export type FiguresToolbarFilters = {
   search: string;
   occupation: string;
   status: string;
-  sortBy: string;
   sortDir: string;
 };
 

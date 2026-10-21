@@ -7,6 +7,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { toast } from "sonner";
 import ModalLayout from "@/features/shared/modal-layout";
 import { useAddPlaceDraft } from "./context";
+import { PLACES_ADD_PATH } from "../model/routes";
 
 const ClearDraftButton = ({ className = "secondary-btn px-10" }: { className?: string }) => {
   const { locale } = useLocale();
@@ -19,7 +20,7 @@ const ClearDraftButton = ({ className = "secondary-btn px-10" }: { className?: s
     resetDraft();
     setConfirming(false);
     toast.success(t("places.form.clearBtn", "Clear"));
-    router.replace("/guonopedia/places/add");
+    router.replace(PLACES_ADD_PATH);
   };
 
   return (

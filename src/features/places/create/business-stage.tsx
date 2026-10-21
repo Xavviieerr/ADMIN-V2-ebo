@@ -9,6 +9,7 @@ import BusinessProfileForm from "./business-profile-form";
 import { type FieldErrors } from "./field-error";
 import { useAddPlaceDraft } from "./context";
 import { PLACE_VALIDATION_EN, validateBusinessProfile } from "../model/validation";
+import { PLACES_ADD_PATH } from "../model/routes";
 
 const BusinessStage = ({ stage }: { stage: string }) => {
   const router = useRouter();
@@ -26,7 +27,7 @@ const BusinessStage = ({ stage }: { stage: string }) => {
       return;
     }
     setErrors({});
-    router.push(`/guonopedia/places/add`);
+    router.push(PLACES_ADD_PATH);
   };
 
   return (

@@ -8,6 +8,7 @@ import { StatusCard } from "@/features/shared";
 import type { FigureListItem } from "../model/types";
 import { figureOccupationLabel } from "../model/filter-options";
 import { useClearFilters } from "./useClearFilters";
+import { figureDetailHref } from "../model/routes";
 
 const FiguresMobileCards: React.FC<{ items: FigureListItem[] }> = ({ items }) => {
   const { locale } = useLocale();
@@ -32,10 +33,12 @@ const FiguresMobileCards: React.FC<{ items: FigureListItem[] }> = ({ items }) =>
       )}
 
       <div className="flex flex-col gap-4">
-        {items.map((item) => (
+        {items.map((item) => {
+          const occupation = figureOccupationLabel(item.occupation, locale);
+          return (
           <Link
             key={item.id}
-            href={`/guonopedia/figures/${item.id}`}
+            href={figureDetailHref(item.id)}
             className="lg:hidden bg-[#1E1E1E] rounded-lg border border-white/10 p-4 space-y-3 hover:bg-[#2a2a2a]/50 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <div className="flex items-start justify-between">
@@ -43,9 +46,7 @@ const FiguresMobileCards: React.FC<{ items: FigureListItem[] }> = ({ items }) =>
                 <h3 className="text-sm sm:text-base font-medium text-white truncate capitalize">
                   {item.fullName}
                 </h3>
-                <p className="text-xs sm:text-sm text-gray-300 mt-1">
-                  {figureOccupationLabel(item.occupation)}
-                </p>
+                <p className="text-xs sm:text-sm text-gray-300 mt-1">{occupation}</p>
               </div>
               <StatusCard status={item.status} />
             </div>
@@ -55,12 +56,13 @@ const FiguresMobileCards: React.FC<{ items: FigureListItem[] }> = ({ items }) =>
                   {t("figures.occupation", "Occupation")}:
                 </span>
                 <span className="text-xs sm:text-sm text-gray-300">
-                  {item.occupation || "N/A"}
+                  {occupation === "—" ? "N/A" : occupation}
                 </span>
               </div>
             </div>
           </Link>
-        ))}
+          );
+        })}
       </div>
     </>
   );

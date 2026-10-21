@@ -53,7 +53,11 @@ export async function readJsonSafe(res: Response): Promise<unknown> {
   }
 }
 
-function extractMessages(body: unknown, fallback: string): string[] | string {
+function extractMessages(body: unknown, fallback: string, status: number): string[] | string {
+  // A 5xx body only ever says "Internal server error" — useless to an admin
+  // and untranslatable, so the caller's friendly fallback wins instead.
+  if (status >= 500) return fallback;
+
   if (body && typeof body === "object" && "message" in body) {
     const message = (body as { message?: unknown }).message;
     if (Array.isArray(message)) {
@@ -72,5 +76,5 @@ export async function throwForResponse(
   fallback: string,
 ): Promise<never> {
   const body = await readJsonSafe(res);
-  throw new FigureApiError(res.status, extractMessages(body, fallback), body ?? { path });
+  throw new FigureApiError(res.status, extractMessages(body, fallback, res.status), body ?? { path });
 }

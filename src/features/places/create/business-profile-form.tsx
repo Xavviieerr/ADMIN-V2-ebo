@@ -8,15 +8,9 @@ import { useAddPlaceDraft, type PlaceProfileDraft } from "./context";
 import ImageField from "./image-field";
 import FieldError, { type FieldErrors } from "./field-error";
 import { BUSINESS_CATEGORY_OPTIONS, WEEK_DAYS } from "../model/filter-options";
+import { createEmptyPlaceProfile } from "../model/draft";
 
-const emptyProfile = (): PlaceProfileDraft => ({
-  phoneNumber: "",
-  email: "",
-  website: "",
-  category: "",
-  logo: "",
-  openingHours: {},
-});
+const emptyProfile = (): PlaceProfileDraft => createEmptyPlaceProfile();
 
 // Optional business-profile block. Rendered only for type === "business".
 // Profiles start unclaimed; claiming happens through ownership claims, never

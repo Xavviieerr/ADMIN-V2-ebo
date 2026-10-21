@@ -4,8 +4,8 @@ export type { AdminData, UserData, ContributorApplicationStage } from "@/feature
 export type FigureInfoStage =
   | "basicInfo"
   | "biography"
-  | "familyMembers"
-  | "metadata"
+  | "family"
+  | "timelineLinks"
   | "preview";
 
 export type PlaceInfoStage = "basicInfo" | "location" | "business" | "preview";

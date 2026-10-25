@@ -3,16 +3,27 @@
 import { useLocale } from '@/contexts/LocaleContext';
 import { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
+import { Globe2 } from 'lucide-react';
 import clsx from 'clsx';
+
+type LocaleSwitcherVariant = 'default' | 'login';
 
 /**
  * Locale Switcher Component
- * 
- * Allows users to switch between English and Urhobo translations
- * Styled to match the topbar theme with flags
+ *
+ * Allows users to switch between English and Urhobo translations.
+ * `default` matches the topbar pill; `login` is a slightly larger,
+ * self-contained control for the sign-in screen.
  */
-export function LocaleSwitcher() {
+export function LocaleSwitcher({
+  variant = 'default',
+}: {
+  variant?: LocaleSwitcherVariant;
+}) {
   const { locale, setLocale } = useLocale();
+  const isLogin = variant === 'login';
+  const currentLabel = locale === 'en' ? 'English' : 'Urhobo';
+  const compactLabel = locale === 'en' ? 'ENG' : 'URH';
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -41,10 +52,22 @@ export function LocaleSwitcher() {
   return (
     <div className="relative" ref={dropdownRef}>
       <button
+        type="button"
         onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-        className="flex items-center gap-1.5 md:gap-2 px-2 md:px-3 py-1.5 bg-white/10 rounded-full text-[10px] sm:text-xs font-medium transition-all hover:bg-white/20 text-[#f5f5f5]"
+        aria-label="Change language"
+        aria-haspopup="menu"
+        aria-expanded={isDropdownOpen}
+        className={clsx(
+          'flex items-center gap-1.5 md:gap-2 rounded-full font-medium transition-all',
+          isLogin
+            ? 'border border-white/15 bg-[#181920]/95 px-3.5 py-2 text-xs text-white shadow-lg backdrop-blur-md hover:border-[#F5DEB3]/40 hover:bg-[#23232a]'
+            : 'bg-white/10 px-2 py-1.5 text-[10px] text-[#f5f5f5] hover:bg-white/20 sm:text-xs md:px-3',
+        )}
       >
-        {locale === "en" ? "ENG" : "URH"}
+        {isLogin && (
+          <Globe2 className="h-3.5 w-3.5 text-[#F5DEB3]" aria-hidden="true" />
+        )}
+        {isLogin ? currentLabel : compactLabel}
         <svg
           className={`w-2.5 h-2.5 md:w-3 md:h-3 transition-transform ${isDropdownOpen ? "rotate-180" : ""}`}
           fill="none"
@@ -56,11 +79,19 @@ export function LocaleSwitcher() {
       </button>
 
       {isDropdownOpen && (
-        <div className="absolute top-full mt-2 right-0 bg-[#191919] border border-[#23232a] rounded-lg shadow-lg overflow-hidden z-50 min-w-[120px]">
+        <div
+          className={clsx(
+            'absolute right-0 top-full z-50 mt-2 overflow-hidden rounded-lg border border-[#23232a] bg-[#191919] shadow-lg',
+            isLogin ? 'min-w-[150px]' : 'min-w-[120px]',
+          )}
+          role="menu"
+        >
           <button
+            type="button"
             onClick={() => handleLanguageToggle("urh")}
+            role="menuitem"
             className={clsx(
-              "w-full flex items-center gap-2 px-3 py-2 text-[10px] sm:text-xs font-medium transition-all",
+              "flex w-full items-center gap-2 px-3 py-2 text-[10px] font-medium transition-all sm:text-xs",
               locale === "urh"
                 ? "bg-[#23232a] text-[#ffe6b0]"
                 : "text-[#f5f5f5] hover:bg-[#23232a] hover:text-[#ffe6b0]"
@@ -73,12 +104,14 @@ export function LocaleSwitcher() {
               height={14}
               className="object-contain"
             />
-            URH
+            {isLogin ? 'Urhobo' : 'URH'}
           </button>
           <button
+            type="button"
             onClick={() => handleLanguageToggle("en")}
+            role="menuitem"
             className={clsx(
-              "w-full flex items-center gap-2 px-3 py-2 text-[10px] sm:text-xs font-medium transition-all",
+              "flex w-full items-center gap-2 px-3 py-2 text-[10px] font-medium transition-all sm:text-xs",
               locale === "en"
                 ? "bg-[#23232a] text-[#ffe6b0]"
                 : "text-[#f5f5f5] hover:bg-[#23232a] hover:text-[#ffe6b0]"
@@ -91,7 +124,7 @@ export function LocaleSwitcher() {
               height={14}
               className="object-contain rounded-sm"
             />
-            ENG
+            {isLogin ? 'English' : 'ENG'}
           </button>
         </div>
       )}

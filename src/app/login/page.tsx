@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
 import Link from "next/link";
 import ErrorMessage from "@/components/ui/ErrorMessage";
+import { LocaleSwitcher } from "@/components/i18n/LocaleSwitcher";
 import { Eye, EyeOff, LoaderIcon } from "lucide-react";
 import { useLogin } from "@/features/auth/hooks";
 import { loginSchema, LoginFormData } from "@/features/auth/validations/login";
@@ -93,6 +94,9 @@ export default function LoginPage() {
 					unoptimized
 				/>
 				<div className="w-full text-center md:rounded-2xl md:bg-[#181920] md:py-10 md:px-10 md:shadow-lg">
+					<div className="mb-4 flex w-full justify-end">
+						<LocaleSwitcher variant="login" />
+					</div>
 					<h2 className="text-2xl font-semibold text-white mb-2">
 						{t("login.welcome")}
 					</h2>

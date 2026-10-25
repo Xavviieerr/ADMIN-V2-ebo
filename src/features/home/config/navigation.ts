@@ -55,10 +55,10 @@ export const navigation: NavItem[] = [
         permission: null,
       },
       {
-        translationKey: "sidebar.culture",
-        href: "#",
+        translationKey: "sidebar.customs",
+        href: "/guonopedia/customs",
         icon: LanguagesIcon,
-        permission: "view_culture",
+        permission: "view_custom",
       },
       {
         translationKey: "sidebar.historicalFigures",

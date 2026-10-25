@@ -30,7 +30,7 @@ const ClaimsMobileCards = ({
   return (
     <div className="flex flex-col gap-4">
       {claims.map((claim) => {
-        const { isLinkable } = resolveClaimPlace(claim);
+        const { placeId, isLinkable } = resolveClaimPlace(claim);
         return (
           <div
             key={claim.id}
@@ -39,10 +39,10 @@ const ClaimsMobileCards = ({
             <div className="flex items-start justify-between gap-3">
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-white truncate">
-                  {isLinkable ? (
+                  {isLinkable && placeId ? (
                     <button
                       type="button"
-                      onClick={() => router.push(placeDetailHref(claim.place!.id))}
+                      onClick={() => router.push(placeDetailHref(placeId))}
                       className="underline hover:text-gray-txt-50 text-left"
                     >
                       {claimPlaceLabel(claim)}

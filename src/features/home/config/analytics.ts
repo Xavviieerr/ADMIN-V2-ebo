@@ -31,7 +31,7 @@ export function getStatCards(stats: HomeStats["stats"] | undefined, t: TFunction
     {
       label: t("home.totalCustomsStat"),
       value: stats?.totalCustoms?.toLocaleString() ?? "0",
-      href: "/guonopedia/culture",
+      href: "/guonopedia/customs",
       caption: t("home.totalCustomsDesc"),
     },
     {

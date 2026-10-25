@@ -14,9 +14,8 @@ const CLAIMS_PAGE_LIMIT = 10;
 
 // Server feature for the centralized claims queue. Fetches a single page of
 // ownership claims from GET /places/claims (omitting `status` returns all
-// statuses). Claims carry only `businessProfileId`, so the "Place" column
-// falls back to that id unless the backend embeds `place` — no extra requests
-// are made to resolve place names.
+// statuses). Claims embed the owning place at `businessProfile.place`, so the
+// "Place" column can show its name and link by id without extra requests.
 const ClaimsListFeature = async ({
   searchParams,
 }: {

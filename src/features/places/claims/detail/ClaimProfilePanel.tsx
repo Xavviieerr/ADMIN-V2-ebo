@@ -6,6 +6,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { OwnershipClaim } from "../../model/types";
 import { placeDetailHref } from "../../model/routes";
+import { claimBusinessProfileId } from "../claim-place";
 import ClaimDetailRow from "./ClaimDetailRow";
 
 /** Business profile + associated place block. */
@@ -31,7 +32,7 @@ const ClaimProfilePanel = ({
       <ClaimDetailRow
         label={t("places.claims.detail.businessProfileId", "Business Profile ID")}
       >
-        {claim.businessProfileId}
+        {claimBusinessProfileId(claim) || "—"}
       </ClaimDetailRow>
       {claim.businessProfile?.email && (
         <ClaimDetailRow label={t("common.email", "Email")}>

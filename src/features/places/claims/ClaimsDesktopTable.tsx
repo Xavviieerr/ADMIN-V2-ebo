@@ -49,14 +49,14 @@ const ClaimsDesktopTable = ({
           <tbody className="divide-y divide-white/10">
             {claims.length > 0 ? (
               claims.map((claim) => {
-                const { isLinkable } = resolveClaimPlace(claim);
+                const { placeId, isLinkable } = resolveClaimPlace(claim);
                 return (
                   <tr key={claim.id} className="hover:bg-[#2a2a2a]/50 transition-colors">
                     <td className="px-4 xl:px-6 py-3 xl:py-4 text-xs sm:text-sm text-white font-medium">
-                      {isLinkable ? (
+                      {isLinkable && placeId ? (
                         <button
                           type="button"
-                          onClick={() => router.push(placeDetailHref(claim.place!.id))}
+                          onClick={() => router.push(placeDetailHref(placeId))}
                           className="underline hover:text-gray-txt-50 text-left cursor-pointer"
                         >
                           {claimPlaceLabel(claim)}

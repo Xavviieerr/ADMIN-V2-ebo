@@ -222,6 +222,32 @@ export interface Permission {
       category: 'name',
       title: 'Moderate Names',
       description: 'Can approve and reject guonopedia names'
+    },
+    // Customs & Traditions management permissions
+    'create_custom': {
+      category: 'custom',
+      title: 'Add Customs & Traditions',
+      description: 'Can create new customs and traditions entries'
+    },
+    'view_custom': {
+      category: 'custom',
+      title: 'View Customs & Traditions',
+      description: 'Can view customs and traditions entries'
+    },
+    'edit_custom': {
+      category: 'custom',
+      title: 'Edit Customs & Traditions',
+      description: 'Can modify customs and traditions entries'
+    },
+    'delete_custom': {
+      category: 'custom',
+      title: 'Delete Customs & Traditions',
+      description: 'Can remove customs and traditions entries'
+    },
+    'moderate_custom': {
+      category: 'custom',
+      title: 'Moderate Customs & Traditions',
+      description: 'Can approve and reject customs and traditions entries'
     }
   };
 

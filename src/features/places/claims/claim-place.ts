@@ -1,16 +1,12 @@
 import type { OwnershipClaim } from "../model/types";
 
-// GET /places/claims returns only `businessProfileId` — there is no place id
-// or place name on a claim today, and there is no "business profile by id"
-// endpoint to join against. Rather than inventing a relationship, the UI:
-//   1. Renders `claim.place` when the backend eventually embeds it (typed in
-//      model/types.ts as optional), linking to the place when an id exists.
-//   2. Otherwise falls back to showing the business profile id, which is the
-//      only real identifier we have.
-// No extra requests are made to resolve place names.
+// Current claim responses embed the owning place at
+// `businessProfile.place` (`{ id, name }`). Older/untyped responses may expose
+// it at the top level, so both locations are supported. No extra requests are
+// made to resolve place names.
 
 export type ClaimPlaceInfo = {
-  /** Present only when the claim embeds a place with a usable id. */
+  /** Present when the claim embeds a place with a usable id. */
   placeId: string | null;
   /** Human-readable place name, or null when unknown. */
   placeName: string | null;
@@ -18,10 +14,15 @@ export type ClaimPlaceInfo = {
   isLinkable: boolean;
 };
 
+/** Business-profile id, preferring the embedded profile from current responses. */
+export function claimBusinessProfileId(claim: OwnershipClaim): string {
+  return claim.businessProfile?.id ?? claim.businessProfileId ?? "";
+}
+
 export function resolveClaimPlace(claim: OwnershipClaim): ClaimPlaceInfo {
-  const place = claim.place ?? null;
+  const place = claim.businessProfile?.place ?? claim.place ?? null;
   const placeId = place?.id ?? null;
-  const placeName = place?.name?.trim() ? place.name : null;
+  const placeName = place?.name?.trim() ? place.name.trim() : null;
   return {
     placeId,
     placeName,
@@ -35,7 +36,7 @@ export function claimPlaceLabel(claim: OwnershipClaim): string {
   const { placeId, placeName } = resolveClaimPlace(claim);
   if (placeName) return placeName;
   if (placeId) return placeId;
-  return claim.businessProfileId || "—";
+  return claimBusinessProfileId(claim) || "—";
 }
 
 /** Claimant display name: username, else email, else raw user id. */

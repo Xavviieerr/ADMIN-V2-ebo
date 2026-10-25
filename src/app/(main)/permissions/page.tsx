@@ -63,6 +63,7 @@ export default function PermissionsPage() {
             { key: "place", title: "Place Management" },
             { key: "figure", title: "Figure Management" },
             { key: "name", title: "Name Management" },
+            { key: "custom", title: "Customs & Traditions Management" },
             { key: "admin", title: "Admin Management" },
           ] as const
         ).map((category) => {

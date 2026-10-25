@@ -161,9 +161,15 @@ export type PlaceStats = {
   pendingClaims: number;
 };
 
+export type ClaimPlaceRef = {
+  id: string;
+  name?: string | null;
+};
+
 export type OwnershipClaim = {
   id: string;
-  businessProfileId: string;
+  /** Legacy/alternate field; current responses expose the id on `businessProfile`. */
+  businessProfileId?: string;
   userId: string;
   proofDocuments?: string[];
   note?: string | null;
@@ -172,15 +178,15 @@ export type OwnershipClaim = {
   rejectionReason?: string | null;
   createdAt?: string;
   updatedAt?: string;
-  businessProfile?: { id: string; phoneNumber?: string | null; email?: string | null };
+  businessProfile?: {
+    id: string;
+    place?: ClaimPlaceRef | null;
+    phoneNumber?: string | null;
+    email?: string | null;
+  };
   user?: { id: string; email?: string; username?: string };
-  /**
-   * GET /places/claims currently returns only `businessProfileId` — no place
-   * reference. This optional field is typed so that if/when the backend
-   * embeds the owning place, the UI shows it automatically (and links to it)
-   * without a code change. It is never synthesized client-side.
-   */
-  place?: { id: string; name?: string | null } | null;
+  /** Older response location. Current responses nest the place in businessProfile. */
+  place?: ClaimPlaceRef | null;
 };
 
 export type ClaimsPage = {

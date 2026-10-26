@@ -72,7 +72,6 @@ const EditCustomFeature: React.FC<{ initial: CustomDetail }> = ({ initial }) => 
 
           <MediaFields
             core={coreController.core}
-            errors={coreController.errors}
             patch={coreController.patchCore}
           />
         </div>

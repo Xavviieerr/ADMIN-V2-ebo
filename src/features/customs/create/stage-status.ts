@@ -6,7 +6,6 @@ import {
   validateCustomCore,
   validateEntry,
   validateSectionTitle,
-  validateVideoUrls,
 } from "../model/validation";
 
 export type StageState = "notStarted" | "inProgress" | "complete";
@@ -45,12 +44,9 @@ export function basicStageState(core: CustomCoreDraft): StageState {
 }
 
 export function mediaStageState(core: CustomCoreDraft): StageState {
-  if (validateVideoUrls(core.videoUrls)) return "inProgress";
-
   const hasAny =
     core.coverImage.trim() !== "" ||
     core.images.length > 0 ||
-    core.videoUrls.length > 0 ||
     core.tags.length > 0;
 
   return hasAny ? "complete" : "notStarted";

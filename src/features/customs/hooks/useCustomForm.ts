@@ -27,7 +27,6 @@ import {
   validateCustomCore,
   validateEntry,
   validateSectionTitle,
-  validateVideoUrls,
   type CustomCoreErrors,
 } from "../model/validation";
 
@@ -47,8 +46,6 @@ function validateDraft(
   sections: CustomSectionDraft[],
 ): CustomFormErrors {
   const coreErrors = validateCustomCore(core);
-  const videoError = validateVideoUrls(core.videoUrls);
-  if (videoError) coreErrors.videoUrls = videoError;
 
   const sectionErrors: Record<string, CustomSectionErrors> = {};
   sections.forEach((section) => {
@@ -90,7 +87,6 @@ function firstErrorKey(errors: CustomFormErrors): string {
     errors.core.title,
     errors.core.category,
     errors.core.shortDescription,
-    errors.core.videoUrls,
   ].filter((value): value is string => !!value);
   if (core.length > 0) return core[0];
 
@@ -140,25 +136,6 @@ export function useCreateCustomForm() {
     ].find(Boolean);
     if (first) {
       const message = translate(first);
-      setFormError(message);
-      toast.error(message);
-      return false;
-    }
-    setFormError("");
-    return true;
-  };
-
-  /** Validate media/video input before leaving the Media stage. */
-  const validateMedia = () => {
-    const videoError = validateVideoUrls(core.videoUrls);
-    setErrors((current) => {
-      const nextCore = { ...current.core };
-      if (videoError) nextCore.videoUrls = videoError;
-      else delete nextCore.videoUrls;
-      return { ...current, core: nextCore };
-    });
-    if (videoError) {
-      const message = translate(videoError);
       setFormError(message);
       toast.error(message);
       return false;
@@ -297,7 +274,6 @@ export function useCreateCustomForm() {
     saving,
     patchCore,
     validateBasic,
-    validateMedia,
     validateSections,
     resetDraft,
     addSection,
@@ -345,15 +321,12 @@ export function useEditCustomForm(initial: CustomDetail) {
   const save = async () => {
     setFormError("");
     const nextErrors = validateCustomCore(core);
-    const videoError = validateVideoUrls(core.videoUrls);
-    if (videoError) nextErrors.videoUrls = videoError;
     setErrors(nextErrors);
 
     const firstKey = [
       nextErrors.title,
       nextErrors.category,
       nextErrors.shortDescription,
-      nextErrors.videoUrls,
     ].find(Boolean);
     if (firstKey) {
       const message = translate(firstKey);

@@ -43,7 +43,6 @@ export default function PreviewCustom({ stage }: { stage: CustomStage }) {
   const hasBasicErrors = Boolean(
     errors.core.title || errors.core.category || errors.core.shortDescription,
   );
-  const hasMediaErrors = Boolean(errors.core.videoUrls);
   const hasSectionErrors = Boolean(
     errors.form || Object.keys(errors.sections).length > 0,
   );
@@ -75,7 +74,7 @@ export default function PreviewCustom({ stage }: { stage: CustomStage }) {
 
       <ErrorWidget message={formError} action={clearFormError} />
 
-      {formError && (hasBasicErrors || hasMediaErrors || hasSectionErrors) && (
+      {formError && (hasBasicErrors || hasSectionErrors) && (
         <div className="flex flex-wrap items-center justify-center gap-3 mt-3">
           {hasBasicErrors && (
             <button
@@ -84,15 +83,6 @@ export default function PreviewCustom({ stage }: { stage: CustomStage }) {
               className="secondary-btn text-sm"
             >
               {t("customs.stages.fixBasic", "Fix Basic Details")}
-            </button>
-          )}
-          {hasMediaErrors && (
-            <button
-              type="button"
-              onClick={() => router.push(customStageHref("media"))}
-              className="secondary-btn text-sm"
-            >
-              {t("customs.stages.fixMedia", "Fix Media & Metadata")}
             </button>
           )}
           {hasSectionErrors && (
@@ -162,13 +152,13 @@ export default function PreviewCustom({ stage }: { stage: CustomStage }) {
                 href={core.coverImage}
                 target="_blank"
                 rel="noreferrer"
-                className="block aspect-[4/3] w-full max-w-xs rounded-md overflow-hidden"
+                className="block aspect-[4/3] w-full max-w-xs rounded-md overflow-hidden bg-black/20"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={core.coverImage}
                   alt={t("customs.form.coverImage", "Cover image")}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-contain"
                 />
               </a>
             </div>
@@ -197,7 +187,7 @@ export default function PreviewCustom({ stage }: { stage: CustomStage }) {
                     href={url}
                     target="_blank"
                     rel="noreferrer"
-                    className="h-20 w-20 rounded-md overflow-hidden"
+                    className="h-20 w-20 rounded-md overflow-hidden bg-black/20"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -205,28 +195,8 @@ export default function PreviewCustom({ stage }: { stage: CustomStage }) {
                       alt={`${t("customs.form.gallery", "Gallery images")} ${
                         index + 1
                       }`}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-contain"
                     />
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
-          {core.videoUrls.length > 0 && (
-            <div>
-              <p className="text-sm text-gray-400 mb-2">
-                {t("customs.form.videoUrls", "Video URLs")}
-              </p>
-              <div className="flex flex-col gap-1">
-                {core.videoUrls.map((url) => (
-                  <a
-                    key={url}
-                    href={url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-sm text-blue-300 underline break-all"
-                  >
-                    {url}
                   </a>
                 ))}
               </div>
@@ -234,8 +204,7 @@ export default function PreviewCustom({ stage }: { stage: CustomStage }) {
           )}
           {core.tags.length === 0 &&
             !core.coverImage &&
-            core.images.length === 0 &&
-            core.videoUrls.length === 0 && (
+            core.images.length === 0 && (
               <p className="text-sm text-gray-400">
                 {t("customs.detail.noMedia", "No media attached")}
               </p>

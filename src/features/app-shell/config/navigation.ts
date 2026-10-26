@@ -80,12 +80,6 @@ export const navigation: NavItem[] = [
         permission: "view_proverb",
       },
       {
-        translationKey: "sidebar.traditionalMusic",
-        href: "#",
-        icon: Music,
-        permission: "view_music",
-      },
-      {
         translationKey: "sidebar.folktales",
         href: "#",
         icon: BookOpenIcon,
@@ -98,6 +92,12 @@ export const navigation: NavItem[] = [
     href: "#",
     icon: Volleyball,
     permission: "view_sport",
+  },
+  {
+    translationKey: "sidebar.traditionalMusic",
+    href: "#",
+    icon: Music,
+    permission: "view_music",
   },
   {
     translationKey: "sidebar.quiz",

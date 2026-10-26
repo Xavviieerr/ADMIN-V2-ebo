@@ -2,7 +2,6 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
-import { ErrorWidget } from "@/features/shared";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import MediaFields from "../components/MediaFields";
@@ -13,19 +12,12 @@ export default function MediaStage({ stage }: { stage: CustomStage }) {
   const router = useRouter();
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
-  const {
-    core,
-    errors,
-    formError,
-    patchCore,
-    validateMedia,
-    clearFormError,
-  } = useAddCustomDraft();
+  const { core, patchCore } = useAddCustomDraft();
 
   if (stage !== "media") return null;
 
   const handleDone = () => {
-    if (validateMedia()) router.push(customStageHref("sections"));
+    router.push(customStageHref("sections"));
   };
 
   return (
@@ -43,10 +35,8 @@ export default function MediaStage({ stage }: { stage: CustomStage }) {
         </button>
       </div>
 
-      <ErrorWidget message={formError} action={clearFormError} />
-
       <div className="mt-8">
-        <MediaFields core={core} errors={errors.core} patch={patchCore} />
+        <MediaFields core={core} patch={patchCore} />
       </div>
     </div>
   );

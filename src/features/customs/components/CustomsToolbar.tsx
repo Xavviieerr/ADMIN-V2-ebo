@@ -111,7 +111,12 @@ const CustomsToolbar: React.FC = () => {
           id="customs-subcategory-filter"
           prefix={t("customs.filters.subCategory", "Subcategory")}
           value={subCategory}
-          options={tx(customSubcategoryOptions(category))}
+          options={category ? tx(customSubcategoryOptions(category)) : []}
+          disabled={!category}
+          disabledPlaceholder={t(
+            "customs.validation.categoryRequired",
+            "Select a category",
+          )}
           onChange={(value) => handleDropdownChange({ subCategory: value })}
         />
         <FilterDropdown

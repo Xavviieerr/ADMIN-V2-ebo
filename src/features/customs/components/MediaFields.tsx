@@ -5,22 +5,14 @@ import { MultiInput } from "@/features/shared";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { CustomCoreDraft } from "../model/payload";
-import type { CustomCoreErrors } from "../model/validation";
-import {
-  CustomsCoverField,
-  CustomsGalleryField,
-  CustomsVideoList,
-} from "./CustomsMedia";
-import FormFieldError from "./FormFieldError";
+import { CustomsCoverField, CustomsGalleryField } from "./CustomsMedia";
 
-/** Media, video and tag fields. */
+/** Media and tag fields. Video URLs are intentionally hidden for now. */
 const MediaFields = ({
   core,
-  errors,
   patch,
 }: {
   core: CustomCoreDraft;
-  errors: CustomCoreErrors;
   patch: (values: Partial<CustomCoreDraft>) => void;
 }) => {
   const { locale } = useLocale();
@@ -62,16 +54,7 @@ const MediaFields = ({
             onChange={(urls) => patch({ images: urls })}
           />
         </div>
-
-        <div className="md:col-span-2">
-          <CustomsVideoList
-            label={t("customs.form.videoUrls", "Video URLs")}
-            values={core.videoUrls}
-            onChange={(urls) => patch({ videoUrls: urls })}
-          />
-        </div>
       </div>
-      <FormFieldError message={errors.videoUrls} />
     </section>
   );
 };

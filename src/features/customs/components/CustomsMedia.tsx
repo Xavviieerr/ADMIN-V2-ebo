@@ -119,7 +119,7 @@ export function CustomsCoverField({
       >
         {value && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={value} alt={label} className="w-full h-full object-cover" />
+          <img src={value} alt={label} className="w-full h-full object-contain" />
         )}
         {!value && !uploading && <Plus size={64} strokeWidth={1.2} />}
         {uploading && (
@@ -184,7 +184,7 @@ export function CustomsGalleryField({
             <img
               src={url}
               alt={`${label} ${index + 1}`}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain"
             />
             <button
               type="button"

@@ -16,17 +16,25 @@ function FilterDropdown({
   value,
   options,
   onChange,
+  disabled = false,
+  disabledPlaceholder,
 }: {
   id: string;
   prefix: string;
   value: string;
   options: FilterOption[];
   onChange: (value: string) => void;
+  disabled?: boolean;
+  disabledPlaceholder?: string;
 }) {
   const [showOptions, setShowOptions] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
+
+  useEffect(() => {
+    if (disabled) setShowOptions(false);
+  }, [disabled]);
 
   useEffect(() => {
     if (!showOptions) return;
@@ -39,17 +47,25 @@ function FilterDropdown({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [showOptions]);
 
+  const label = disabled
+    ? disabledPlaceholder ?? t("common.all", "All")
+    : selectedLabel(options, value, t("common.all", "All"));
+
   return (
     <div
       ref={containerRef}
       id={id}
       role="button"
-      tabIndex={0}
-      aria-haspopup="listbox"
-      aria-expanded={showOptions}
+      tabIndex={disabled ? -1 : 0}
+      aria-haspopup={disabled ? undefined : "listbox"}
+      aria-expanded={disabled ? undefined : showOptions}
+      aria-disabled={disabled || undefined}
       aria-label={`${prefix} filter`}
-      onClick={() => setShowOptions(!showOptions)}
+      onClick={() => {
+        if (!disabled) setShowOptions(!showOptions);
+      }}
       onKeyDown={(e) => {
+        if (disabled) return;
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           setShowOptions(!showOptions);
@@ -57,13 +73,15 @@ function FilterDropdown({
           setShowOptions(false);
         }
       }}
-      className="group flex items-center justify-between gap-4 min-w-30 relative bg-gray-txt-100 hover:bg-gray-txt-100/80 focus:ring-1 ring-foreground-50 px-5 py-3 rounded-lg outline-none cursor-pointer border border-white/5 focus-visible:border-white/20 transition-colors"
+      className={`group flex items-center justify-between gap-4 min-w-30 relative bg-gray-txt-100 px-5 py-3 rounded-lg outline-none border border-white/5 transition-colors ${
+        disabled
+          ? "opacity-60 cursor-not-allowed"
+          : "hover:bg-gray-txt-100/80 focus:ring-1 ring-foreground-50 cursor-pointer focus-visible:border-white/20"
+      }`}
     >
       <p className="whitespace-nowrap">
         {prefix}:{" "}
-        <span className="text-foreground-50">
-          {selectedLabel(options, value, t("common.all", "All"))}
-        </span>
+        <span className="text-foreground-50">{label}</span>
       </p>
       <ChevronDown
         className={`h-4 w-4 sm:h-5 sm:w-5 shrink-0 transition-transform ${
@@ -72,7 +90,7 @@ function FilterDropdown({
         aria-hidden="true"
       />
 
-      {showOptions && (
+      {showOptions && !disabled && (
         <div
           role="listbox"
           aria-label={`${prefix} options`}

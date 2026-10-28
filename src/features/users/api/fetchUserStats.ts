@@ -7,6 +7,7 @@ export async function fetchUserStats(): Promise<UserStats | null> {
     const token = await getServerAccessToken();
     const res = await fetch(`${BASE_URL}/admin/users/stats`, {
       method: "GET",
+      cache: "no-store",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,

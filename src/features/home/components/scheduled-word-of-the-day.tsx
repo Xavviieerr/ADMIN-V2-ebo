@@ -1,75 +1,92 @@
 "use client";
 
-import { Plus } from "lucide-react";
 import Link from "next/link";
-import React from "react";
 import moment from "moment";
-import { HomeStats } from "../types";
+import { CalendarDays, Plus } from "lucide-react";
 import { PermissionGate } from "@/features/shared";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocale } from "@/contexts/LocaleContext";
+import type { ScheduledWord } from "../types";
+import {
+  CardEmptyState,
+  DashboardCard,
+  compactActionClass,
+} from "./dashboard-card";
 
 const ScheduledWordOfTheDay = ({
   data,
 }: {
-  data: HomeStats["scheduledWords"] | undefined;
+  data: ScheduledWord[] | undefined;
 }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
+  const words = data ?? [];
 
   return (
-    <div className="md:w-1/2 w-full container px-0 h-auto">
-      <div className="flex items-center justify-between pb-4 mb-2 border-b border-gray-txt-50/30 px-5">
-        <h2 className="max-md:text-lg max-md:font-medium text-xl font-semibold text-white">
-          {t("home.scheduledWords")}
-        </h2>
+    <DashboardCard
+      title={t("home.scheduledWords", "Scheduled words")}
+      action={
         <PermissionGate permission="add_word">
-          <Link
-            href={"/home?page=newWord"}
-            className="primary-btn flex items-center gap-2 text-sm font-medium cursor-pointer"
-          >
-            <Plus size={18} />
-            <span>{t("home.addNew")}</span>
+          <Link href="/home?page=newWord" className={compactActionClass}>
+            <Plus size={14} />
+            {t("home.addNew", "Add New")}
           </Link>
         </PermissionGate>
-      </div>
-
-      {data && (
-        <ul className="space-y-4 px-5 mt-5 overflow-y-scroll max-h-100 custom-scrollbar">
-          {data.map((word) => (
+      }
+    >
+      {words.length > 0 ? (
+        <ul className="custom-scrollbar max-h-[320px] space-y-3 overflow-y-auto pr-1">
+          {words.map((word) => (
             <li
               key={word.id}
-              className={`flex items-center justify-between py-3 border-b border-[#23232a] last:border-b-0  px-5 rounded-md`}
+              className="flex items-start justify-between gap-3 border-b border-gray-txt-50/15 pb-3 last:border-0 last:pb-0"
             >
-              <div className="flex items-center gap-4">
-                <div className={`rounded-full  w-3 h-3 bg-amber-600`} aria-label="Scheduled word status" />
-
-                <div className="flex flex-col gap-1">
-                  <span className="text-white text-sm">
-                    {moment(word.scheduledDate).format("DD MMM, yyyy")}
-                  </span>
-                  <span className="text-white font-medium capitalize">
-                    {word.word.ota}
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <CalendarDays
+                    size={14}
+                    className="shrink-0 text-gray-txt-50/70"
+                  />
+                  <span className="text-xs text-gray-txt-50">
+                    {word.scheduledDate
+                      ? moment(word.scheduledDate).format("MMM D, YYYY")
+                      : "—"}
                   </span>
                 </div>
+                <p className="mt-1 truncate text-sm font-medium text-white">
+                  {word.word?.ota?.trim() || "—"}
+                </p>
               </div>
 
-              <div className="flex flex-col items-end gap-2 text-gray-txt">
-                <span className="text-gray-txt-50 text-xs italic">
-                  {word.isPublished ? t("home.published") : t("home.notPublished")}
-                </span>
-              </div>
+              <span
+                className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium ${
+                  word.isPublished
+                    ? "bg-green-500/10 text-green-400"
+                    : "bg-amber-500/10 text-amber-400"
+                }`}
+              >
+                {word.isPublished
+                  ? t("home.published", "Published")
+                  : t("home.notPublished", "Not published")}
+              </span>
             </li>
           ))}
         </ul>
+      ) : (
+        <CardEmptyState
+          message={t("home.noScheduledWords", "No words are scheduled yet.")}
+          icon={<CalendarDays size={28} />}
+          action={
+            <PermissionGate permission="add_word">
+              <Link href="/home?page=newWord" className={compactActionClass}>
+                <Plus size={14} />
+                {t("home.scheduleNext", "Schedule next")}
+              </Link>
+            </PermissionGate>
+          }
+        />
       )}
-
-      {(!data || data.length === 0) && (
-        <p className="px-5 max-md:pt-4 md:py-9 w-full text-center text-gray-txt-50">
-          {t("home.nothingHere")}
-        </p>
-      )}
-    </div>
+    </DashboardCard>
   );
 };
 

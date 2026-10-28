@@ -1,83 +1,99 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { HomeStats } from "../types";
+import { UserRound } from "lucide-react";
 import { PermissionGate } from "@/features/shared";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocale } from "@/contexts/LocaleContext";
+import type { TopUser } from "../types";
+import {
+  CardEmptyState,
+  DashboardCard,
+  cardLinkClass,
+} from "./dashboard-card";
 
-const TopUsers = ({
+function displayName(user: TopUser): string {
+  return [user.first_name, user.last_name].filter(Boolean).join(" ").trim();
+}
+
+function activeDays(user: TopUser): number {
+  return Number(user.active_days) || 0;
+}
+
+const MostActiveContributors = ({
   data,
 }: {
-  data: HomeStats["topUsers"] | undefined;
+  data: TopUser[] | undefined;
 }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
+  const users = (data ?? []).slice(0, 5);
+  const maxDays = Math.max(...users.map(activeDays), 1);
 
   return (
-    <section className="md:w-1/2 w-full container px-0">
-      <div className="flex items-center justify-between pb-4 mb-2 border-b border-gray-txt-50/30 px-5">
-        <h2 className="max-md:text-lg max-md:font-medium text-xl font-semibold text-white">
-          {t("home.topUsers")}
-        </h2>
+    <DashboardCard
+      title={t("home.mostActiveContributors", "Most active contributors")}
+      action={
         <PermissionGate permission="view_user">
-          <Link
-            href={"/users"}
-            className="primary-btn flex items-center gap-2 text-sm font-medium"
-          >
-            {t("home.viewAll")}
+          <Link href="/users" className={cardLinkClass}>
+            {t("home.viewAll", "View All")}
           </Link>
         </PermissionGate>
-      </div>
+      }
+    >
+      {users.length > 0 ? (
+        <ul className="custom-scrollbar max-h-[300px] space-y-4 overflow-y-auto pr-1">
+          {users.map((user, index) => {
+            const name = displayName(user) || user.email;
+            const days = activeDays(user);
 
-      {data && data.length > 0 && (
-        <ul className="space-y-4 px-5 mt-5 overflow-y-scroll max-h-100 custom-scrollbar">
-          {data.map((user) => (
-            <li
-              key={user.id}
-              className="flex py-3 border-b border-gray-txt-50/30 last:border-b-0"
-            >
-              <Link
-                href={`/users/${user.id}`}
-                className="flex items-center justify-between gap-3 w-full"
-              >
-                <div className="flex items-center gap-3">
-                  <Image
-                    src={"/default-avatar.svg"}
-                    alt={user.first_name}
-                    width={36}
-                    height={36}
-                    className="max-md:h-6 max-md:w-6 h-9 w-9 rounded-full object-cover"
-                  />
-                  <div>
-                    <div className="text-white font-medium capitalize">
-                      {user.first_name.toLowerCase() +
-                        " " +
-                        user.last_name.toLowerCase()}
+            return (
+              <li key={user.id} className="min-w-0">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-foreground/10 text-[11px] font-semibold tabular-nums text-foreground">
+                      {index + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium capitalize text-white">
+                        {name}
+                      </p>
+                      <p className="truncate text-xs text-gray-txt-50/70">
+                        {user.email}
+                      </p>
                     </div>
-                    <div className="text-xs text-gray-txt-50">{user.email}</div>
+                  </div>
+
+                  <div className="shrink-0 text-right">
+                    <p className="text-sm font-semibold tabular-nums text-white">
+                      {days.toLocaleString()}
+                    </p>
+                    <p className="text-[11px] text-gray-txt-50/70">
+                      {t("common.activeDays", "Active Days")}
+                    </p>
                   </div>
                 </div>
 
-                <div className="flex flex-col items-end text-gray-txt-50 text-xs">
-                  <p>{t("common.activeDays")}:</p>
-                  <p>{user.active_days} {t("common.activity")}</p>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-txt-100/70">
+                  <div
+                    className="h-full rounded-full bg-foreground/70"
+                    style={{
+                      width: `${Math.max(6, (days / maxDays) * 100)}%`,
+                    }}
+                  />
                 </div>
-              </Link>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
+      ) : (
+        <CardEmptyState
+          message={t("home.nothingHere", "Nothing to see here.")}
+          icon={<UserRound size={28} />}
+        />
       )}
-
-      {(!data || data.length === 0) && (
-        <p className="px-5 max-md:pt-4 md:py-9 w-full text-center text-gray-txt-50">
-          {t("home.nothingHere")}
-        </p>
-      )}
-    </section>
+    </DashboardCard>
   );
 };
 
-export default TopUsers;
+export default MostActiveContributors;

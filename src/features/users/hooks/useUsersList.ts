@@ -34,22 +34,47 @@ const ADMIN_ALLOWED_ROLES = new Set(["user", "contributors"]);
 
 export type ActiveView = "users" | "contributors";
 
-export function useUsersList() {
+export type UseUsersListOptions = {
+  initialView?: ActiveView;
+  initialStatus?: string;
+};
+
+export function useUsersList(options: UseUsersListOptions = {}) {
   const router = useRouter();
   const pathname = usePathname();
   const { hasPermission, isSuperAdmin } = usePermissions();
   const isAdmin = hasPermission("view_user");
+  const hasInitialFilter =
+    options.initialView !== undefined || options.initialStatus !== undefined;
 
-  const [searchTerm, setSearchTerm] = usePersistedString(STORAGE_KEY_USERS_SEARCH, "");
-  const [page, setPage] = usePersistedInt(STORAGE_KEY_USERS_PAGE, 1);
+  const [searchTerm, setSearchTerm] = usePersistedString(
+    STORAGE_KEY_USERS_SEARCH,
+    "",
+    hasInitialFilter ? "" : undefined,
+  );
+  const [page, setPage] = usePersistedInt(
+    STORAGE_KEY_USERS_PAGE,
+    1,
+    hasInitialFilter ? 1 : undefined,
+  );
   const [roleFilter, setRoleFilter] = usePersistedString(STORAGE_KEY_USERS_ROLE, DEFAULT_ROLE_FILTER);
-  const [statusFilter, setStatusFilter] = usePersistedString(STORAGE_KEY_USERS_STATUS, "all");
+  const [statusFilter, setStatusFilter] = usePersistedString(
+    STORAGE_KEY_USERS_STATUS,
+    "all",
+    options.initialStatus,
+  );
   const [sortBy, setSortBy] = usePersistedString(STORAGE_KEY_USERS_SORT_BY, "");
   const [sortOrder, setSortOrder] = usePersistedString(STORAGE_KEY_USERS_SORT_ORDER, "ASC");
   const [activeView, setActiveView] = useState<ActiveView>(() => {
+    if (options.initialView) return options.initialView;
     const stored = readStorage(STORAGE_KEY_ACTIVE_VIEW, "users");
     return stored === "contributors" ? "contributors" : "users";
   });
+
+  useEffect(() => {
+    if (options.initialView) setActiveView(options.initialView);
+    if (options.initialStatus) setStatusFilter(options.initialStatus);
+  }, [options.initialView, options.initialStatus, setStatusFilter]);
 
   // For non-super admins, restrict to user-only roles
   const sanitizedRole = sanitizeRoleFilter(roleFilter);
@@ -148,8 +173,9 @@ export function useUsersList() {
     }
   }, []);
 
-  // Restore state on navigation
+  // Restore state on navigation, unless the URL supplied an initial view/filter.
   useEffect(() => {
+    if (hasInitialFilter) return;
     if (pathname === "/users") {
       const storedSearch = readStorage(STORAGE_KEY_USERS_SEARCH, "");
       if (storedSearch !== searchTerm) setSearchTerm(storedSearch);
@@ -157,7 +183,7 @@ export function useUsersList() {
       if (storedPage !== page) setPage(storedPage);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname]);
+  }, [pathname, hasInitialFilter]);
 
   // Reset on nav-click event
   useEffect(() => {

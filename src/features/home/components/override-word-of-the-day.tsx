@@ -3,14 +3,17 @@
 import { ChevronLeft, Loader, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import React from "react";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/utils/errorHandler";
 import { useWordSearch } from "../hooks/useWordSearch";
 import { useOverrideWordOfDayMutation } from "@/slice/requestSlice";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocale } from "@/contexts/LocaleContext";
 
 const OverrideWordOfTheDay = () => {
+  const router = useRouter();
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
 
@@ -35,16 +38,23 @@ const OverrideWordOfTheDay = () => {
         wordId: selected.id,
       }).unwrap();
 
-      toast.success(t("common.success"), {
-        description: t("home.overrideSuccess"),
+      toast.success(t("common.success", "Success"), {
+        description: t("home.overrideSuccess", "Word of the day overridden successfully"),
       });
       clearSearch();
-    } catch {
-      toast.error(t("common.error"), {
-        description: t("home.overrideFailed"),
+      router.replace("/home");
+      router.refresh();
+    } catch (error) {
+      toast.error(t("common.error", "Error"), {
+        description: getErrorMessage(
+          error,
+          t("home.overrideFailed", "Failed to override word of the day"),
+        ),
       });
     }
   };
+
+  const primarySense = selected?.oho?.[0];
 
   return (
     <div className="min-h-screen flex flex-col items-center p-0 md:p-6 lg:p-8 space-y-10">
@@ -56,25 +66,25 @@ const OverrideWordOfTheDay = () => {
 
           <div>
             <h2 className="text-xl md:text-2xl font-medium">
-              {t("home.overrideWord")}
+              {t("home.overrideWord", "Override Word of the Day")}
             </h2>
             <p className="text-gray-txt-50 mt-1 max-md:hidden">
-              {t("home.chooseWordToday")}
+              {t("home.chooseWordToday", "Choose a dictionary word to feature today.")}
             </p>
           </div>
         </div>
         <p className="text-gray-txt-50 mb-0 md:hidden text-center">
-          {t("home.chooseWordToday")}
+          {t("home.chooseWordToday", "Choose a dictionary word to feature today.")}
         </p>
 
         <div className="flex flex-col items-start gap-2 relative">
           <label htmlFor="word" className="text-sm text-white">
-            {t("home.selectWord")}
+            {t("home.selectWord", "Select Word")}
           </label>
           <input
             id="word"
             type="text"
-            placeholder={t("home.searchWords")}
+            placeholder={t("home.searchWords", "Search for a word...")}
             value={word}
             onChange={(e) => setWord(e.target.value)}
             className="input"
@@ -113,7 +123,7 @@ const OverrideWordOfTheDay = () => {
         {selected && (
           <div className="mt-5">
             <h2 className="text-xl font-semibold text-white mb-5">
-              {t("home.wordPreview")}
+              {t("home.wordPreview", "Word Preview")}
             </h2>
 
             <div className="flex items-start justify-between p-5 border-2 transition-colors duration-300 border-[#dbdcde] text-white rounded-2xl bg-primary-bg ">
@@ -122,13 +132,13 @@ const OverrideWordOfTheDay = () => {
                   <div className="flex max-md:flex-col md:items-center gap-4">
                     <h3 className="font-semibold text-2xl">{selected.ota}</h3>
                     <span className="text-gray-txt-50 text-sm capitalize">
-                      {selected.oho.length} sense(s) | {selected.status}
+                      {selected.oho?.length ?? 0} sense(s) | {selected.status}
                     </span>
                   </div>
 
-                  {selected.oho[0]?.oma && selected.oho[0].oma.length > 0 && (
+                  {primarySense?.oma && primarySense.oma.length > 0 && (
                     <Image
-                      src={selected.oho[0].oma[0].url}
+                      src={primarySense.oma[0].url}
                       width={80}
                       height={60}
                       alt="word image"
@@ -137,27 +147,33 @@ const OverrideWordOfTheDay = () => {
                   )}
                 </div>
 
-                <div className="flex gap-4 font-normal">
-                  <span>Pronunciation: [{selected.oho[0].upho}]</span>
-                  <span>IPA: /{selected.oho[0].uphoesio}/</span>
-                </div>
+                {primarySense ? (
+                  <div className="flex gap-4 font-normal">
+                    <span>Pronunciation: [{primarySense.upho}]</span>
+                    <span>IPA: /{primarySense.uphoesio}/</span>
+                  </div>
+                ) : (
+                  <span className="text-sm text-gray-txt-50">
+                    {t("common.noSensesYet", "No senses yet")}
+                  </span>
+                )}
 
                 <div className="flex flex-col">
-                  <span className="">{t("common.created")}: {selected.createdAt}</span>
+                  <span className="">{t("common.created", "Created")}: {selected.createdAt}</span>
                 </div>
 
                 {selected.idje && selected.idje.length > 0 && (
                   <div className="flex flex-col">
-                    <span className="">{t("common.sentence")}:</span>
+                    <span className="">{t("common.sentence", "Sentence")}:</span>
                     <span>{selected.idje[0]}</span>
                   </div>
                 )}
               </div>
 
-              {selected.oho[0].oma && selected.oho[0].oma.length > 0 && (
+              {primarySense?.oma && primarySense.oma.length > 0 && (
                 <div className="flex flex-col items-end gap-6 max-md:hidden">
                   <Image
-                    src={selected.oho[0].oma[0].url}
+                    src={primarySense.oma[0].url}
                     width={160}
                     height={120}
                     alt="word image"
@@ -171,7 +187,7 @@ const OverrideWordOfTheDay = () => {
 
         <div className="flex items-center gap-10 self-end mt-10">
           <Link href={"/home"} className="text-white cursor-pointer">
-            {t("common.cancel")}
+            {t("common.cancel", "Cancel")}
           </Link>
           <button
             className="primary-btn"
@@ -181,7 +197,7 @@ const OverrideWordOfTheDay = () => {
             {isLoading ? (
               <Loader className="animate-spin" />
             ) : (
-              t("home.overrideNow")
+              t("home.overrideNow", "Override Word of the Day")
             )}
           </button>
         </div>

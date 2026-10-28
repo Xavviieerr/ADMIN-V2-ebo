@@ -1,56 +1,73 @@
-import { HomeStats } from "../types";
+import type { HomeStatsSummary } from "../types";
 
 type TFunction = (key: string, defaultValue?: string) => string;
 
-export function getStatCards(stats: HomeStats["stats"] | undefined, t: TFunction) {
+export type StatCard = {
+  key: string;
+  label: string;
+  value: string;
+  caption: string;
+  href?: string;
+  permission?: string;
+};
+
+function formatNumber(value: number | undefined): string {
+  return (Number(value) || 0).toLocaleString();
+}
+
+export function getStatCards(
+  stats: HomeStatsSummary | undefined,
+  t: TFunction,
+): StatCard[] {
+  const approved = stats?.approvedContributors ?? 0;
+  const pending = stats?.pendingContributors ?? 0;
+
   return [
     {
-      label: t("home.totalUsersStat"),
-      value: stats?.totalUsers?.toLocaleString() ?? "0",
+      key: "totalUsers",
+      label: t("home.totalUsersStat", "Total users"),
+      value: formatNumber(stats?.totalUsers),
+      caption: t("home.totalUsersDesc", "Total number of users"),
       href: "/users",
-      caption: t("home.totalUsersDesc"),
+      permission: "view_user",
     },
     {
-      label: t("home.totalWordsStat"),
-      value: stats?.totalWords?.toLocaleString() ?? "0",
-      href: "/guonopedia/dictionary",
-      caption: t("home.totalWordsDesc"),
+      key: "activeToday",
+      label: t("home.activeTodayStat", "Active today"),
+      value: formatNumber(stats?.activeUsersToday),
+      caption: t("home.activeTodayDesc", "Active in the last 24 hours"),
+      href: "/users",
+      permission: "view_user",
     },
     {
-      label: t("home.totalPlacesStat"),
-      value: stats?.totalPlaces?.toLocaleString() ?? "0",
-      href: "/guonopedia/places",
-      caption: t("home.totalPlacesDesc"),
+      key: "activeWeek",
+      label: t("home.activeWeekStat", "Active this week"),
+      value: formatNumber(stats?.activeUsersThisWeek),
+      caption: t("home.activeWeekDesc", "Active in the last 7 days"),
+      href: "/users",
+      permission: "view_user",
     },
     {
-      label: t("home.totalNamesStat"),
-      value: stats?.totalNames?.toLocaleString() ?? "0",
-      href: "/guonopedia/names",
-      caption: t("home.totalNamesDesc"),
+      key: "activeMonth",
+      label: t("home.activeMonthStat", "Active this month"),
+      value: formatNumber(stats?.activeUsersThisMonth),
+      caption: t("home.activeMonthDesc", "Active in the last 30 days"),
+      href: "/users",
+      permission: "view_user",
     },
     {
-      label: t("home.totalCustomsStat"),
-      value: stats?.totalCustoms?.toLocaleString() ?? "0",
-      href: "/guonopedia/customs",
-      caption: t("home.totalCustomsDesc"),
+      key: "contributors",
+      label: t("home.contributorsStat", "Contributors"),
+      value: formatNumber(stats?.totalContributors),
+      caption: `${approved} ${t("common.approved", "Approved")} · ${pending} ${t("common.pending", "Pending")}`,
+      href: "/users",
+      permission: "view_user",
     },
     {
-      label: t("home.totalFiguresStat"),
-      value: stats?.totalFigures?.toLocaleString() ?? "0",
-      href: "/guonopedia/figures",
-      caption: t("home.totalFiguresDesc"),
-    },
-    {
-      label: t("home.totalProverbsStat"),
-      value: stats?.totalProverbs?.toLocaleString() ?? "0",
-      href: "/guonopedia/proverbs",
-      caption: t("home.totalProverbsDesc"),
-    },
-    {
-      label: t("home.totalFolktalesStat"),
-      value: stats?.totalFolktales?.toLocaleString() ?? "0",
-      href: "/guonopedia/folktales",
-      caption: t("home.totalFolktalesDesc"),
+      key: "flaggedPosts",
+      label: t("home.flaggedPostsStat", "Flagged posts"),
+      value: formatNumber(stats?.flaggedPosts),
+      caption: t("home.flaggedPostsDesc", "Community posts flagged for review"),
     },
   ];
 }

@@ -26,8 +26,14 @@ function writeStorage(key: string, value: string) {
  * useState with automatic localStorage persistence.
  * SSR-safe: falls back to `fallback` during server rendering.
  */
-export function usePersistedString(key: string, fallback: string) {
-  const [value, setValue] = useState(() => readStorage(key, fallback));
+export function usePersistedString(
+  key: string,
+  fallback: string,
+  override?: string,
+) {
+  const [value, setValue] = useState(() =>
+    override !== undefined ? override : readStorage(key, fallback),
+  );
 
   useEffect(() => {
     writeStorage(key, value);
@@ -40,8 +46,14 @@ export function usePersistedString(key: string, fallback: string) {
  * useState<number> with automatic localStorage persistence (stored as string).
  * SSR-safe.
  */
-export function usePersistedInt(key: string, fallback: number) {
-  const [value, setValue] = useState(() => readStorageInt(key, fallback));
+export function usePersistedInt(
+  key: string,
+  fallback: number,
+  override?: number,
+) {
+  const [value, setValue] = useState(() =>
+    override !== undefined ? override : readStorageInt(key, fallback),
+  );
 
   useEffect(() => {
     writeStorage(key, value.toString());

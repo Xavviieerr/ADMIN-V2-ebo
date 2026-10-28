@@ -8,18 +8,21 @@ export function transformWordRecords(results: WordRecord[]): SimpleRecord[] {
     let oto: string[] = [];
     let idje: string[] = [];
 
-    singleResult.efaEng.forEach((item) => {
-      eng = [...eng, item.otaWord];
-      pos = [...pos, ...item.details.ekerota];
-      oto = [...oto, item.details.oto];
-      idje = [...idje, ...item.details.idje.map((ex) => ex.sentence)];
+    (singleResult.efaEng ?? []).forEach((item) => {
+      if (item.otaWord) eng = [...eng, item.otaWord];
+      pos = [...pos, ...(item.details?.ekerota ?? [])];
+      if (item.details?.oto) oto = [...oto, item.details.oto];
+      idje = [
+        ...idje,
+        ...(item.details?.idje ?? []).map((ex) => ex.sentence),
+      ];
     });
 
     return {
       id: singleResult.id,
       ota: singleResult.ota,
       efaEng: eng,
-      oho: singleResult.oho,
+      oho: singleResult.oho ?? [],
       pos,
       oto,
       idje,

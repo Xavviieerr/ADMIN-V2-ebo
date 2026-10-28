@@ -1,100 +1,178 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { MapPin } from "lucide-react";
-import { HomeStats } from "../types";
-import { PermissionGate } from "@/features/shared";
+import moment from "moment";
+import { Users } from "lucide-react";
+import { PermissionGate, StatusCard } from "@/features/shared";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocale } from "@/contexts/LocaleContext";
+import type { HomeUser } from "../types";
+import {
+  CardEmptyState,
+  DashboardCard,
+  cardLinkClass,
+} from "./dashboard-card";
 
-const STATUS_STYLES: Record<string, string> = {
-  active: "border-green-500/40 bg-green-500/10 text-green-400",
-  pending: "border-amber-400/40 bg-amber-500/10 text-amber-400",
-  inactive: "border-gray-txt-50/30 bg-gray-txt-50/10 text-gray-txt-50",
-  suspended: "border-red-500/40 bg-red-500/10 text-red-400",
-};
+function displayName(user: HomeUser): string {
+  return [user.firstName, user.lastName].filter(Boolean).join(" ").trim();
+}
+
+function joinedDate(value?: string): string {
+  return value ? moment(value).format("MMM D, YYYY") : "—";
+}
+
+function roleLabel(
+  role: string,
+  t: (key: string, defaultValue?: string) => string,
+): string {
+  const normalized = (role ?? "").toLowerCase();
+
+  if (normalized === "super_admin" || normalized === "superadmin") {
+    return t("common.superAdmin", "Super Admin");
+  }
+  if (normalized === "admin") return t("common.admin", "Admin");
+  if (normalized === "contributor") {
+    return t("common.contributor", "Contributor");
+  }
+  if (normalized === "user") return t("common.user", "User");
+
+  return role;
+}
 
 const RecentUsers = ({
   data,
+  className,
 }: {
-  data: HomeStats["recentUsers"] | undefined;
+  data: HomeUser[] | undefined;
+  className?: string;
 }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
+  const users = data ?? [];
 
   return (
-    <section className="md:w-1/2 w-full min-w-0 overflow-hidden container px-0">
-      <div className="flex items-center justify-between pb-4 mb-2 border-b border-gray-txt-50/30 px-5">
-        <h2 className="max-md:text-lg max-md:font-medium text-xl font-semibold text-white">
-          {t("home.recentUsers")}
-        </h2>
+    <DashboardCard
+      title={t("home.recentUsers", "Recent users")}
+      className={className}
+      action={
         <PermissionGate permission="view_user">
-          <Link
-            href={"/users"}
-            className="primary-btn flex items-center gap-2 text-sm font-medium"
-          >
-            {t("home.viewAll")}
+          <Link href="/users" className={cardLinkClass}>
+            {t("home.viewAll", "View All")}
           </Link>
         </PermissionGate>
-      </div>
-
-      {data && data.length > 0 && (
-        <ul className="px-5 mt-5 overflow-y-scroll overflow-x-hidden max-h-100 custom-scrollbar">
-          {data.map((user) => (
-            <li
-              key={user.id}
-              className="py-3 border-b border-gray-txt-50/30 last:border-b-0 min-w-0"
-            >
-              <Link
-                href={`/users/${user.id}`}
-                className="flex items-center justify-between gap-3 w-full min-w-0"
-              >
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <Image
-                    src={user.profilePictureUrl || "/default-avatar.svg"}
-                    alt={user.firstName}
-                    width={36}
-                    height={36}
-                    className="max-md:h-6 max-md:w-6 h-9 w-9 rounded-full object-cover shrink-0"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="text-white font-medium capitalize truncate">
-                        {user.firstName.toLowerCase()} {user.lastName.toLowerCase()}
-                      </span>
-                      <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full border whitespace-nowrap shrink-0 ${STATUS_STYLES[user.status] || STATUS_STYLES.inactive}`}>
-                        {user.status}
-                      </span>
-                    </div>
-                    <div className="text-xs text-gray-txt-50 truncate">
-                      {user.role} • {user.gender} • {user.email}
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-gray-txt-50/60 mt-0.5 min-w-0">
-                      {(user.province || user.town) && (
-                        <span className="flex items-center gap-1 min-w-0 truncate">
-                          <MapPin className="w-3 h-3 shrink-0" />
-                          <span className="truncate">{[user.town, user.province].filter(Boolean).join(", ")}</span>
+      }
+    >
+      {users.length > 0 ? (
+        <>
+          <div className="custom-scrollbar hidden overflow-x-auto md:block">
+            <table className="w-full min-w-[640px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-gray-txt-50/15 text-[11px] uppercase tracking-[0.12em] text-gray-txt-50/60">
+                  <th className="pb-3 pr-4 font-medium">
+                    {t("common.user", "User")}
+                  </th>
+                  <th className="pb-3 pr-4 font-medium">
+                    {t("common.role", "Role")}
+                  </th>
+                  <th className="pb-3 pr-4 font-medium">
+                    {t("common.status", "Status")}
+                  </th>
+                  <th className="pb-3 text-right font-medium">
+                    {t("home.joined", "Joined")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {users.slice(0, 6).map((user) => (
+                  <tr
+                    key={user.id}
+                    className="border-b border-gray-txt-50/10 last:border-0"
+                  >
+                    <td className="py-3 pr-4">
+                      <Link
+                        href={`/users/${user.id}`}
+                        className="flex min-w-0 items-center gap-3"
+                      >
+                        <Image
+                          src={user.profilePictureUrl || "/default-avatar.svg"}
+                          alt={displayName(user) || user.username}
+                          width={32}
+                          height={32}
+                          className="h-8 w-8 shrink-0 rounded-full object-cover"
+                        />
+                        <span className="min-w-0">
+                          <span className="block truncate font-medium capitalize text-white">
+                            {displayName(user) || user.username}
+                          </span>
+                          <span className="block truncate text-xs text-gray-txt-50/70">
+                            {user.email}
+                          </span>
                         </span>
-                      )}
-                      <span className="shrink-0">•</span>
-                      <span className="shrink-0">{user.activityStats.totalLogins} {t("home.logins")}</span>
-                    </div>
-                  </div>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+                      </Link>
+                    </td>
+                    <td className="py-3 pr-4 text-xs capitalize text-gray-txt-50">
+                      {roleLabel(user.role, t)}
+                    </td>
+                    <td className="py-3 pr-4">
+                      <StatusCard status={user.status} />
+                    </td>
+                    <td className="py-3 text-right text-xs text-gray-txt-50">
+                      {joinedDate(user.createdAt)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
-      {(!data || data.length === 0) && (
-        <p className="px-5 max-md:pt-4 md:py-9 w-full text-center text-gray-txt-50">
-          {t("home.nothingHere")}
-        </p>
+          <ul className="custom-scrollbar grid gap-3 md:hidden">
+            {users.slice(0, 6).map((user) => (
+              <li
+                key={user.id}
+                className="rounded-xl border border-gray-txt-50/15 p-4"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <Link
+                    href={`/users/${user.id}`}
+                    className="flex min-w-0 items-center gap-3"
+                  >
+                    <Image
+                      src={user.profilePictureUrl || "/default-avatar.svg"}
+                      alt={displayName(user) || user.username}
+                      width={36}
+                      height={36}
+                      className="h-9 w-9 shrink-0 rounded-full object-cover"
+                    />
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium capitalize text-white">
+                        {displayName(user) || user.username}
+                      </span>
+                      <span className="block truncate text-xs text-gray-txt-50/70">
+                        {user.email}
+                      </span>
+                    </span>
+                  </Link>
+                  <StatusCard status={user.status} />
+                </div>
+
+                <div className="mt-3 flex items-center justify-between gap-3 text-xs text-gray-txt-50">
+                  <span className="capitalize">
+                    {roleLabel(user.role, t)}
+                  </span>
+                  <span>{joinedDate(user.createdAt)}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <CardEmptyState
+          message={t("home.nothingHere", "Nothing to see here.")}
+          icon={<Users size={28} />}
+        />
       )}
-    </section>
+    </DashboardCard>
   );
 };
 

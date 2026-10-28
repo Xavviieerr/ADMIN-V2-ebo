@@ -1,13 +1,28 @@
 import { AppEndpointBuilder } from "./types";
 import { WordRecord } from "@/features/home/types";
 
+export type WordSearchResponse = {
+  data: {
+    data: WordRecord[];
+    pagination?: {
+      totalItems: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+      hasNext: boolean;
+      hasPrev: boolean;
+    };
+  };
+  message?: string;
+};
+
 export const homeEndpoints = (builder: AppEndpointBuilder) => ({
   searchWords: builder.query<
-    { data: { results: Array<{ word: WordRecord }> } },
-    { q: string; mode?: string; lang?: string; limit?: number }
+    WordSearchResponse,
+    { q: string; limit?: number }
   >({
-    query: ({ q, mode = "partial", lang = "urhobo", limit = 5 }) => ({
-      url: `/search?q=${encodeURIComponent(q)}&mode=${mode}&lang=${lang}&limit=${limit}`,
+    query: ({ q, limit = 5 }) => ({
+      url: `/word?search=${encodeURIComponent(q)}&page=1&limit=${limit}`,
       method: "GET",
     }),
   }),

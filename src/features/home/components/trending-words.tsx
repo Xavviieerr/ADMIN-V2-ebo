@@ -1,60 +1,78 @@
 "use client";
 
-import React from "react";
-import { HomeStats } from "../types";
+import Link from "next/link";
+import { TrendingUp } from "lucide-react";
+import { PermissionGate } from "@/features/shared";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocale } from "@/contexts/LocaleContext";
+import type { TrendingWord } from "../types";
+import {
+  CardEmptyState,
+  DashboardCard,
+  cardLinkClass,
+} from "./dashboard-card";
 
-const PopularWords = ({
-    data,
-}: {
-    data: HomeStats["trendingWords"] | undefined;
-}) => {
-    const { locale } = useLocale();
-    const { t } = useTranslation(locale);
+const TrendingWords = ({ data }: { data: TrendingWord[] | undefined }) => {
+  const { locale } = useLocale();
+  const { t } = useTranslation(locale);
+  const words = [...(data ?? [])].sort(
+    (a, b) => (Number(b.directQueryCount) || 0) - (Number(a.directQueryCount) || 0),
+  );
+  const maxCount = Math.max(
+    ...words.map((word) => Number(word.directQueryCount) || 0),
+    1,
+  );
 
-    return (
-        <div className="md:w-1/2 w-full container px-0 h-full">
-            <div className="flex items-center justify-between pb-4 mb-2 border-b border-gray-txt-50/30 px-5">
-                <h2 className="max-md:text-lg max-md:font-medium text-xl font-semibold text-white">
-                    {t("home.trendingWords")}
-                </h2>
-
-            </div>
-
-            {data && data.length > 0 && (
-                <ul className="space-y-4 px-5 mt-5 overflow-y-scroll max-h-100 custom-scrollbar">
-                    {data.map((item) => (
-                    <li
-                        key={item.id}
-                        className={`flex items-center justify-between py-3 border-b border-[#23232a] last:border-b-0  px-5 rounded-md`}
-                    >
-                        <div className="flex items-center gap-4">
-                            <div className={`rounded-full  w-3 h-3 bg-amber-600`} aria-label="Status indicator" />
-
-                            <span className="text-white font-medium capitalize">
-                                {item.ota}
-                            </span>
-                        </div>
-
-                        <div className="flex flex-col items-end text-xs text-gray-txt-50">
-                            <p>{t("common.lastAccessed")}:</p>
-                            <p>
-                                {item.directQueryCount} {t("common.activity")}
-                            </p>
-                        </div>
-                    </li>
-                    ))}
-                </ul>
-            )}
-
-            {(!data || data.length === 0) && (
-                <p className="px-5 max-md:pt-4 md:py-9 w-full text-center text-gray-txt-50">
-                    {t("home.nothingHere")}
-                </p>
-            )}
-        </div>
-    );
+  return (
+    <DashboardCard
+      title={t("home.trendingWords", "Trending words")}
+      action={
+        <PermissionGate permission="view_word">
+          <Link href="/guonopedia/dictionary" className={cardLinkClass}>
+            {t("home.viewAll", "View All")}
+          </Link>
+        </PermissionGate>
+      }
+    >
+      {words.length > 0 ? (
+        <ul className="custom-scrollbar max-h-[320px] space-y-4 overflow-y-auto pr-1">
+          {words.slice(0, 5).map((word, index) => (
+            <li key={word.id} className="min-w-0">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="w-5 shrink-0 text-xs font-semibold tabular-nums text-gray-txt-50/60">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="truncate text-sm font-medium capitalize text-white">
+                    {word.ota?.trim() || "—"}
+                  </span>
+                </div>
+                <span className="shrink-0 text-xs tabular-nums text-gray-txt-50">
+                  {(Number(word.directQueryCount) || 0).toLocaleString()}
+                </span>
+              </div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-txt-100/70">
+                <div
+                  className="h-full rounded-full bg-foreground/70"
+                  style={{
+                    width: `${Math.max(
+                      6,
+                      ((Number(word.directQueryCount) || 0) / maxCount) * 100,
+                    )}%`,
+                  }}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <CardEmptyState
+          message={t("home.noTrendingWords", "No trending words yet.")}
+          icon={<TrendingUp size={28} />}
+        />
+      )}
+    </DashboardCard>
+  );
 };
 
-export default PopularWords;
+export default TrendingWords;

@@ -13,6 +13,13 @@ export const WORD_SEARCH_PARAMS = {
 export const CHART_COLORS = {
   STROKE: "#02474F",
   FILL: "#39BCCB3D",
+  BAR: "#E0A83B",
+  BAR_SOFT: "#E0A83B33",
+  GRID: "#2A2A2A",
+  AXIS: "#A2A1A8",
+  TEAL: "#39BCCB",
+  RED: "#EF4444",
+  GREEN: "#22C55E",
 } as const;
 
 export const CHART_MARGIN = {

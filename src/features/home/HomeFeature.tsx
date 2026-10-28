@@ -1,69 +1,109 @@
-import { HomeStats } from "./types";
-import { PermissionGate } from "../shared";
+import { LocaleWrapper, PermissionGate } from "../shared";
+import { fetchUserStats } from "../users/api/fetchUserStats";
 import { getHomeStats } from "./api/getHomeStats";
 import {
+  AccountsOverview,
+  Community,
+  ContentHealth,
+  Contributors,
+  DailyActiveUsers,
   HomeAnalytics,
-  EntryChart,
+  ModerationQueue,
+  MostActiveContributors,
   OverrideWordOfTheDay,
-  PendingEntries,
-  PopularWords,
+  OverviewHeader,
   RecentUsers,
-  RegistrationByPlatform,
   ScheduledWordOfTheDay,
+  SearchInsights,
   SetWordOfTheDay,
-  TopUsers,
+  TopContributors,
+  TrendingWords,
+  WordGrowth,
   WordOfTheDay,
 } from "./components";
+import type { HomeStats } from "./types";
 
 const HomeFeature = async ({ query }: { query: { page: string } }) => {
-  const { data }: { data: HomeStats | undefined } =
-    await getHomeStats();
-
   const { page = "home" } = query;
 
   if (page == "newWord") return <SetWordOfTheDay />;
   if (page == "overrideWord") return <OverrideWordOfTheDay />;
 
+  const [{ data, error }, userStats] = await Promise.all([
+    getHomeStats(),
+    fetchUserStats(),
+  ]);
+
+  const stats: HomeStats | undefined = data;
+
   return (
     <div className="min-h-screen p-4 md:p-6 lg:p-8">
-      <div className="w-full mx-auto pb-20 overflow-hidden">
-        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
-          <div className="flex-1 flex flex-col gap-6 lg:gap-8 min-w-0">
-            <HomeAnalytics stats={data?.stats} />
+      <div className="mx-auto flex w-full flex-col gap-5 pb-20 md:gap-6 lg:gap-8">
+        <OverviewHeader />
 
-            <EntryChart data={data?.wordGrowthStats} />
-
-            <div className="flex max-md:flex-col w-full items-start gap-5 min-w-0">
-              <WordOfTheDay data={data?.wordOfTheDay} />
-              <ScheduledWordOfTheDay data={data?.scheduledWords} />
-            </div>
-
-            <PermissionGate permission="view_user">
-              <div className="flex max-md:flex-col w-full items-start gap-5 min-w-0">
-                <RecentUsers data={data?.recentUsers} />
-
-                <TopUsers data={data?.topUsers} />
-              </div>
-            </PermissionGate>
-
-            {data?.recentWords && data.recentWords.length > 0 && (
-              <PendingEntries data={data.recentWords} />
-            )}
-
-            <div className="flex max-md:flex-col w-full items-start gap-5 min-w-0">
-              {data?.trendingWords && data.trendingWords.length > 0 && (
-                <PopularWords data={data.trendingWords} />
-              )}
-
-              {data?.registrationByPlatform &&
-                data.registrationByPlatform.length > 0 && (
-                  <RegistrationByPlatform data={data.registrationByPlatform} />
-                )}
-            </div>
+        {error ? (
+          <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+            <LocaleWrapper
+              item="home.loadError"
+              fallback="We couldn't load the dashboard data. Please refresh the page."
+            />
           </div>
-        </div>
+        ) : null}
+
+        <HomeAnalytics stats={stats?.stats} />
+
+        <PermissionGate permission="view_word">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 lg:gap-6">
+            <WordOfTheDay data={stats?.wordOfTheDay} />
+            <ScheduledWordOfTheDay data={stats?.scheduledWords} />
+            <TrendingWords data={stats?.trendingWords} />
+          </div>
+        </PermissionGate>
+
+        <ContentHealth data={stats?.contentHealth} />
+
+        <PermissionGate permission="view_word">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 lg:gap-6">
+            <WordGrowth
+              weekly={stats?.wordGrowthWeeklyStats}
+              monthly={stats?.wordGrowthMonthlyStats}
+              className="lg:col-span-2"
+            />
+            <SearchInsights data={stats?.trendingWords} />
+          </div>
+        </PermissionGate>
+
+        <PermissionGate permission="view_word">
+          <ModerationQueue words={stats?.recentWords} />
+        </PermissionGate>
+
+        <PermissionGate permission="view_user">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3 lg:gap-6">
+            <DailyActiveUsers data={stats?.dailyActiveUsers} />
+            <AccountsOverview
+              stats={userStats}
+              registration={stats?.registrationByPlatform}
+            />
+            <TopContributors data={stats?.topContributors} />
+          </div>
+        </PermissionGate>
+
+        <PermissionGate permission="view_user">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6">
+            <MostActiveContributors data={stats?.topUsers} />
+            <Contributors stats={stats?.stats} />
+          </div>
+        </PermissionGate>
+
+        <PermissionGate permission="view_user">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 lg:gap-6">
+            <RecentUsers data={stats?.recentUsers} className="lg:col-span-2" />
+            <Community stats={stats?.stats} />
+          </div>
+        </PermissionGate>
       </div>
     </div>
   );
 };
+
 export default HomeFeature;

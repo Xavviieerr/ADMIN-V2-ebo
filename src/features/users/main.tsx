@@ -16,10 +16,19 @@ import {
 } from "./components";
 import type { UserStats } from "./types";
 import { useUsersList } from "./hooks";
+import type { ActiveView } from "./hooks/useUsersList";
 import { useDeleteConfirmation } from "./hooks/useDeleteConfirmation";
 import { USERS_LIST_LIMIT } from "./constants";
 
-const UserManagementFeature = ({ data }: { data: UserStats | null }) => {
+const UserManagementFeature = ({
+  data,
+  initialView,
+  initialStatus,
+}: {
+  data: UserStats | null;
+  initialView?: ActiveView;
+  initialStatus?: string;
+}) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
 
@@ -51,7 +60,7 @@ const UserManagementFeature = ({ data }: { data: UserStats | null }) => {
     handleNext,
     handlePrev,
     goToPage,
-  } = useUsersList();
+  } = useUsersList({ initialView, initialStatus });
 
   const {
     showDeleteModal,

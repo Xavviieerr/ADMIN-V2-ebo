@@ -6,10 +6,6 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { SimpleRecord, WordRecord } from "../types";
 import { transformWordRecords } from "../utils/transformWordRecord";
 
-interface SearchResultItem {
-  word: WordRecord;
-}
-
 const MIN_QUERY_LENGTH = 2;
 const DEBOUNCE_MS = 300;
 
@@ -22,8 +18,7 @@ export function useWordSearch() {
   const [trigger, { data, isFetching, error }] = useLazySearchWordsQuery();
 
   const searchResult: WordRecord[] = useMemo(() => {
-    if (!data?.data?.results) return [];
-    return data.data.results.map((item: SearchResultItem) => item.word);
+    return data?.data?.data ?? [];
   }, [data]);
 
   const suggestions: SimpleRecord[] = useMemo(() => {

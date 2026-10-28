@@ -1,66 +1,82 @@
 "use client";
 
-import { HomeStats } from "../types";
-import React from "react";
+import Link from "next/link";
+import moment from "moment";
+import { BookOpen, CalendarDays } from "lucide-react";
+import { PermissionGate } from "@/features/shared";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocale } from "@/contexts/LocaleContext";
+import type { WordOfTheDay as WordOfTheDayType } from "../types";
+import {
+  CardEmptyState,
+  cardLinkClass,
+  compactActionClass,
+} from "./dashboard-card";
 
-const WordOfTheDay = ({
-	data,
-}: {
-	data: HomeStats["wordOfTheDay"] | undefined;
-}) => {
-	const { locale } = useLocale();
-	const { t } = useTranslation(locale);
+const WordOfTheDay = ({ data }: { data: WordOfTheDayType | null | undefined }) => {
+  const { locale } = useLocale();
+  const { t } = useTranslation(locale);
 
-	return (
-		<div className="md:w-1/2 w-full container px-0 h-full">
-			<div className="flex items-center justify-between pb-4 mb-2 border-b border-gray-txt-50/30 px-5">
-				<h2 className="max-md:text-lg max-md:font-medium text-xl font-semibold text-white">
-					{t("home.wordOfTheDay")}
-				</h2>
-				{/* <PermissionGate permission="add_word">
-          <Link
-            href={"/home?page=overrideWord"}
-            className="primary-btn flex items-center gap-2 text-sm font-medium cursor-pointer"
-          >
-            {t("home.overrideWord")}
-          </Link>
-        </PermissionGate> */}
-			</div>
+  return (
+    <section className="relative flex h-full min-w-0 flex-col overflow-hidden rounded-[20px] bg-secondary-bg p-5 shadow md:p-6">
+      <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-foreground/10 blur-3xl" />
 
-			{data && (
-				<ul className="space-y-4 px-5 mt-5 overflow-y-scroll max-h-100 custom-scrollbar">
-					<li
-						className={`flex items-center justify-between py-3 border-b border-[#23232a] last:border-b-0  px-5 rounded-md`}
-					>
-						<div className="flex items-center gap-4">
-							<div
-								className={`rounded-full  w-3 h-3 bg-amber-600`}
-								aria-label="Word of the day status"
-							/>
+      <div className="relative flex items-center justify-between gap-3">
+        <span className="text-xs font-medium uppercase tracking-[0.16em] text-gray-txt-50/80">
+          {t("home.wordOfTheDay", "Word of the day")}
+        </span>
+        <BookOpen size={18} className="text-foreground/70" />
+      </div>
 
-							<span className="text-white font-medium capitalize">
-								{data.ota}
-							</span>
-						</div>
+      {data ? (
+        <div className="relative mt-5 flex flex-1 flex-col">
+          <p className="break-words text-4xl font-bold leading-tight text-foreground md:text-5xl">
+            {data.ota?.trim() || "—"}
+          </p>
 
-						<div className="flex flex-col items-end gap-2 text-gray-txt">
-							<span className="text-gray-txt-50 italic">
-								{data.metadata.source}
-							</span>
-						</div>
-					</li>
-				</ul>
-			)}
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-txt-50">
+            <span>
+              {t("home.source", "Source")}:{" "}
+              <span className="text-white/80">
+                {data.metadata?.source || "—"}
+              </span>
+            </span>
+            <span>
+              {t("home.generatedOn", "Generated")}{" "}
+              {data.metadata?.generatedAt
+                ? moment(data.metadata.generatedAt).format("MMM D, YYYY")
+                : "—"}
+            </span>
+          </div>
 
-			{!data && (
-				<p className="px-5 max-md:pt-4 md:py-9 w-full text-center text-gray-txt-50">
-					{t("home.nothingHere")}
-				</p>
-			)}
-		</div>
-	);
+          <div className="mt-auto pt-6">
+            <PermissionGate permission="add_word">
+              <Link href="/home?page=newWord" className={cardLinkClass}>
+                <CalendarDays size={14} />
+                {t("home.scheduleNext", "Schedule next")}
+              </Link>
+            </PermissionGate>
+          </div>
+        </div>
+      ) : (
+        <CardEmptyState
+          message={t(
+            "home.noWordOfTheDay",
+            "No word of the day has been set yet.",
+          )}
+          icon={<BookOpen size={28} />}
+          action={
+            <PermissionGate permission="add_word">
+              <Link href="/home?page=newWord" className={compactActionClass}>
+                <CalendarDays size={14} />
+                {t("home.scheduleNext", "Schedule next")}
+              </Link>
+            </PermissionGate>
+          }
+        />
+      )}
+    </section>
+  );
 };
 
 export default WordOfTheDay;

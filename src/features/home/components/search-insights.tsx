@@ -50,7 +50,9 @@ const SearchInsights = ({ data }: { data: TrendingWord[] | undefined }) => {
                 key={row.label}
                 className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
               >
-                <dt className="text-sm text-gray-txt-50">{row.label}</dt>
+                <dt className="min-w-0 break-words text-sm text-gray-txt-50">
+                  {row.label}
+                </dt>
                 <dd
                   className={`min-w-0 truncate text-right text-sm font-semibold tabular-nums ${
                     row.muted ? "text-gray-txt-50/60" : "text-white"

@@ -8,6 +8,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { useLocale } from "@/contexts/LocaleContext";
 import { usePermissions } from "@/hooks/usePermissions";
 import type { ContentHealth as ContentHealthType } from "../types";
+import { STATUS_BAR_COLORS, STATUS_TEXT_COLORS } from "../constants";
 import { getHealthRows } from "../utils/dashboard";
 import {
   CardEmptyState,
@@ -62,8 +63,16 @@ const ContentHealth = ({ data }: { data: ContentHealthType | undefined }) => {
             )}
           </p>
 
-          <div className="custom-scrollbar hidden overflow-x-auto md:block">
-            <table className="w-full min-w-[720px] text-left text-sm">
+          <div className="hidden overflow-hidden lg:block">
+            <table className="w-full table-fixed text-left text-sm">
+              <colgroup>
+                <col style={{ width: "34%" }} />
+                <col style={{ width: "11%" }} />
+                <col style={{ width: "11%" }} />
+                <col style={{ width: "11%" }} />
+                <col style={{ width: "18%" }} />
+                <col style={{ width: "15%" }} />
+              </colgroup>
               <thead>
                 <tr className="border-b border-gray-txt-50/15 text-[11px] uppercase tracking-[0.12em] text-gray-txt-50/60">
                   <th className="pb-3 pr-4 font-medium">
@@ -102,31 +111,37 @@ const ContentHealth = ({ data }: { data: ContentHealthType | undefined }) => {
                         <div className="mt-1 text-xs text-gray-txt-50/70">
                           {total.toLocaleString()} {t("common.total", "total")}
                         </div>
-                        <div className="mt-2 flex h-1.5 w-40 overflow-hidden rounded-full bg-gray-txt-100/70">
+                        <div className="mt-2 flex h-1.5 w-full max-w-40 overflow-hidden rounded-full bg-gray-txt-100/70">
                           <div
-                            className="bg-green-500"
+                            className={STATUS_BAR_COLORS.approved}
                             style={{ width: `${percent(section.approved, total)}%` }}
                           />
                           <div
-                            className="bg-amber-400"
+                            className={STATUS_BAR_COLORS.pending}
                             style={{ width: `${percent(section.pending, total)}%` }}
                           />
                           <div
-                            className="bg-red-500"
+                            className={STATUS_BAR_COLORS.rejected}
                             style={{ width: `${percent(section.rejected, total)}%` }}
                           />
                         </div>
                       </td>
-                      <td className="py-3 pr-4 tabular-nums text-green-400">
+                      <td
+                        className={`py-3 pr-4 tabular-nums ${STATUS_TEXT_COLORS.approved}`}
+                      >
                         {section.approved}
                       </td>
-                      <td className="py-3 pr-4 tabular-nums text-amber-300">
+                      <td
+                        className={`py-3 pr-4 tabular-nums ${STATUS_TEXT_COLORS.pending}`}
+                      >
                         {section.pending}
                       </td>
-                      <td className="py-3 pr-4 tabular-nums text-red-400">
+                      <td
+                        className={`py-3 pr-4 tabular-nums ${STATUS_TEXT_COLORS.rejected}`}
+                      >
                         {section.rejected}
                       </td>
-                      <td className="py-3 pr-4 text-xs text-gray-txt-50">
+                      <td className="truncate py-3 pr-4 text-xs text-gray-txt-50">
                         {lastAddedLabel(
                           section.lastAddedLabel,
                           section.lastAdded,
@@ -147,7 +162,7 @@ const ContentHealth = ({ data }: { data: ContentHealthType | undefined }) => {
             </table>
           </div>
 
-          <div className="grid gap-3 md:hidden">
+          <div className="grid gap-3 lg:hidden">
             {visibleRows.map((row) => {
               const section = row.section;
               return (
@@ -173,27 +188,27 @@ const ContentHealth = ({ data }: { data: ContentHealthType | undefined }) => {
 
                   <div className="mt-3 flex h-1.5 overflow-hidden rounded-full bg-gray-txt-100/70">
                     <div
-                      className="bg-green-500"
+                      className={STATUS_BAR_COLORS.approved}
                       style={{ width: `${percent(section.approved, section.count)}%` }}
                     />
                     <div
-                      className="bg-amber-400"
+                      className={STATUS_BAR_COLORS.pending}
                       style={{ width: `${percent(section.pending, section.count)}%` }}
                     />
                     <div
-                      className="bg-red-500"
+                      className={STATUS_BAR_COLORS.rejected}
                       style={{ width: `${percent(section.rejected, section.count)}%` }}
                     />
                   </div>
 
                   <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-                    <span className="text-green-400">
+                    <span className={STATUS_TEXT_COLORS.approved}>
                       {section.approved} {t("common.approved", "Approved")}
                     </span>
-                    <span className="text-amber-300">
+                    <span className={STATUS_TEXT_COLORS.pending}>
                       {section.pending} {t("common.pending", "Pending")}
                     </span>
-                    <span className="text-red-400">
+                    <span className={STATUS_TEXT_COLORS.rejected}>
                       {section.rejected} {t("common.rejected", "Rejected")}
                     </span>
                   </div>

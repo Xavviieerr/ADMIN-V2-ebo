@@ -20,7 +20,7 @@ function activeDays(user: TopUser): number {
   return Number(user.active_days) || 0;
 }
 
-const MostActiveContributors = ({
+const TopUsers = ({
   data,
 }: {
   data: TopUser[] | undefined;
@@ -32,17 +32,17 @@ const MostActiveContributors = ({
 
   return (
     <DashboardCard
-      title={t("home.mostActiveContributors", "Most active contributors")}
+      title={t("home.topUsers", "Top users")}
       action={
         <PermissionGate permission="view_user">
-          <Link href="/users" className={cardLinkClass}>
+          <Link href="/users?view=users" className={cardLinkClass}>
             {t("home.viewAll", "View All")}
           </Link>
         </PermissionGate>
       }
     >
       {users.length > 0 ? (
-        <ul className="custom-scrollbar max-h-[300px] space-y-4 overflow-y-auto pr-1">
+        <ul className="space-y-4">
           {users.map((user, index) => {
             const name = displayName(user) || user.email;
             const days = activeDays(user);
@@ -96,4 +96,4 @@ const MostActiveContributors = ({
   );
 };
 
-export default MostActiveContributors;
+export default TopUsers;

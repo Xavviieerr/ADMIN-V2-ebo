@@ -1,5 +1,9 @@
 import { AppEndpointBuilder } from "./types";
-import { WordRecord } from "@/features/home/types";
+import type {
+  ModerationType,
+  RecentModerationResponse,
+  WordRecord,
+} from "@/features/home/types";
 
 export type WordSearchResponse = {
   data: {
@@ -48,5 +52,38 @@ export const homeEndpoints = (builder: AppEndpointBuilder) => ({
       method: "PATCH",
     }),
     invalidatesTags: ["wordofday"],
+  }),
+
+  getRecentModeration: builder.query<
+    RecentModerationResponse,
+    { type: ModerationType; page?: number; limit?: number }
+  >({
+    query: ({ type, page = 1, limit = 100 }) => ({
+      url: `/${type}/recent?page=${page}&limit=${limit}`,
+      method: "GET",
+    }),
+  }),
+
+  moderateRecentItem: builder.mutation<
+    unknown,
+    {
+      type: ModerationType;
+      id: string;
+      action: "approve" | "reject";
+      reason?: string;
+    }
+  >({
+    query: ({ type, id, action, reason }) => ({
+      url: `/${type}/${id}/${action}`,
+      method: "PATCH",
+      body:
+        action === "reject"
+          ? type === "word"
+            ? { rejectionReason: reason }
+            : { reason }
+          : {},
+    }),
+    invalidatesTags: (result, error, arg) =>
+      arg.type === "word" ? ["words"] : [],
   }),
 });

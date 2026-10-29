@@ -120,6 +120,8 @@ export const {
   useLazySearchWordsQuery,
   useSetWordOfDayMutation,
   useOverrideWordOfDayMutation,
+  useGetRecentModerationQuery,
+  useModerateRecentItemMutation,
   useGetContributorsQuery,
   useGetContributorStatsQuery,
   useGetContributorByIdQuery,

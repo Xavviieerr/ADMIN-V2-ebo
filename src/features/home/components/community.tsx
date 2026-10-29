@@ -20,21 +20,23 @@ const Community = ({ stats }: { stats: HomeStatsSummary | undefined }) => {
     ? [
         {
           label: t("home.members", "Members"),
-          value: stats.totalUsers ?? 0,
-        },
-        {
-          label: t("common.contributors", "Contributors"),
-          value: stats.totalContributors ?? 0,
-        },
-        {
-          label: t("home.pendingApplications", "Pending applications"),
-          value: stats.pendingContributors ?? 0,
-          tone: "text-amber-300",
+          value: (stats.totalUsers ?? 0).toLocaleString(),
         },
         {
           label: t("home.flaggedPosts", "Flagged posts"),
-          value: stats.flaggedPosts ?? 0,
+          value: (stats.flaggedPosts ?? 0).toLocaleString(),
           tone: "text-red-400",
+        },
+        {
+          label: t("home.contributorApplications", "Contributor applications"),
+          value: `${(stats.pendingContributors ?? 0).toLocaleString()} ${t(
+            "common.pending",
+            "Pending",
+          )} · ${(stats.approvedContributors ?? 0).toLocaleString()} ${t(
+            "common.approved",
+            "Approved",
+          )}`,
+          tone: "text-amber-300",
         },
       ]
     : [];
@@ -56,13 +58,15 @@ const Community = ({ stats }: { stats: HomeStatsSummary | undefined }) => {
                 key={row.label}
                 className="flex items-center justify-between gap-3 py-3 first:pt-0"
               >
-                <dt className="text-sm text-gray-txt-50">{row.label}</dt>
+                <dt className="min-w-0 break-words text-sm text-gray-txt-50">
+                  {row.label}
+                </dt>
                 <dd
-                  className={`text-sm font-semibold tabular-nums ${
+                  className={`min-w-0 break-words text-right text-sm font-semibold tabular-nums ${
                     row.tone ?? "text-white"
                   }`}
                 >
-                  {row.value.toLocaleString()}
+                  {row.value}
                 </dd>
               </div>
             ))}

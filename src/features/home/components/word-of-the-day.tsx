@@ -7,11 +7,7 @@ import { PermissionGate } from "@/features/shared";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocale } from "@/contexts/LocaleContext";
 import type { WordOfTheDay as WordOfTheDayType } from "../types";
-import {
-  CardEmptyState,
-  cardLinkClass,
-  compactActionClass,
-} from "./dashboard-card";
+import { CardEmptyState } from "./dashboard-card";
 
 const WordOfTheDay = ({ data }: { data: WordOfTheDayType | null | undefined }) => {
   const { locale } = useLocale();
@@ -49,13 +45,27 @@ const WordOfTheDay = ({ data }: { data: WordOfTheDayType | null | undefined }) =
             </span>
           </div>
 
-          <div className="mt-auto pt-6">
+          <div className="mt-auto flex flex-wrap gap-2 pt-6">
             <PermissionGate permission="add_word">
-              <Link href="/home?page=newWord" className={cardLinkClass}>
+              <Link
+                href="/home?page=newWord"
+                className="primary-btn inline-flex items-center gap-1.5 text-xs font-medium"
+              >
                 <CalendarDays size={14} />
                 {t("home.scheduleNext", "Schedule next")}
               </Link>
             </PermissionGate>
+            {/* Temporarily disabled while the override flow is being finalized.
+            <PermissionGate permission="add_word">
+              <Link
+                href="/home?page=overrideWord"
+                className={compactActionClass}
+              >
+                <Pencil size={14} />
+                {t("common.edit", "Edit")}
+              </Link>
+            </PermissionGate>
+            */}
           </div>
         </div>
       ) : (
@@ -67,7 +77,10 @@ const WordOfTheDay = ({ data }: { data: WordOfTheDayType | null | undefined }) =
           icon={<BookOpen size={28} />}
           action={
             <PermissionGate permission="add_word">
-              <Link href="/home?page=newWord" className={compactActionClass}>
+              <Link
+                href="/home?page=newWord"
+                className="primary-btn inline-flex items-center gap-1.5 text-xs font-medium"
+              >
                 <CalendarDays size={14} />
                 {t("home.scheduleNext", "Schedule next")}
               </Link>

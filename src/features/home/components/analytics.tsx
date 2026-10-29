@@ -2,24 +2,38 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import type { HomeStatsSummary } from "../types";
+import type { ContentHealth, HomeStatsSummary } from "../types";
 import { getStatCards } from "../config/analytics";
+import { getHealthRows } from "../utils/dashboard";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocale } from "@/contexts/LocaleContext";
 import { usePermissions } from "@/hooks/usePermissions";
 
 const cardClassName =
-  "group flex min-w-0 flex-col justify-between gap-3 rounded-2xl border border-transparent bg-secondary-bg p-5 transition-colors hover:border-gray-txt-50/30";
+  "group flex min-w-0 flex-col justify-between gap-3 overflow-hidden rounded-2xl border border-transparent bg-secondary-bg p-5 transition-colors hover:border-gray-txt-50/30";
 
-const HomeAnalytics = ({ stats }: { stats: HomeStatsSummary | undefined }) => {
+const HomeAnalytics = ({
+  stats,
+  contentHealth,
+}: {
+  stats: HomeStatsSummary | undefined;
+  contentHealth: ContentHealth | undefined;
+}) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
   const { hasPermission } = usePermissions();
   const [hidden, setHidden] = useState(false);
-  const statCards = getStatCards(stats, t);
+  const pendingReview = getHealthRows(contentHealth).reduce(
+    (total, row) =>
+      !row.permission || hasPermission(row.permission)
+        ? total + row.section.pending
+        : total,
+    0,
+  );
+  const statCards = getStatCards(stats, t, pendingReview);
 
   return (
-    <section className="flex w-full flex-col gap-4">
+    <section className="flex w-full min-w-0 flex-col gap-4">
       <div className="flex items-center justify-between md:hidden">
         <span className="text-xs font-medium uppercase tracking-[0.14em] text-gray-txt-50/70">
           {t("home.keyMetrics", "Key metrics")}
@@ -36,18 +50,20 @@ const HomeAnalytics = ({ stats }: { stats: HomeStatsSummary | undefined }) => {
       </div>
 
       {!hidden && (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-6">
+        <div className="grid min-w-0 grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-6">
           {statCards.map((stat) => {
             const canFollow =
               !!stat.href && (!stat.permission || hasPermission(stat.permission));
 
             const content = (
               <>
-                <span className="text-sm text-gray-txt-50">{stat.label}</span>
-                <span className="text-2xl font-bold tabular-nums text-white md:text-3xl">
+                <span className="min-w-0 break-words text-sm text-gray-txt-50">
+                  {stat.label}
+                </span>
+                <span className="min-w-0 break-words text-2xl font-bold tabular-nums text-white md:text-3xl">
                   {stat.value}
                 </span>
-                <span className="text-xs leading-relaxed text-gray-txt-50/80">
+                <span className="min-w-0 break-words text-xs leading-relaxed text-gray-txt-50/80">
                   {stat.caption}
                 </span>
               </>

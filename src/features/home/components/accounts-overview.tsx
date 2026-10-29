@@ -5,9 +5,11 @@ import { Users } from "lucide-react";
 import { PermissionGate } from "@/features/shared";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocale } from "@/contexts/LocaleContext";
+import { useGetAdminUsersQuery } from "@/slice/requestSlice";
 import type { UserStats } from "@/features/users/types";
 import type { PlatformRegistration } from "../types";
-import { getPlatformRows } from "../utils/dashboard";
+import { STATUS_BAR_COLORS, STATUS_TEXT_COLORS } from "../constants";
+import { deriveAccountStatusCounts, getPlatformRows } from "../utils/dashboard";
 import {
   CardEmptyState,
   DashboardCard,
@@ -27,12 +29,8 @@ function platformLabel(
   return platform.charAt(0).toUpperCase() + platform.slice(1);
 }
 
-const barColors = [
-  "bg-foreground",
-  "bg-[#39BCCB]",
-  "bg-gray-txt-50/50",
-  "bg-amber-400",
-];
+const platformBarColor = "bg-foreground/70";
+const platformTextColor = "text-foreground";
 
 const AccountsOverview = ({
   stats,
@@ -45,28 +43,42 @@ const AccountsOverview = ({
   const { t } = useTranslation(locale);
   const platformRows = getPlatformRows(registration);
   const platformTotal = platformRows.reduce((sum, row) => sum + row.total, 0);
-  const hasStats = !!stats;
-
-  const accountTiles = stats
+  const { data: usersData, isLoading: isLoadingUsers } = useGetAdminUsersQuery({
+    page: 1,
+    limit: 200,
+  });
+  const users = usersData?.data?.items ?? [];
+  const counts =
+    users.length > 0 ? deriveAccountStatusCounts(users) : null;
+  const statusTotal = counts
+    ? counts.pending + counts.active + counts.rejected
+    : 0;
+  const statusRows = counts
     ? [
         {
-          label: t("home.totalUsersStat", "Total users"),
-          value: stats.totalUsers ?? 0,
+          key: "pending",
+          label: t("common.pending", "Pending"),
+          value: counts.pending,
+          bar: STATUS_BAR_COLORS.pending,
+          text: STATUS_TEXT_COLORS.pending,
         },
         {
+          key: "active",
           label: t("common.active", "Active"),
-          value: stats.activeUsers ?? 0,
+          value: counts.active,
+          bar: STATUS_BAR_COLORS.active,
+          text: STATUS_TEXT_COLORS.active,
         },
         {
-          label: t("common.suspended", "Suspended"),
-          value: stats.suspendedUsers ?? 0,
-        },
-        {
-          label: t("common.admin", "Admin"),
-          value: stats.adminUsers ?? 0,
+          key: "rejected",
+          label: t("common.rejected", "Rejected"),
+          value: counts.rejected,
+          bar: STATUS_BAR_COLORS.rejected,
+          text: STATUS_TEXT_COLORS.rejected,
         },
       ]
     : [];
+  const hasData = !!stats || platformRows.length > 0 || !!counts;
 
   return (
     <DashboardCard
@@ -79,36 +91,52 @@ const AccountsOverview = ({
         </PermissionGate>
       }
     >
-      {hasStats || platformRows.length > 0 ? (
+      {hasData ? (
         <>
-          {hasStats ? (
-            <>
-              <div className="grid grid-cols-2 gap-3">
-                {accountTiles.map((tile) => (
-                  <div
-                    key={tile.label}
-                    className="min-w-0 rounded-xl border border-gray-txt-50/15 p-3"
-                  >
-                    <p className="truncate text-[11px] text-gray-txt-50/70">
-                      {tile.label}
-                    </p>
-                    <p className="mt-1 text-lg font-semibold tabular-nums text-white">
-                      {tile.value.toLocaleString()}
-                    </p>
-                  </div>
-                ))}
-              </div>
+          {isLoadingUsers && !counts ? (
+            <p className="text-xs text-gray-txt-50/70">
+              {t("common.loading", "Loading...")}
+            </p>
+          ) : statusRows.length > 0 ? (
+            <ul className="space-y-3">
+              {statusRows.map((row) => {
+                const width = statusTotal
+                  ? Math.max(
+                      row.value > 0 ? 4 : 0,
+                      (row.value / statusTotal) * 100,
+                    )
+                  : 0;
 
-              <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-gray-txt-50/15 p-3">
-                <span className="text-xs text-gray-txt-50">
-                  {t("common.contributors", "Contributors")}
-                </span>
-                <span className="text-sm font-semibold tabular-nums text-white">
-                  {(stats.contributors ?? 0).toLocaleString()}
-                </span>
-              </div>
-            </>
-          ) : null}
+                return (
+                  <li key={row.key} className="min-w-0">
+                    <div className="flex items-center justify-between gap-3 text-xs">
+                      <span className="truncate text-gray-txt-50">
+                        {row.label}
+                      </span>
+                      <span
+                        className={`shrink-0 tabular-nums ${row.text}`}
+                      >
+                        {row.value.toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-gray-txt-100/70">
+                      <div
+                        className={`h-full rounded-full ${row.bar}`}
+                        style={{ width: `${width}%` }}
+                      />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="text-xs text-gray-txt-50/70">
+              {t(
+                "home.noAccountData",
+                "Account breakdown data is not available yet.",
+              )}
+            </p>
+          )}
 
           {platformRows.length > 0 ? (
             <div className="mt-5 border-t border-gray-txt-50/10 pt-4">
@@ -117,7 +145,7 @@ const AccountsOverview = ({
               </p>
 
               <ul className="mt-3 space-y-3">
-                {platformRows.map((row, index) => {
+                {platformRows.map((row) => {
                   const width = platformTotal
                     ? Math.max(4, (row.total / platformTotal) * 100)
                     : 0;
@@ -128,15 +156,15 @@ const AccountsOverview = ({
                         <span className="truncate text-gray-txt-50">
                           {platformLabel(row.platform, t)}
                         </span>
-                        <span className="shrink-0 tabular-nums text-white">
+                        <span
+                          className={`shrink-0 tabular-nums ${platformTextColor}`}
+                        >
                           {row.total.toLocaleString()}
                         </span>
                       </div>
                       <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-gray-txt-100/70">
                         <div
-                          className={`h-full rounded-full ${
-                            barColors[index % barColors.length]
-                          }`}
+                          className={`h-full rounded-full ${platformBarColor}`}
                           style={{ width: `${width}%` }}
                         />
                       </div>

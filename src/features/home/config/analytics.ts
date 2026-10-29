@@ -18,10 +18,8 @@ function formatNumber(value: number | undefined): string {
 export function getStatCards(
   stats: HomeStatsSummary | undefined,
   t: TFunction,
+  pendingReview = 0,
 ): StatCard[] {
-  const approved = stats?.approvedContributors ?? 0;
-  const pending = stats?.pendingContributors ?? 0;
-
   return [
     {
       key: "totalUsers",
@@ -56,12 +54,11 @@ export function getStatCards(
       permission: "view_user",
     },
     {
-      key: "contributors",
-      label: t("home.contributorsStat", "Contributors"),
-      value: formatNumber(stats?.totalContributors),
-      caption: `${approved} ${t("common.approved", "Approved")} · ${pending} ${t("common.pending", "Pending")}`,
-      href: "/users",
-      permission: "view_user",
+      key: "awaitingReview",
+      label: t("home.awaitingReview", "Awaiting review"),
+      value: formatNumber(pendingReview),
+      caption: t("home.awaitingReviewDesc", "Entries waiting for moderation"),
+      href: "#moderation-queue",
     },
     {
       key: "flaggedPosts",

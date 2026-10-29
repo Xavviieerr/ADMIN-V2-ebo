@@ -9,6 +9,8 @@ export type User = {
   status: "pending" | "inactive" | "active" | string;
   isActive: boolean;
   isApproved: boolean;
+  isVerified?: boolean;
+  suspensionReason?: string | null;
   profilePictureUrl: string | null;
 };
 

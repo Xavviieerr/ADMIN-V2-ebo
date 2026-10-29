@@ -35,7 +35,7 @@ const ScheduledWordOfTheDay = ({
       }
     >
       {words.length > 0 ? (
-        <ul className="custom-scrollbar max-h-[320px] space-y-3 overflow-y-auto pr-1">
+        <ul className="space-y-3">
           {words.map((word) => (
             <li
               key={word.id}

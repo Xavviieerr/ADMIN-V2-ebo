@@ -11,7 +11,7 @@ const OverviewHeader = () => {
   const { t } = useTranslation(locale);
 
   return (
-    <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <header className="flex min-w-0 flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
         <h1 className="text-2xl font-semibold text-white md:text-3xl">
           {t("home.overview", "Overview")}

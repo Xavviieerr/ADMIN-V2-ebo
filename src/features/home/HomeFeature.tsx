@@ -9,7 +9,6 @@ import {
   DailyActiveUsers,
   HomeAnalytics,
   ModerationQueue,
-  MostActiveContributors,
   OverrideWordOfTheDay,
   OverviewHeader,
   RecentUsers,
@@ -17,6 +16,7 @@ import {
   SearchInsights,
   SetWordOfTheDay,
   TopContributors,
+  TopUsers,
   TrendingWords,
   WordGrowth,
   WordOfTheDay,
@@ -37,8 +37,8 @@ const HomeFeature = async ({ query }: { query: { page: string } }) => {
   const stats: HomeStats | undefined = data;
 
   return (
-    <div className="min-h-screen p-4 md:p-6 lg:p-8">
-      <div className="mx-auto flex w-full flex-col gap-5 pb-20 md:gap-6 lg:gap-8">
+    <div className="w-full max-w-screen bg-[#18191f] p-4 text-white md:p-6 lg:p-8">
+      <div className="mx-auto flex w-full min-w-0 flex-col gap-5 md:gap-6 lg:gap-8">
         <OverviewHeader />
 
         {error ? (
@@ -50,20 +50,25 @@ const HomeFeature = async ({ query }: { query: { page: string } }) => {
           </div>
         ) : null}
 
-        <HomeAnalytics stats={stats?.stats} />
+        <HomeAnalytics
+          stats={stats?.stats}
+          contentHealth={stats?.contentHealth}
+        />
 
         <PermissionGate permission="view_word">
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 lg:gap-6">
+          <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-3 lg:gap-6">
             <WordOfTheDay data={stats?.wordOfTheDay} />
             <ScheduledWordOfTheDay data={stats?.scheduledWords} />
             <TrendingWords data={stats?.trendingWords} />
           </div>
         </PermissionGate>
 
+        <ModerationQueue />
+
         <ContentHealth data={stats?.contentHealth} />
 
         <PermissionGate permission="view_word">
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 lg:gap-6">
+          <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-3 lg:gap-6">
             <WordGrowth
               weekly={stats?.wordGrowthWeeklyStats}
               monthly={stats?.wordGrowthMonthlyStats}
@@ -73,12 +78,8 @@ const HomeFeature = async ({ query }: { query: { page: string } }) => {
           </div>
         </PermissionGate>
 
-        <PermissionGate permission="view_word">
-          <ModerationQueue words={stats?.recentWords} />
-        </PermissionGate>
-
         <PermissionGate permission="view_user">
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3 lg:gap-6">
+          <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3 lg:gap-6">
             <DailyActiveUsers data={stats?.dailyActiveUsers} />
             <AccountsOverview
               stats={userStats}
@@ -89,15 +90,18 @@ const HomeFeature = async ({ query }: { query: { page: string } }) => {
         </PermissionGate>
 
         <PermissionGate permission="view_user">
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6">
-            <MostActiveContributors data={stats?.topUsers} />
-            <Contributors stats={stats?.stats} />
+          <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+            <TopUsers data={stats?.topUsers} />
+            <Contributors
+              stats={stats?.stats}
+              contentHealth={stats?.contentHealth}
+            />
           </div>
         </PermissionGate>
 
         <PermissionGate permission="view_user">
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 lg:gap-6">
-            <RecentUsers data={stats?.recentUsers} className="lg:col-span-2" />
+          <div className="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-3 xl:gap-6">
+            <RecentUsers data={stats?.recentUsers} className="xl:col-span-2" />
             <Community stats={stats?.stats} />
           </div>
         </PermissionGate>

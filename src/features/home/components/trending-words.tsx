@@ -35,7 +35,7 @@ const TrendingWords = ({ data }: { data: TrendingWord[] | undefined }) => {
       }
     >
       {words.length > 0 ? (
-        <ul className="custom-scrollbar max-h-[320px] space-y-4 overflow-y-auto pr-1">
+        <ul className="space-y-4">
           {words.slice(0, 5).map((word, index) => (
             <li key={word.id} className="min-w-0">
               <div className="flex items-center justify-between gap-3">

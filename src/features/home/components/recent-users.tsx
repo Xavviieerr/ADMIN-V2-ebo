@@ -22,6 +22,29 @@ function joinedDate(value?: string): string {
   return value ? moment(value).format("MMM D, YYYY") : "—";
 }
 
+function platformLabel(
+  value: string | null,
+  t: (key: string, defaultValue?: string) => string,
+): string {
+  if (!value) return "—";
+
+  const normalized = value.toLowerCase();
+  if (normalized === "web") return t("home.web", "Web");
+  if (normalized === "mobile") return t("home.mobile", "Mobile");
+
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+function deviceLabel(value: string | null): string {
+  if (!value) return "—";
+
+  const normalized = value.toLowerCase();
+  if (normalized === "ios") return "iOS";
+  if (normalized === "android") return "Android";
+
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
 function roleLabel(
   role: string,
   t: (key: string, defaultValue?: string) => string,
@@ -65,12 +88,26 @@ const RecentUsers = ({
     >
       {users.length > 0 ? (
         <>
-          <div className="custom-scrollbar hidden overflow-x-auto md:block">
-            <table className="w-full min-w-[640px] text-left text-sm">
+          <div className="hidden overflow-hidden lg:block">
+            <table className="w-full table-fixed text-left text-sm">
+              <colgroup>
+                <col style={{ width: "30%" }} />
+                <col style={{ width: "13%" }} />
+                <col style={{ width: "12%" }} />
+                <col style={{ width: "14%" }} />
+                <col style={{ width: "15%" }} />
+                <col style={{ width: "16%" }} />
+              </colgroup>
               <thead>
                 <tr className="border-b border-gray-txt-50/15 text-[11px] uppercase tracking-[0.12em] text-gray-txt-50/60">
                   <th className="pb-3 pr-4 font-medium">
                     {t("common.user", "User")}
+                  </th>
+                  <th className="pb-3 pr-4 font-medium">
+                    {t("home.platform", "Platform")}
+                  </th>
+                  <th className="pb-3 pr-4 font-medium">
+                    {t("home.device", "Device")}
                   </th>
                   <th className="pb-3 pr-4 font-medium">
                     {t("common.role", "Role")}
@@ -111,13 +148,19 @@ const RecentUsers = ({
                         </span>
                       </Link>
                     </td>
-                    <td className="py-3 pr-4 text-xs capitalize text-gray-txt-50">
+                    <td className="truncate py-3 pr-4 text-xs text-gray-txt-50">
+                      {platformLabel(user.platform, t)}
+                    </td>
+                    <td className="truncate py-3 pr-4 text-xs text-gray-txt-50">
+                      {deviceLabel(user.deviceType)}
+                    </td>
+                    <td className="truncate py-3 pr-4 text-xs capitalize text-gray-txt-50">
                       {roleLabel(user.role, t)}
                     </td>
                     <td className="py-3 pr-4">
                       <StatusCard status={user.status} />
                     </td>
-                    <td className="py-3 text-right text-xs text-gray-txt-50">
+                    <td className="truncate py-3 text-right text-xs text-gray-txt-50">
                       {joinedDate(user.createdAt)}
                     </td>
                   </tr>
@@ -126,7 +169,7 @@ const RecentUsers = ({
             </table>
           </div>
 
-          <ul className="custom-scrollbar grid gap-3 md:hidden">
+          <ul className="grid gap-3 lg:hidden">
             {users.slice(0, 6).map((user) => (
               <li
                 key={user.id}
@@ -154,6 +197,16 @@ const RecentUsers = ({
                     </span>
                   </Link>
                   <StatusCard status={user.status} />
+                </div>
+
+                <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-txt-50">
+                  <span>
+                    {t("home.platform", "Platform")}:{" "}
+                    {platformLabel(user.platform, t)}
+                  </span>
+                  <span>
+                    {t("home.device", "Device")}: {deviceLabel(user.deviceType)}
+                  </span>
                 </div>
 
                 <div className="mt-3 flex items-center justify-between gap-3 text-xs text-gray-txt-50">

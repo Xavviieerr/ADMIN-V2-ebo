@@ -27,7 +27,7 @@ const TopContributors = ({
 
   return (
     <DashboardCard
-      title={t("home.topContributors", "Top contributors")}
+      title={t("home.topContributors", "Top contributor")}
       action={
         <PermissionGate permission="view_user">
           <Link href="/users?view=contributors" className={cardLinkClass}>
@@ -37,7 +37,7 @@ const TopContributors = ({
       }
     >
       {contributors.length > 0 ? (
-        <ul className="custom-scrollbar max-h-[280px] space-y-3 overflow-y-auto pr-1">
+        <ul className="space-y-3">
           {contributors.map((contributor, index) => {
             const name = getTopContributorName(
               contributor,

@@ -103,7 +103,7 @@ const DailyActiveUsers = ({
                   />
                   <Bar
                     dataKey="count"
-                    fill={CHART_COLORS.TEAL}
+                    fill={CHART_COLORS.BAR}
                     radius={[4, 4, 0, 0]}
                     maxBarSize={28}
                   />

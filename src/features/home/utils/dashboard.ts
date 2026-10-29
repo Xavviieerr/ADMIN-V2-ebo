@@ -102,6 +102,37 @@ export function getHealthRows(health?: ContentHealth): HealthRow[] {
   ];
 }
 
+export type AccountStatusRecord = {
+  isActive?: boolean;
+  isVerified?: boolean;
+  suspensionReason?: string | null;
+};
+
+export type AccountStatusCounts = {
+  active: number;
+  pending: number;
+  rejected: number;
+};
+
+export function deriveAccountStatusCounts(
+  users: AccountStatusRecord[],
+): AccountStatusCounts {
+  return users.reduce<AccountStatusCounts>(
+    (counts, user) => {
+      if (user.isActive) {
+        counts.active += 1;
+      } else if (!user.isVerified) {
+        counts.pending += 1;
+      } else if (!user.suspensionReason) {
+        counts.rejected += 1;
+      }
+
+      return counts;
+    },
+    { active: 0, pending: 0, rejected: 0 },
+  );
+}
+
 export type PlatformRow = {
   key: string;
   platform: string | null;

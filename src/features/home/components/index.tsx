@@ -5,7 +5,7 @@ export { default as Contributors } from "./contributors";
 export { default as DailyActiveUsers } from "./daily-active-users";
 export { default as HomeAnalytics } from "./analytics";
 export { default as ModerationQueue } from "./moderation-queue";
-export { default as MostActiveContributors } from "./top-users";
+export { default as TopUsers } from "./top-users";
 export { default as OverrideWordOfTheDay } from "./override-word-of-the-day";
 export { default as OverviewHeader } from "./overview-header";
 export { default as RecentUsers } from "./recent-users";

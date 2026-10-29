@@ -202,6 +202,47 @@ export type HomeStats = {
   contentHealth?: ContentHealth;
 };
 
+export type ModerationType = "word" | "customs" | "places" | "names" | "figures";
+
+export type RecentModerationRecord = {
+  id: string;
+  status?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  ota?: string;
+  erevwe?: string | null;
+  title?: string;
+  localTitle?: string | null;
+  name?: string;
+  fullName?: string;
+  meaning?: string | null;
+  pronunciation?: string | null;
+  type?: string | null;
+  occupation?: string | null;
+  era?: string | null;
+  submittedById?: string | null;
+  createdById?: string | null;
+  suggestedById?: string | null;
+  [key: string]: unknown;
+};
+
+export type RecentModerationResponse = {
+  data?: RecentModerationRecord[];
+  message?: string;
+};
+
+export type ModerationItem = {
+  key: string;
+  type: ModerationType;
+  id: string;
+  title: string;
+  subtitle: string;
+  status: string;
+  createdAt: string;
+  submittedById?: string;
+  raw: RecentModerationRecord;
+};
+
 export type WordRecord = {
   id: string;
   ota: string;

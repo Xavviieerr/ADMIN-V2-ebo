@@ -200,7 +200,7 @@ const SearchFilter = ({
         </div>
 
         <SortDropdown
-          label={t("common.sortOrder", "Order")}
+          label={t("common.sortOrder", "Sort direction")}
           options={SORT_ORDER_OPTIONS}
           value={sortOrder}
           onChange={handleSortOrderChange}

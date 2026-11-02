@@ -29,13 +29,16 @@ const Community = ({ stats }: { stats: HomeStatsSummary | undefined }) => {
         },
         {
           label: t("home.contributorApplications", "Contributor applications"),
-          value: `${(stats.pendingContributors ?? 0).toLocaleString()} ${t(
-            "common.pending",
-            "Pending",
-          )} · ${(stats.approvedContributors ?? 0).toLocaleString()} ${t(
-            "common.approved",
-            "Approved",
-          )}`,
+          value: [
+            `${(stats.pendingContributors ?? 0).toLocaleString()} ${t(
+              "common.pending",
+              "Pending",
+            )}`,
+            `${(stats.approvedContributors ?? 0).toLocaleString()} ${t(
+              "common.approved",
+              "Approved",
+            )}`,
+          ],
           tone: "text-amber-300",
         },
       ]
@@ -66,7 +69,15 @@ const Community = ({ stats }: { stats: HomeStatsSummary | undefined }) => {
                     row.tone ?? "text-white"
                   }`}
                 >
-                  {row.value}
+                  {Array.isArray(row.value) ? (
+                    <span className="flex flex-col items-end gap-0.5">
+                      {row.value.map((line, index) => (
+                        <span key={`${line}-${index}`}>{line}</span>
+                      ))}
+                    </span>
+                  ) : (
+                    row.value
+                  )}
                 </dd>
               </div>
             ))}

@@ -53,7 +53,7 @@ const SectionsEditor = ({
           <p className="text-sm text-gray-400">
             {t(
               "customs.form.sectionsHint",
-              "At least one section is required. Entries are optional.",
+              "Break this custom into clear sections. Each section needs a title and overview; entries are optional and can include photos.",
             )}
           </p>
         </div>
@@ -106,6 +106,10 @@ const SectionsEditor = ({
                   setValue={(value) =>
                     onPatchSection(section.key, { title: String(value) })
                   }
+                  placeholder={t(
+                    "customs.form.sectionTitlePlaceholder",
+                    "e.g. Preparation, Ceremony, Meaning",
+                  )}
                 />
                 <FormFieldError message={sectionError?.title} />
               </div>
@@ -119,6 +123,10 @@ const SectionsEditor = ({
                   setValue={(value) =>
                     onPatchSection(section.key, { overview: value })
                   }
+                  placeholder={t(
+                    "customs.form.sectionOverviewPlaceholder",
+                    "Describe what happens, who is involved, and why it matters.",
+                  )}
                   rows={4}
                 />
               </div>
@@ -156,6 +164,10 @@ const SectionsEditor = ({
                             title: String(value),
                           })
                         }
+                        placeholder={t(
+                          "customs.form.entryTitlePlaceholder",
+                          "e.g. First harvest offering",
+                        )}
                       />
                     </div>
 
@@ -169,6 +181,10 @@ const SectionsEditor = ({
                         setValue={(value) =>
                           onPatchEntry(section.key, entry.key, { content: value })
                         }
+                        placeholder={t(
+                          "customs.form.entryContentPlaceholder",
+                          "Describe the practice, materials, rules, and meaning.",
+                        )}
                         rows={8}
                       />
                     </div>
@@ -183,6 +199,12 @@ const SectionsEditor = ({
                       onPatchEntry(section.key, entry.key, { photos })
                     }
                   />
+                  <p className="text-xs text-gray-500">
+                    {t(
+                      "customs.form.entryPhotosHint",
+                      "Add clear images that show this entry.",
+                    )}
+                  </p>
 
                   <FormFieldError message={sectionError?.entries[entry.key]} />
                 </div>

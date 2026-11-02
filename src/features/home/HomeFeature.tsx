@@ -3,6 +3,7 @@ import { fetchUserStats } from "../users/api/fetchUserStats";
 import { getHomeStats } from "./api/getHomeStats";
 import {
   AccountsOverview,
+  ActivityLog,
   Community,
   ContentHealth,
   Contributors,
@@ -105,6 +106,8 @@ const HomeFeature = async ({ query }: { query: { page: string } }) => {
             <Community stats={stats?.stats} />
           </div>
         </PermissionGate>
+
+        <ActivityLog />
       </div>
     </div>
   );

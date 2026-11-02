@@ -51,7 +51,7 @@ export default function SortDropdown({
 			className="flex items-center justify-between gap-4 min-w-30 relative bg-gray-txt-100 focus:ring-1 ring-foreground-50 px-5 py-3 rounded-lg outline-none cursor-pointer"
 		>
 			<p>
-				<span className="text-gray-400 mr-2">Order:</span>
+				<span className="text-gray-400 mr-2">{label}:</span>
 				{options.find((o) => o.value === value)?.label || label}
 			</p>
 			<ChevronDown className="h-4 w-4 sm:h-5 sm:w-5" />

@@ -1,4 +1,5 @@
 export { default as AccountsOverview } from "./accounts-overview";
+export { default as ActivityLog } from "./activity-log";
 export { default as Community } from "./community";
 export { default as ContentHealth } from "./content-health";
 export { default as Contributors } from "./contributors";

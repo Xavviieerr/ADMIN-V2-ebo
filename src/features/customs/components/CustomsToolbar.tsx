@@ -8,7 +8,6 @@ import { Keyboard, X } from "lucide-react";
 import React from "react";
 import {
   CUSTOM_CATEGORY_OPTIONS,
-  CUSTOM_SORT_BY_OPTIONS,
   CUSTOM_SORT_DIR_OPTIONS,
   CUSTOM_STATUS_FILTER_OPTIONS,
   customSubcategoryOptions,
@@ -26,7 +25,6 @@ const CustomsToolbar: React.FC = () => {
     category,
     subCategory,
     status,
-    sortBy,
     sortDir,
     showKeyboard,
     setShowKeyboard,
@@ -113,10 +111,6 @@ const CustomsToolbar: React.FC = () => {
           value={subCategory}
           options={category ? tx(customSubcategoryOptions(category)) : []}
           disabled={!category}
-          disabledPlaceholder={t(
-            "customs.validation.categoryRequired",
-            "Select a category",
-          )}
           onChange={(value) => handleDropdownChange({ subCategory: value })}
         />
         <FilterDropdown
@@ -126,6 +120,8 @@ const CustomsToolbar: React.FC = () => {
           options={tx(CUSTOM_STATUS_FILTER_OPTIONS)}
           onChange={(value) => handleDropdownChange({ status: value })}
         />
+        {/* Sort by is temporarily hidden until the list API needs a user-facing control. */}
+        {/*
         <FilterDropdown
           id="customs-sort-by"
           prefix={t("customs.filters.sortBy", "Sort by")}
@@ -133,9 +129,10 @@ const CustomsToolbar: React.FC = () => {
           options={tx(CUSTOM_SORT_BY_OPTIONS)}
           onChange={(value) => handleDropdownChange({ sortBy: value })}
         />
+        */}
         <FilterDropdown
           id="customs-sort-dir"
-          prefix={t("customs.filters.sortDir", "Order")}
+          prefix={t("customs.filters.sortDir", "Sort direction")}
           value={sortDir}
           options={tx(CUSTOM_SORT_DIR_OPTIONS)}
           onChange={(value) => handleDropdownChange({ sortDir: value })}

@@ -141,7 +141,7 @@ export const CUSTOM_CATEGORY_OPTIONS: CustomCategoryOption[] = [
   {
     value: "",
     labelKey: "customs.filters.allCategories",
-    label: "All categories",
+    label: "All",
   },
   {
     value: "ceremonies_and_rites",
@@ -201,7 +201,7 @@ export function customSubcategoryOptions(category?: string | null): FilterOption
   return [
     {
       labelKey: "customs.filters.allSubcategories",
-      label: "All subcategories",
+      label: "All",
       value: "",
     },
     ...values.map((value) => ({ label: value, value })),

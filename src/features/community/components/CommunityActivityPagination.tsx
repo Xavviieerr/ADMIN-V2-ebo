@@ -32,33 +32,31 @@ const CommunityActivityPagination = ({
   };
 
   return (
-    <div className="flex items-center justify-between border-t border-white/5 px-1 pt-3">
-      <span className="text-[11px] text-gray-500">
+    <div className="flex items-center justify-center gap-2 border-t border-white/5 px-1 pt-3">
+      <button
+        type="button"
+        onClick={() => goToPage(currentPage - 1)}
+        disabled={currentPage <= 1}
+        aria-label={t("common.previousPage", "Previous page")}
+        className="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-white/5 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
+      >
+        <ChevronLeft className="h-4 w-4" />
+      </button>
+      <span className="min-w-[76px] text-center text-[11px] tabular-nums text-gray-500">
         {interpolate(t("common.pageOf", "Page {current} of {total}"), {
           current: currentPage,
           total: totalPages,
         })}
       </span>
-      <div className="flex items-center gap-1">
-        <button
-          type="button"
-          onClick={() => goToPage(currentPage - 1)}
-          disabled={currentPage <= 1}
-          aria-label={t("common.previousPage", "Previous page")}
-          className="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-white/5 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          onClick={() => goToPage(currentPage + 1)}
-          disabled={currentPage >= totalPages}
-          aria-label={t("common.nextPage", "Next page")}
-          className="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-white/5 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
-        >
-          <ChevronRight className="h-4 w-4" />
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={() => goToPage(currentPage + 1)}
+        disabled={currentPage >= totalPages}
+        aria-label={t("common.nextPage", "Next page")}
+        className="rounded-md p-1.5 text-gray-400 transition-colors hover:bg-white/5 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
+      >
+        <ChevronRight className="h-4 w-4" />
+      </button>
     </div>
   );
 };

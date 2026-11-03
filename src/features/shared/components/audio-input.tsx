@@ -158,6 +158,7 @@ const AudioInput = ({
           ref={inputElRef}
           type="text"
           id="label"
+          data-keyboard-managed="true"
           disabled={disabled}
           placeholder={placeholder}
           value={input}

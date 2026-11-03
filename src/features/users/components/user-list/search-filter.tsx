@@ -87,6 +87,7 @@ const SearchFilter = ({
           ref={inputRef}
           id="users-search-input"
           type="text"
+          data-keyboard-managed="true"
           placeholder={t("common.searchUsers")}
           value={searchTerm}
           onChange={(e) => {

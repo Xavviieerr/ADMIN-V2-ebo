@@ -10,6 +10,7 @@
     "places": "Ubrotọ",
     "proverbsAndIdioms": "Isẹ vẹ Edota",
     "traditionalMusic": "Uhwo",
+    "community": "Iruerhuẹ",
     "folktales": "Esia",
     "sports": "Ihoma",
     "quiz": "Onọ",
@@ -167,6 +168,15 @@
     "reviews": "Ifiotọ",
     "role": "Adje",
     "roleLabel": "Adje:",
+    "changeRole": "Ghara Adje",
+    "currentRole": "Adje Ni",
+    "newRole": "Adje Ofo",
+    "updateRole": "Rhuẹrẹ Adje",
+    "roleChangeHint": "Ghara adje rẹ ọ rọ ghara iru ne ọroruẹ yi rọ se.",
+    "superAdminRoleWarning": "Osu Odẹ rọ se iru eje, rọ vwo ẹrẹ erọ.",
+    "roleUpdated": "Adje rẹ r'ẹ ghara",
+    "roleUpdateFailed": "Mẹ r'ẹ ghara adje",
+    "moderator": "Ọnọvwẹ",
     "save": "Sẹro",
     "saving": "Ọ rọ sẹro...",
     "scientificName": "Odẹ Uhwo",
@@ -360,6 +370,7 @@
     "provinceManagement": "Ubrotọ Rhuẹrẹ",
     "dictionaryManagement": "Ọbeta Rhuẹrẹ",
     "customsManagement": "Ukuemu Rhuẹrẹ",
+    "communityManagement": "Ufiotọ Iruerhuẹ",
     "sportsManagement": "Ihoma Rhuẹrẹ",
     "guonopediaManagement": "Guọnọpedia Rhuẹrẹ",
     "adminApprovedSuccess": "Osu mada na rueghe!",
@@ -1299,7 +1310,7 @@
       "sortDir": "Ẹrẹ R'ẹ Kpẹrẹ",
       "allCategories": "Eje",
       "allSubcategories": "Eje",
-      "allStatuses": "Ẹrẹ Ẹkpẹ Mẹ"
+      "allStatuses": "Eje"
     },
     "stages": {
       "overview": "Rẹ Ẹnẹvwọrẹ Na Ẹrẹ",
@@ -1460,9 +1471,9 @@
       "createSection": "Kpẹ Ẹrẹ Kẹkẹrẹ",
       "section": "Ẹrẹ Kẹkẹrẹ",
       "sectionTitle": "Ẹrẹ Na Ẹrẹ Kẹkẹrẹ",
-      "sectionTitlePlaceholder": "e.g. Preparation, Ceremony, Meaning",
+      "sectionTitlePlaceholder": "e.g. How It Is Performed",
       "sectionOverview": "Ẹrẹ Ẹkpẹ Na Ẹrẹ Kẹkẹrẹ",
-      "sectionOverviewPlaceholder": "Describe what happens, who is involved, and why it matters.",
+      "sectionOverviewPlaceholder": "Describe how this section is performed, who takes part, and what it means.",
       "removeSection": "Rọvwọ Ẹrẹ Kẹkẹrẹ",
       "deleteSection": "Rọvwọ Ẹrẹ Kẹkẹrẹ Kọ",
       "saveSection": "Rọvwọ Ẹrẹ Kẹkẹrẹ",
@@ -1479,9 +1490,9 @@
       "createEntry": "Kpẹ Ẹkpẹ Kẹkẹrẹ",
       "entry": "Ẹkpẹ Kẹkẹrẹ",
       "entryTitle": "Ẹrẹ Na Ẹkpẹ Kẹkẹrẹ",
-      "entryTitlePlaceholder": "e.g. First harvest offering",
+      "entryTitlePlaceholder": "e.g. The Opening Ceremony",
       "entryContent": "Ẹkpẹ Kẹkẹrẹ",
-      "entryContentPlaceholder": "Describe the practice, materials, rules, and meaning.",
+      "entryContentPlaceholder": "e.g. The festival begins with the eldest man...",
       "entryPhotos": "Ẹwẹ Na Ẹkpẹ Kẹkẹrẹ",
       "entryPhotosHint": "Add clear images that show this entry.",
       "removeEntry": "Rọvwọ Ẹkpẹ Kẹkẹrẹ",
@@ -1516,6 +1527,148 @@
       "invalidImage": "Rẹ kpẹ ẹwẹ r'ẹ kpẹ",
       "fileTooLarge": "Ẹwẹ r'ẹ vwo 3 MB kẹkẹrẹ",
       "duplicateTitle": "Ẹnẹvwọrẹ r'ẹ vwo ẹrẹ na ẹkpẹ nẹ"
+    }
+  },
+  "community": {
+    "title": "Ẹgbẹ r'ẹmẹ",
+    "subtitle": "Kpọ ẹvwe r'ẹvwe rọ vẹ, kẹ ẹgbẹ r'ẹmẹ rọ rẹ.",
+    "queue": {
+      "title": "Ẹvwe rọ vẹ r'ẹkpẹ",
+      "description": "Ẹvwe rọ vẹ rọ kpẹ ẹvwe r'ẹkpẹ.",
+      "pendingCount": "{count} rọ kpẹ"
+    },
+    "stats": {
+      "title": "Ẹvwe r'ẹgbẹ r'ẹmẹ",
+      "description": "Ẹvwe r'ẹkpẹ r'ẹgbẹ r'ẹmẹ.",
+      "pendingReviews": "Ẹvwe rọ kpẹ r'ẹkpẹ",
+      "pendingReviewsCaption": "Ẹvwe rọ vẹ rọ kpẹ",
+      "processedToday": "Rọ kpẹ r'ẹkaro r'ẹmẹ",
+      "processedTodayCaption": "Ẹvwe rọ vẹ rọ kpọ r'ẹkaro r'ẹmẹ",
+      "topIssue": "Ẹvwe r'ẹkpẹ r'ẹmẹ",
+      "topIssueCaption": "Ẹrhanọ rọ vẹ r'ẹmẹ",
+      "topIssues": "Ẹvwe r'ẹkpẹ r'ẹmẹ",
+      "topIssuesDescription": "Ẹvwe rọ ẹmẹ rọ vẹ r'ẹmẹ.",
+      "issueSummary": "{count} ẹvwe rọ vẹ ({percentage}%)",
+      "unavailable": "Ẹvwe r'ẹkpẹ ma vẹ",
+      "noIssues": "Ẹvwe r'ẹkpẹ ma vẹ r'ẹmẹ"
+    },
+    "filters": {
+      "searchPlaceholder": "Rọ akọ, ẹvwe, abi ẹnẹ rọ ẹvwe",
+      "allReasons": "Eje",
+      "searchLabel": "Rọ ẹvwe rọ vẹ r'ẹkpẹ",
+      "clear": "Rhẹrhe"
+    },
+    "status": {
+      "reviewed": "Kpọ r'ẹvwe",
+      "removed": "Rọ vẹ",
+      "dismissed": "Rọ ẹvwe",
+      "warnUser": "Vẹ ẹnẹ r'ẹkpẹ",
+      "unknown": "Ẹvwe r'ẹkpẹ ma rẹ"
+    },
+    "reason": {
+      "spam": "Ẹvwe rọ vẹ r'ẹkpẹ",
+      "harassment": "Ẹrhanọ r'ẹmẹ r'ẹnẹ",
+      "hateSpeech": "Ẹvwe r'ẹmẹ r'ẹnẹ",
+      "misinformation": "Ẹvwe rọ vẹ r'ẹmẹ",
+      "profanity": "Ẹvwe r'ẹmẹ r'ẹkpẹ",
+      "nsfw": "Ẹvwe rọ ma rẹ r'ẹmẹ",
+      "other": "Ọfa",
+      "unknown": "Ẹrhanọ ma rẹ"
+    },
+    "priorityLabel": "Ẹvwe r'ẹkpẹ",
+    "priority": {
+      "low": "Kẹdẹ",
+      "medium": "Ẹgbẹgbẹ",
+      "high": "Rẹ",
+      "unknown": "Ẹvwe r'ẹkpẹ ma rẹ"
+    },
+    "table": {
+      "post": "Ẹvwe r'ẹvwe",
+      "author": "Ẹnẹ rọ ẹvwe",
+      "reported": "Rọ vẹ",
+      "reporter": "Ẹnẹ rọ vẹ",
+      "untitledPost": "Ẹvwe ma nọkọ",
+      "noContentPreview": "Ẹvwe ma vẹ r'ẹkpọ",
+      "openReview": "Kpọ ẹvwe r'ẹkpẹ r'ẹ {title}"
+    },
+    "drawer": {
+      "title": "Kpọ ẹvwe rọ vẹ r'ẹkpẹ",
+      "description": "Kpọ ẹvwe, kẹ kpẹ ẹvwe r'ẹruo r'ẹkpẹ.",
+      "flagDetails": "Ẹvwe r'ẹkpẹ",
+      "postContent": "Ẹvwe r'ẹvwe",
+      "moderation": "Ẹvwe r'ẹkpẹ",
+      "reporter": "Ẹnẹ rọ vẹ",
+      "reportedAt": "Ẹkaro rọ vẹ",
+      "descriptionLabel": "Ẹvwe r'ẹnẹ rọ vẹ",
+      "notes": "Ẹvwe r'ẹkpẹ r'ẹmẹ",
+      "reviewedAt": "Ẹkaro rọ kpọ",
+      "postAuthor": "Ẹnẹ rọ ẹvwe",
+      "postId": "ID r'ẹvwe",
+      "flagId": "ID r'ẹkpẹ",
+      "openLink": "Kpọ ẹvwe r'ẹkpẹ",
+      "noContent": "Ẹvwe r'ẹvwe ma vẹ.",
+      "noDescription": "Ẹvwe r'ẹmẹ ma vẹ.",
+      "noNotes": "Ẹvwe r'ẹkpẹ ma vẹ.",
+      "notReviewed": "Ma kpọ r'ẹvwe",
+      "unknownUser": "Ẹnẹ ma rẹ",
+      "close": "Kpọ ẹvwe r'ẹkpẹ r'ẹmẹ"
+    },
+    "actions": {
+      "approve": "Kpẹ",
+      "markReviewed": "Kpọ r'ẹvwe",
+      "dismiss": "Rọ ẹvwe",
+      "warnUser": "Vẹ ẹnẹ",
+      "remove": "Rọ ẹvwe r'ẹvwe",
+      "notes": "Ẹvwe r'ẹkpẹ r'ẹmẹ",
+      "notesPlaceholder": "Kpẹ ẹvwe r'ẹkpẹ nẹ ẹnẹ r'ẹkpẹ...",
+      "warnMessage": "Ẹvwe r'ẹvẹ",
+      "warnMessagePlaceholder": "Vẹ ẹrhanọ rọ ẹvwe yi rọ vẹ...",
+      "warnMessageRequired": "Ẹvwe r'ẹvẹ rọ rẹ.",
+      "saving": "Rọ kpẹ...",
+      "approveConfirmTitle": "Kpẹ ẹvwe yi?",
+      "approveConfirmBody": "Ẹvwe rọ vẹ yi rọ kpẹ, ẹvwe r'ẹvwe rọ rẹ.",
+      "reviewConfirmTitle": "Kpọ ẹvwe yi?",
+      "reviewConfirmBody": "Ẹvwe rọ vẹ yi rọ kpọ, ẹvwe r'ẹvwe ma rọ gbanẹ.",
+      "dismissConfirmTitle": "Rọ ẹvwe rọ vẹ yi?",
+      "dismissConfirmBody": "Ẹvwe rọ vẹ yi rọ rọ, ẹvwe r'ẹvwe rọ rẹ.",
+      "removeConfirmTitle": "Rọ ẹvwe yi?",
+      "removeConfirmBody": "Ẹvwe rọ vẹ yi rọ rọ, ẹvwe r'ẹvwe ma rẹ ẹgbẹ r'ẹmẹ.",
+      "warnConfirmTitle": "Vẹ ẹnẹ yi?",
+      "warnConfirmBody": "Ẹnẹ rọ ẹvwe yi rọ rẹ ẹvwe r'ẹvẹ r'ẹmẹ.",
+      "successApproved": "Ẹvwe rọ vẹ rọ kpẹ.",
+      "successReviewed": "Ẹvwe rọ vẹ rọ kpọ.",
+      "successDismissed": "Ẹvwe rọ vẹ rọ rọ.",
+      "successRemoved": "Ẹvwe r'ẹvwe rọ rọ.",
+      "successWarned": "Ẹnẹ rọ vẹ.",
+      "error": "Ẹvwe ma rẹ. Rọ kpẹ r'ẹmẹ.",
+      "permissionDenied": "Ma vẹ ẹvwe r'ẹruo rọ kpọ ẹvwe r'ẹgbẹ r'ẹmẹ."
+    },
+    "activity": {
+      "title": "Ẹvwe r'ẹvwe",
+      "description": "Ẹvwe r'ẹvwe r'ẹgbẹ r'ẹmẹ r'ẹkaro yi.",
+      "empty": "Ẹvwe r'ẹvwe ma vẹ r'ẹkaro yi.",
+      "unavailable": "Ẹvwe r'ẹvwe r'ẹkaro yi ma vẹ.",
+      "published": "Rọ vẹ r'ẹmẹ",
+      "by": "R'ẹ {name}",
+      "untitled": "Ẹvwe ma nọkọ",
+      "linkPost": "Ẹvwe r'ẹvwe r'ẹkpẹ",
+      "views": "{count} rọ kpọ",
+      "likes": "{count} rọ rẹ"
+    },
+    "empty": {
+      "title": "Ẹvwe rọ vẹ ma vẹ",
+      "description": "Ẹvwe rọ vẹ rọ vẹ ẹvwe yi ma vẹ."
+    },
+    "error": {
+      "title": "Ma kpẹ ẹvwe rọ vẹ",
+      "description": "Rọ kpẹ r'ẹmẹ abi gbanẹ oju-iwe."
+    },
+    "loading": "Rọ kpẹ ẹvwe rọ vẹ...",
+    "permissions": {
+      "viewTitle": "Kpọ Ẹgbẹ r'ẹmẹ",
+      "viewDescription": "Ẹnẹ yi rọ kpọ ẹvwe r'ẹgbẹ r'ẹmẹ rọ vẹ.",
+      "moderateTitle": "Kpọ ẹvwe r'ẹkpẹ r'ẹgbẹ r'ẹmẹ",
+      "moderateDescription": "Ẹnẹ yi rọ kpọ, kpẹ, rọ, vẹ ẹnẹ, abi rọ ẹvwe r'ẹgbẹ r'ẹmẹ rọ vẹ."
     }
   }
 }

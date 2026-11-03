@@ -114,6 +114,7 @@ export const {
   useRestrictUserMutation,
   useUnrestrictUserMutation,
   useRejectUserMutation,
+  useUpdateUserRoleMutation,
   useDeleteUserMutation,
   useInviteAdminMutation,
   useCreateAdminMutation,

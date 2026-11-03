@@ -32,6 +32,9 @@ export interface Permission {
       category: string;
       title: string;
       description: string;
+      /** Optional i18n keys; when present the permissions UI prefers them. */
+      titleKey?: string;
+      descriptionKey?: string;
     };
   }
 
@@ -248,6 +251,22 @@ export interface Permission {
       category: 'custom',
       title: 'Moderate Customs & Traditions',
       description: 'Can approve and reject customs and traditions entries'
+    },
+
+    // Community moderation permissions
+    'view_community': {
+      category: 'community',
+      title: 'View Community',
+      description: 'Can view flagged community posts and reports',
+      titleKey: 'community.permissions.viewTitle',
+      descriptionKey: 'community.permissions.viewDescription'
+    },
+    'moderate_community': {
+      category: 'community',
+      title: 'Moderate Community',
+      description: 'Can review, approve, dismiss, warn, or remove flagged community posts',
+      titleKey: 'community.permissions.moderateTitle',
+      descriptionKey: 'community.permissions.moderateDescription'
     }
   };
 

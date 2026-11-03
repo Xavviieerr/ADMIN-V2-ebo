@@ -1,6 +1,7 @@
 import { CustomDetailFeature } from "@/features/customs";
 import { getServerAccessToken } from "@/features/auth/utils/serverTokenStorage";
 import { fetchSingleCustom } from "@/features/customs/api/customs";
+import { resolveCustomActorName } from "@/features/customs/api/actors";
 import { CustomsApiError, getCustomsErrorMessage } from "@/features/customs/api/errors";
 import { isUuid } from "@/features/customs/model/list-query";
 import CustomLoadError from "@/features/customs/components/CustomLoadError";
@@ -21,10 +22,17 @@ const SingleCustomPage = async ({
   const token = await getServerAccessToken();
   try {
     const initial = await fetchSingleCustom(token, id);
+    const [submittedByName, approvedByName] = await Promise.all([
+      resolveCustomActorName(initial.submittedById),
+      resolveCustomActorName(initial.approvedBy),
+    ]);
+
     return (
       <CustomDetailFeature
         initial={initial}
         initialTab={tab === "sections" ? "sections" : "overview"}
+        submittedByName={submittedByName}
+        approvedByName={approvedByName}
       />
     );
   } catch (error) {

@@ -99,6 +99,7 @@ const SynonymInput = ({
               ref={inputElRef}
               type="text"
               id={label}
+              data-keyboard-managed="true"
               placeholder={placeholder}
               value={input.ota}
               onChange={(e) => setInput({ ...input, ota: e.target.value })}

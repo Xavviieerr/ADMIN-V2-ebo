@@ -3,10 +3,7 @@ import {
   ArrowTrendingUpIcon,
 } from "@heroicons/react/24/outline";
 import AddUserBtn from "../user-creation/add-user-btn";
-import {
-  LocaleWrapper,
-  PermissionGate,
-} from "@/features/shared";
+import { LocaleWrapper } from "@/features/shared";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { UserStats } from "../../types";
@@ -65,9 +62,7 @@ const UserAnalytics = ({ data }: { data: UserStats }) => {
           </p>
         </div>
 
-        <PermissionGate permission="create_admin">
-          <AddUserBtn />
-        </PermissionGate>
+        <AddUserBtn />
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mt-8">

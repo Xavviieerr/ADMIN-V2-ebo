@@ -81,40 +81,54 @@ export default function PermissionPanel({
         tabIndex={0}
         className="flex items-start w-full max-w-full min-w-0 max-md:flex-col gap-4 overflow-auto overscroll-contain custom-scrollbar snap-x snap-proximity p-1 pb-3 max-h-[70vh] focus-visible:outline-2 focus-visible:outline-offset-2"
       >
-        {categories.map((category) => (
-          <div
-            key={`${category.key}-${category.title}`}
-            className="bg-[#1E1E1E] rounded-xl py-6 px-4 md:p-6 border border-gray-700 w-full lg:min-w-[340px] lg:max-w-[400px] lg:basis-[360px] shrink-0 snap-start"
-          >
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg max-md:text-base font-semibold text-white">
-                {t(category.title)}
-              </h3>
-              <button
-                onClick={() =>
-                  toggleAllCategoryPermissions(
-                    category.toggleKey ?? category.key,
-                  )
-                }
-                className="text-sm text-gray-400 hover:text-secondary-bg hover:bg-foreground rounded cursor-pointer transition-all px-5 h-auto p-0"
-              >
-                {t("common.enableAll", "Enable all")}
-              </button>
-            </div>
+        {categories
+          .map((category) => ({
+            category,
+            permissions: getPermissionsByCategory(category.key),
+          }))
+          .filter(({ permissions: categoryPermissions }) => categoryPermissions.length > 0)
+          .map(({ category, permissions: categoryPermissions }) => (
+            <div
+              key={`${category.key}-${category.title}`}
+              className="bg-[#1E1E1E] rounded-xl py-6 px-4 md:p-6 border border-gray-700 w-full lg:min-w-[340px] lg:max-w-[400px] lg:basis-[360px] shrink-0 snap-start"
+            >
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="text-lg max-md:text-base font-semibold text-white">
+                  {t(category.title)}
+                </h3>
+                <button
+                  onClick={() =>
+                    toggleAllCategoryPermissions(
+                      category.toggleKey ?? category.key,
+                    )
+                  }
+                  className="text-sm text-gray-400 hover:text-secondary-bg hover:bg-foreground rounded cursor-pointer transition-all px-5 h-auto p-0"
+                >
+                  {t("common.enableAll", "Enable all")}
+                </button>
+              </div>
 
-            <div className="space-y-4">
-              {getPermissionsByCategory(category.key).map((permission) => (
-                <PermissionItem
-                  key={permission.uiName}
-                  title={permission.title}
-                  description={permission.description}
-                  enabled={permissions[permission.uiName] || false}
-                  onToggle={() => togglePermission(permission.uiName)}
-                />
-              ))}
+              <div className="space-y-4">
+                {categoryPermissions.map((permission) => (
+                  <PermissionItem
+                    key={permission.uiName}
+                    title={
+                      permission.titleKey
+                        ? t(permission.titleKey, permission.title)
+                        : permission.title
+                    }
+                    description={
+                      permission.descriptionKey
+                        ? t(permission.descriptionKey, permission.description)
+                        : permission.description
+                    }
+                    enabled={permissions[permission.uiName] || false}
+                    onToggle={() => togglePermission(permission.uiName)}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
       </div>
     </div>
   );

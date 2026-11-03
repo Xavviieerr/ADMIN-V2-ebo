@@ -162,6 +162,10 @@ export default function CustomSectionCard({
               setValue={(value) =>
                 setFields((current) => ({ ...current, title: String(value) }))
               }
+              placeholder={t(
+                "customs.form.sectionTitlePlaceholder",
+                "e.g. How It Is Performed",
+              )}
             />
             <BaseTextArea
               label={t("customs.form.sectionOverview", "Section overview")}
@@ -169,6 +173,10 @@ export default function CustomSectionCard({
               setValue={(value) =>
                 setFields((current) => ({ ...current, overview: value }))
               }
+              placeholder={t(
+                "customs.form.sectionOverviewPlaceholder",
+                "Describe how this section is performed, who takes part, and what it means.",
+              )}
               rows={5}
             />
 

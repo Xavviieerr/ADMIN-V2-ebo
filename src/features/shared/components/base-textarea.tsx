@@ -45,6 +45,7 @@ const BaseTextArea = ({
       <textarea
         ref={textareaElRef}
         id={label}
+        data-keyboard-managed="true"
         placeholder={placeholder}
         rows={rows}
         value={value}

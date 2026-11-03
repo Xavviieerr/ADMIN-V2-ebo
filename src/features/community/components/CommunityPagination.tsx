@@ -1,0 +1,125 @@
+"use client";
+
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import React, { useCallback } from "react";
+import { useLocale } from "@/contexts/LocaleContext";
+import { useTranslation } from "@/hooks/useTranslation";
+import { COMMUNITY_LIST_PATH } from "../model/constants";
+import { interpolate } from "../model/format";
+
+const CommunityPagination = ({
+  currentPage,
+  totalPages,
+  totalItems,
+  limit,
+}: {
+  currentPage: number;
+  totalPages: number;
+  totalItems: number;
+  limit: number;
+}) => {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { locale } = useLocale();
+  const { t } = useTranslation(locale);
+
+  const goToPage = useCallback(
+    (page: number) => {
+      if (!Number.isFinite(page)) return;
+      const target = Math.min(Math.max(Math.floor(page), 1), Math.max(totalPages, 1));
+      if (target === currentPage) return;
+      const params = new URLSearchParams(searchParams.toString());
+      params.set("page", String(target));
+      router.push(`${COMMUNITY_LIST_PATH}?${params.toString()}`, { scroll: false });
+    },
+    [currentPage, router, searchParams, totalPages],
+  );
+
+  if (totalPages < 1) return null;
+
+  const start = totalItems === 0 ? 0 : (currentPage - 1) * limit + 1;
+  const end = Math.min(currentPage * limit, totalItems);
+  const rangeText = interpolate(
+    t("common.showingRangeOfTotal", "Showing {start}–{end} of {total}"),
+    { start, end, total: totalItems },
+  );
+
+  const pages: (number | "start-ellipsis" | "end-ellipsis")[] = [];
+  for (let num = 1; num <= totalPages; num++) {
+    if (
+      num === 1 ||
+      num === totalPages ||
+      Math.abs(num - currentPage) <= 1 ||
+      (currentPage <= 3 && num <= 4) ||
+      (currentPage >= totalPages - 2 && num >= totalPages - 3)
+    ) {
+      pages.push(num);
+    } else if (num < currentPage && pages[pages.length - 1] !== "start-ellipsis") {
+      pages.push("start-ellipsis");
+    } else if (num > currentPage && pages[pages.length - 1] !== "end-ellipsis") {
+      pages.push("end-ellipsis");
+    }
+  }
+
+  const pageButtonClass = (num: number) =>
+    `${
+      num === currentPage ? "bg-foreground-50 text-base-bg" : ""
+    } flex h-8 w-8 items-center justify-center rounded`;
+
+  return (
+    <div className="flex w-full items-end justify-between gap-4 font-header max-md:flex-col-reverse max-md:text-sm md:items-center">
+      <p className="text-sm text-gray-400">{rangeText}</p>
+
+      <div className="flex items-center gap-4 font-bold text-plain-gray-800">
+        {currentPage !== 1 ? (
+          <button
+            type="button"
+            onClick={() => goToPage(currentPage - 1)}
+            aria-label={t("common.previousPage", "Previous page")}
+          >
+            <ChevronLeft />
+          </button>
+        ) : (
+          <ChevronLeft className="cursor-default text-gray-txt-50/50" aria-hidden="true" />
+        )}
+
+        {pages.map((entry) =>
+          entry === "start-ellipsis" || entry === "end-ellipsis" ? (
+            <p key={entry} aria-hidden="true">
+              ...
+            </p>
+          ) : (
+            <button
+              key={entry}
+              type="button"
+              onClick={() => goToPage(entry)}
+              className="cursor-pointer"
+              aria-label={interpolate(t("common.pageOf", "Page {current} of {total}"), {
+                current: entry,
+                total: totalPages,
+              })}
+              aria-current={entry === currentPage ? "page" : undefined}
+            >
+              <span className={pageButtonClass(entry)}>{entry}</span>
+            </button>
+          ),
+        )}
+
+        {currentPage !== totalPages ? (
+          <button
+            type="button"
+            onClick={() => goToPage(currentPage + 1)}
+            aria-label={t("common.nextPage", "Next page")}
+          >
+            <ChevronRight />
+          </button>
+        ) : (
+          <ChevronRight className="cursor-default text-gray-txt-50/50" aria-hidden="true" />
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default CommunityPagination;

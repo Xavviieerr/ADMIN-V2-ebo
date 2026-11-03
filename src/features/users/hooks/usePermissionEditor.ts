@@ -20,6 +20,8 @@ export interface CategoryPermission {
   uiName: string;
   title: string;
   description: string;
+  titleKey?: string;
+  descriptionKey?: string;
 }
 
 /**
@@ -64,13 +66,22 @@ export function usePermissionEditor(userId: string) {
 
   const getPermissionsByCategory = (category: string): CategoryPermission[] => {
     if (!allPermissions?.data) return [];
+    const availableNames = new Set(
+      allPermissions.data.map((permission) => permission.name),
+    );
 
     return Object.entries(PERMISSION_MAPPING)
-      .filter(([, mapping]) => mapping.category === category)
+      .filter(
+        ([uiName, mapping]) =>
+          mapping.category === category &&
+          availableNames.has(convertToApiName(uiName)),
+      )
       .map(([uiName, mapping]) => ({
         uiName,
         title: mapping.title,
         description: mapping.description,
+        titleKey: mapping.titleKey,
+        descriptionKey: mapping.descriptionKey,
       }));
   };
 

@@ -1,85 +1,157 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import { Keyboard } from "lucide-react";
 import CustomKeyboard from "@/features/shared/components/custom-keyboard";
 import { useKeyboard } from "@/features/shared/components/keyboard-context";
 
+const NON_TEXT_INPUT_TYPES = new Set([
+  "button",
+  "checkbox",
+  "color",
+  "date",
+  "datetime-local",
+  "file",
+  "hidden",
+  "image",
+  "month",
+  "number",
+  "radio",
+  "range",
+  "reset",
+  "submit",
+  "time",
+  "week",
+]);
+
+function isTextEntryElement(
+  target: EventTarget | null,
+): target is HTMLInputElement | HTMLTextAreaElement {
+  if (target instanceof HTMLTextAreaElement) {
+    return !target.disabled && !target.readOnly;
+  }
+
+  if (target instanceof HTMLInputElement) {
+    return (
+      !target.disabled &&
+      !target.readOnly &&
+      !NON_TEXT_INPUT_TYPES.has(target.type)
+    );
+  }
+
+  return false;
+}
+
+function createDomActiveField(
+  element: HTMLInputElement | HTMLTextAreaElement,
+) {
+  const getCursorPos = () => {
+    try {
+      return element.selectionStart ?? element.value.length;
+    } catch {
+      return element.value.length;
+    }
+  };
+
+  return {
+    getValue: () => element.value,
+    setValue: (value: string) => {
+      if (!element.isConnected) return;
+
+      const prototype =
+        element instanceof HTMLTextAreaElement
+          ? HTMLTextAreaElement.prototype
+          : HTMLInputElement.prototype;
+      const setter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
+
+      if (setter) {
+        setter.call(element, value);
+      } else {
+        element.value = value;
+      }
+
+      element.dispatchEvent(
+        new Event("input", { bubbles: true, cancelable: true }),
+      );
+      element.dispatchEvent(
+        new Event("change", { bubbles: true, cancelable: true }),
+      );
+    },
+    getCursorPos,
+    setCursorPos: (position: number) => {
+      if (!element.isConnected) return;
+
+      requestAnimationFrame(() => {
+        if (!element.isConnected) return;
+        try {
+          element.focus({ preventScroll: true });
+          element.setSelectionRange(position, position);
+        } catch {
+          // Some input types do not expose a text selection range.
+        }
+      });
+    },
+  };
+}
+
 export default function FloatingKeyboardWidget() {
-  const [_activeInputId, setActiveInputId] = useState<string | null>(null);
-  const _lastFocusedInputRef = useRef<HTMLElement | null>(null);
+  const lastFocusedInputRef = useRef<
+    HTMLInputElement | HTMLTextAreaElement | null
+  >(null);
+  const { activeField, showKeyboard, setShowKeyboard, setActiveField } =
+    useKeyboard();
 
-  const { showKeyboard, setShowKeyboard } = useKeyboard();
+  const bindElement = useCallback(
+    (element: HTMLInputElement | HTMLTextAreaElement, force = false) => {
+      lastFocusedInputRef.current = element;
 
-  // Track the currently focused input/textarea
-  // Update activeInputId when focus changes, especially when keyboard is open
-  // useEffect(() => {
-  //   const handleFocus = (e: FocusEvent) => {
-  //     const target = e.target as HTMLElement;
-  //     if (
-  //       target &&
-  //       (target.tagName === "INPUT" || target.tagName === "TEXTAREA")
-  //     ) {
-  //       lastFocusedInputRef.current = target;
-  //       const id = target.id || target.getAttribute("id");
-  //       if (id) {
-  //         setActiveInputId(id);
-  //       } else {
-  //         // Generate a temporary ID if none exists
-  //         const tempId = `temp-input-${Date.now()}`;
-  //         target.setAttribute("id", tempId);
-  //         setActiveInputId(tempId);
-  //       }
-  //     }
-  //   };
+      // BaseInput/BaseTextArea already register a React-aware field adapter.
+      if (!force && element.dataset.keyboardManaged === "true") return;
 
-  //   document.addEventListener("focusin", handleFocus);
+      setActiveField(createDomActiveField(element));
+    },
+    [setActiveField],
+  );
 
-  //   return () => {
-  //     document.removeEventListener("focusin", handleFocus);
-  //   };
-  // }, [showKeyboard]);
+  useEffect(() => {
+    const handleFocusIn = (event: FocusEvent) => {
+      const target = event.target;
+      if (!isTextEntryElement(target)) return;
+      bindElement(target);
+    };
 
-  // When opening keyboard, check for currently focused input
-  // const handleToggleKeyboard = () => {
-  //   if (!showKeyboard) {
-  //     // Check if there's currently a focused input
-  //     const activeElement = document.activeElement as HTMLElement;
-  //     if (
-  //       activeElement &&
-  //       (activeElement.tagName === "INPUT" ||
-  //         activeElement.tagName === "TEXTAREA")
-  //     ) {
-  //       const id = activeElement.id || activeElement.getAttribute("id");
-  //       if (id) {
-  //         setActiveInputId(id);
-  //       } else {
-  //         const tempId = `temp-input-${Date.now()}`;
-  //         activeElement.setAttribute("id", tempId);
-  //         setActiveInputId(tempId);
-  //       }
-  //       lastFocusedInputRef.current = activeElement;
-  //     } else if (lastFocusedInputRef.current) {
-  //       // Use the last focused input if available
-  //       const lastInput = lastFocusedInputRef.current;
-  //       const id = lastInput.id || lastInput.getAttribute("id");
-  //       if (id) {
-  //         setActiveInputId(id);
-  //       }
-  //     }
-  //   }
-  //   setShowKeyboard(!showKeyboard);
-  // };
+    document.addEventListener("focusin", handleFocusIn);
+    return () => document.removeEventListener("focusin", handleFocusIn);
+  }, [bindElement]);
 
-  // Keyboard only closes when user explicitly clicks the close button
-  // No click-outside handler to match the behavior of the keyboard button in word details page
+  const handleToggleKeyboard = () => {
+    if (!showKeyboard) {
+      const activeElement = document.activeElement;
+      if (isTextEntryElement(activeElement)) {
+        bindElement(
+          activeElement,
+          activeElement.dataset.keyboardManaged === "true" && !activeField,
+        );
+      } else {
+        const lastInput = lastFocusedInputRef.current;
+        if (lastInput?.isConnected) {
+          bindElement(
+            lastInput,
+            lastInput.dataset.keyboardManaged === "true" && !activeField,
+          );
+        }
+      }
+    }
+
+    setShowKeyboard((current) => !current);
+  };
 
   return (
     <>
       {/* Floating Toggle Button */}
       <button
         type="button"
-        onClick={() => setShowKeyboard(!showKeyboard)}
+        onClick={handleToggleKeyboard}
         className={`${showKeyboard && "max-md:hidden"} floating-keyboard-toggle fixed bottom-6 left-6 md:left-auto md:right-6 z-999 flex items-center justify-center w-14 h-14 rounded-full bg-foreground text-[#1e1e1e] shadow-lg hover:bg-[#f0d4a0] transition-all duration-200 hover:scale-110 active:scale-95`}
         aria-label="Toggle virtual keyboard"
         title="Virtual Keyboard"
@@ -88,25 +160,10 @@ export default function FloatingKeyboardWidget() {
       </button>
 
       <CustomKeyboard
-        // isOpen={showKeyboard}
         value=""
         handleChange={() => {}}
-        onClose={() => {
-          setShowKeyboard(false);
-          setActiveInputId(null);
-        }}
+        onClose={() => setShowKeyboard(false)}
       />
-
-      {/* Virtual Keyboard */}
-      {/* {showKeyboard && (
-        <VirtualUrhoboKeyboard
-          targetInputId={activeInputId || undefined}
-          onClose={() => {
-            setShowKeyboard(false)
-            setActiveInputId(null)
-          }}
-        />
-      )} */}
     </>
   );
 }

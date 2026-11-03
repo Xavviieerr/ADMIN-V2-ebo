@@ -42,6 +42,7 @@ const BaseInput = ({
         ref={inputElRef}
         type={type}
         id={label}
+        data-keyboard-managed="true"
         placeholder={placeholder}
         value={value}
         onChange={(e) => setValue(e.target.value)}

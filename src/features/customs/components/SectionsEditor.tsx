@@ -108,7 +108,7 @@ const SectionsEditor = ({
                   }
                   placeholder={t(
                     "customs.form.sectionTitlePlaceholder",
-                    "e.g. Preparation, Ceremony, Meaning",
+                    "e.g. How It Is Performed",
                   )}
                 />
                 <FormFieldError message={sectionError?.title} />
@@ -125,7 +125,7 @@ const SectionsEditor = ({
                   }
                   placeholder={t(
                     "customs.form.sectionOverviewPlaceholder",
-                    "Describe what happens, who is involved, and why it matters.",
+                    "Describe how this section is performed, who takes part, and what it means.",
                   )}
                   rows={4}
                 />
@@ -166,7 +166,7 @@ const SectionsEditor = ({
                         }
                         placeholder={t(
                           "customs.form.entryTitlePlaceholder",
-                          "e.g. First harvest offering",
+                          "e.g. The Opening Ceremony",
                         )}
                       />
                     </div>
@@ -183,7 +183,7 @@ const SectionsEditor = ({
                         }
                         placeholder={t(
                           "customs.form.entryContentPlaceholder",
-                          "Describe the practice, materials, rules, and meaning.",
+                          "e.g. The festival begins with the eldest man...",
                         )}
                         rows={8}
                       />

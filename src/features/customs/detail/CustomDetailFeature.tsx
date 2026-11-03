@@ -29,14 +29,21 @@ type DetailTab = "overview" | "sections";
 const CustomDetailFeature = ({
   initial,
   initialTab = "overview",
+  submittedByName,
+  approvedByName,
 }: {
   initial: CustomDetail;
   initialTab?: DetailTab;
+  submittedByName?: string | null;
+  approvedByName?: string | null;
 }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
-  const { hasPermission } = usePermissions();
+  const { hasPermission, currentUser } = usePermissions();
   const [data, setData] = useState<CustomDetail>(initial);
+  const [approvedName, setApprovedName] = useState<string | null>(
+    approvedByName ?? null,
+  );
   const [activeTab, setActiveTab] = useState<DetailTab>(initialTab);
   const sectionEditor = useSectionEditor(initial.id, initial.sections ?? []);
   const canManageSections = hasPermission(CUSTOM_PERMISSIONS.edit);
@@ -54,6 +61,17 @@ const CustomDetailFeature = ({
       ...result,
       sections: current.sections,
     }));
+
+    if (result.approvedBy && result.approvedBy === currentUser?.id) {
+      setApprovedName(
+        [currentUser.firstName, currentUser.lastName]
+          .filter(Boolean)
+          .join(" ")
+          .trim() ||
+          currentUser.username ||
+          result.approvedBy,
+      );
+    }
   };
 
   const tabs: { value: DetailTab; label: string }[] = [
@@ -105,11 +123,7 @@ const CustomDetailFeature = ({
             </h2>
             <p className="text-sm text-gray-300 break-all">
               {t("customs.detail.approvedBy", "Approved by")}:{" "}
-              {data.approvedBy ? (
-                <span className="font-mono text-xs">{data.approvedBy}</span>
-              ) : (
-                "—"
-              )}
+              {approvedName || data.approvedBy || "—"}
             </p>
             <p className="text-sm text-gray-300">
               {t("customs.detail.approvedAt", "Approved on")}:{" "}
@@ -140,7 +154,9 @@ const CustomDetailFeature = ({
           ))}
         </div>
 
-        {activeTab === "overview" && <CustomOverview data={data} />}
+        {activeTab === "overview" && (
+          <CustomOverview data={data} submittedByName={submittedByName} />
+        )}
         {activeTab === "sections" && (
           <CustomSections editor={sectionEditor} canEdit={canManageSections} />
         )}

@@ -90,6 +90,7 @@ export const ADMIN_PERMISSION_CATEGORIES: PermissionCategory[] = [
   { key: "figure", title: "common.figureManagement" },
   { key: "name", title: "common.nameManagement" },
   { key: "custom", title: "common.customsManagement" },
+  { key: "community", title: "common.communityManagement" },
   { key: "admin", title: "common.adminManagement" },
 ];
 

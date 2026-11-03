@@ -1,3 +1,13 @@
+export const USER_ROLES = [
+  "user",
+  "contributor",
+  "moderator",
+  "admin",
+  "super_admin",
+] as const;
+
+export type UserRole = (typeof USER_ROLES)[number];
+
 // Basic user type based on the response
 export type User = {
   id: string;
@@ -5,7 +15,7 @@ export type User = {
   username: string;
   firstName: string;
   lastName: string;
-  role: "user" | "admin" | "super_admin";
+  role: UserRole;
   status: "pending" | "inactive" | "active" | string;
   isActive: boolean;
   isApproved: boolean;
@@ -112,6 +122,11 @@ export interface CreateAdminRequest {
   email: string;
   password: string;
   gender: string;
+}
+
+export interface UpdateUserRoleRequest {
+  id: string;
+  role: UserRole;
 }
 
 export interface UserActionResponse {

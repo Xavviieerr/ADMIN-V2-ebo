@@ -88,6 +88,7 @@ const MultiInput = ({
             ref={inputElRef}
             type="text"
             id={label}
+            data-keyboard-managed="true"
             placeholder={placeholder}
             value={input}
             onChange={(e) => setInput(e.target.value)}

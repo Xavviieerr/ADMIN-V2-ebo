@@ -3,7 +3,7 @@ import { ProvinceRequest } from "@/types/provinceTypes";
 import { GetUsersResponse, GetUsersResponseSearch } from "@/types/userTypes";
 import { PermissionsResponse, SinglePermissionResponse, SetPermissionRequest } from "@/types/permissions";
 import { ProfileMutationResponse, UpdateUserProfileRequest, UpdateUsernameRequest, UploadUserImageResponse } from "@/types/userTypes";
-import { CreateAdminRequest, InviteAdminRequest, RejectUserRequest, RestrictUserRequest, UserActionResponse } from "@/types/userTypes";
+import { CreateAdminRequest, InviteAdminRequest, RejectUserRequest, RestrictUserRequest, UpdateUserRoleRequest, UserActionResponse } from "@/types/userTypes";
 import { AppEndpointBuilder } from "./types";
 
 export const userEndpoints = (builder: AppEndpointBuilder) => ({
@@ -14,6 +14,7 @@ export const userEndpoints = (builder: AppEndpointBuilder) => ({
         method: "GET",
       };
     },
+    providesTags: ["admins"],
   }),
 
   getSingleAdminUser: builder.query<User, Partial<ProvinceRequest>>({
@@ -207,6 +208,15 @@ export const userEndpoints = (builder: AppEndpointBuilder) => ({
       url: `/admin/reject/${userId}`,
       method: "POST",
       body: { rejectionReason },
+    }),
+    invalidatesTags: ["admins"],
+  }),
+
+  updateUserRole: builder.mutation<UserActionResponse, UpdateUserRoleRequest>({
+    query: ({ id, role }) => ({
+      url: `/admin/role/${id}`,
+      method: "PATCH",
+      body: { role },
     }),
     invalidatesTags: ["admins"],
   }),

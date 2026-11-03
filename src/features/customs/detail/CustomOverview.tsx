@@ -16,7 +16,13 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
-const CustomOverview = ({ data }: { data: CustomDetail }) => {
+const CustomOverview = ({
+  data,
+  submittedByName,
+}: {
+  data: CustomDetail;
+  submittedByName?: string | null;
+}) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
 
@@ -157,7 +163,7 @@ const CustomOverview = ({ data }: { data: CustomDetail }) => {
         <div className="bg-secondary-bg p-4 rounded-md text-sm flex flex-col gap-2">
           <Row
             label={t("customs.detail.submittedBy", "Submitted by")}
-            value={data.submittedById || "—"}
+            value={submittedByName || data.submittedById || "—"}
           />
           <Row
             label={t("customs.detail.views", "Views")}

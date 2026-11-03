@@ -60,6 +60,10 @@ export default function AddEntryForm({
         setValue={(value) =>
           setFields((current) => ({ ...current, title: String(value) }))
         }
+        placeholder={t(
+          "customs.form.entryTitlePlaceholder",
+          "e.g. The Opening Ceremony",
+        )}
       />
       <BaseTextArea
         label={t("customs.form.entryContent", "Entry content")}
@@ -67,6 +71,10 @@ export default function AddEntryForm({
         setValue={(value) =>
           setFields((current) => ({ ...current, content: value }))
         }
+        placeholder={t(
+          "customs.form.entryContentPlaceholder",
+          "e.g. The festival begins with the eldest man...",
+        )}
         rows={8}
       />
       <CustomsGalleryField

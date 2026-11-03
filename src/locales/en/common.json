@@ -10,6 +10,7 @@
     "places": "Places",
     "proverbsAndIdioms": "Proverbs & Idioms",
     "traditionalMusic": "Music",
+    "community": "Community",
     "folktales": "Folktales",
     "sports": "Sports",
     "quiz": "Quiz",
@@ -184,6 +185,15 @@
     "reviews": "Reviews",
     "role": "Role",
     "roleLabel": "Role:",
+    "changeRole": "Change role",
+    "currentRole": "Current role",
+    "newRole": "New role",
+    "updateRole": "Update role",
+    "roleChangeHint": "Changing a role changes what this user can access.",
+    "superAdminRoleWarning": "Super admins can manage everything, including other admins.",
+    "roleUpdated": "Role updated successfully",
+    "roleUpdateFailed": "Failed to update role",
+    "moderator": "Moderator",
     "save": "Save",
     "saving": "Saving...",
     "scientificName": "Scientific Name",
@@ -360,6 +370,7 @@
     "figureManagement": "Figure Management",
     "nameManagement": "Name Management",
     "customsManagement": "Customs & Traditions Management",
+    "communityManagement": "Community Management",
     "adminManagement": "Admin Management",
     "sportsManagement": "Sports Management",
     "guonopediaManagement": "Guonopedia Management",
@@ -1653,7 +1664,7 @@
       "sortDir": "Sort direction",
       "allCategories": "All",
       "allSubcategories": "All",
-      "allStatuses": "All statuses"
+      "allStatuses": "All"
     },
     "stages": {
       "overview": "Review Custom Information",
@@ -1814,9 +1825,9 @@
       "createSection": "Create section",
       "section": "Section",
       "sectionTitle": "Section title",
-      "sectionTitlePlaceholder": "e.g. Preparation, Ceremony, Meaning",
+      "sectionTitlePlaceholder": "e.g. How It Is Performed",
       "sectionOverview": "Section overview",
-      "sectionOverviewPlaceholder": "Describe what happens, who is involved, and why it matters.",
+      "sectionOverviewPlaceholder": "Describe how this section is performed, who takes part, and what it means.",
       "removeSection": "Remove section",
       "deleteSection": "Delete section",
       "saveSection": "Save section",
@@ -1833,9 +1844,9 @@
       "createEntry": "Create entry",
       "entry": "Entry",
       "entryTitle": "Entry title",
-      "entryTitlePlaceholder": "e.g. First harvest offering",
+      "entryTitlePlaceholder": "e.g. The Opening Ceremony",
       "entryContent": "Entry content",
-      "entryContentPlaceholder": "Describe the practice, materials, rules, and meaning.",
+      "entryContentPlaceholder": "e.g. The festival begins with the eldest man...",
       "entryPhotos": "Entry photos",
       "entryPhotosHint": "Add clear images that show this entry.",
       "removeEntry": "Remove entry",
@@ -1870,6 +1881,148 @@
       "invalidImage": "Please select an image file",
       "fileTooLarge": "Images must be 3 MB or smaller",
       "duplicateTitle": "A custom with this title already exists"
+    }
+  },
+  "community": {
+    "title": "Community",
+    "subtitle": "Review reported posts and keep the community healthy.",
+    "queue": {
+      "title": "Flagged content",
+      "description": "Reported posts waiting for a moderation decision.",
+      "pendingCount": "{count} pending"
+    },
+    "stats": {
+      "title": "Community stats",
+      "description": "Moderation overview for the community.",
+      "pendingReviews": "Pending reviews",
+      "pendingReviewsCaption": "Reports awaiting a decision",
+      "processedToday": "Processed today",
+      "processedTodayCaption": "Flags reviewed today",
+      "topIssue": "Top issue",
+      "topIssueCaption": "Most common report reason",
+      "topIssues": "Top issues",
+      "topIssuesDescription": "What people are reporting most often.",
+      "issueSummary": "{count} reports ({percentage}%)",
+      "unavailable": "Stats unavailable",
+      "noIssues": "No issues reported yet"
+    },
+    "filters": {
+      "searchPlaceholder": "Search by post title, content, or author",
+      "allReasons": "All",
+      "searchLabel": "Search flagged content",
+      "clear": "Clear"
+    },
+    "status": {
+      "reviewed": "Reviewed",
+      "removed": "Removed",
+      "dismissed": "Dismissed",
+      "warnUser": "Warned user",
+      "unknown": "Unknown status"
+    },
+    "reason": {
+      "spam": "Spam",
+      "harassment": "Harassment",
+      "hateSpeech": "Hate speech",
+      "misinformation": "Misinformation",
+      "profanity": "Profanity",
+      "nsfw": "NSFW",
+      "other": "Other",
+      "unknown": "Unknown reason"
+    },
+    "priorityLabel": "Priority",
+    "priority": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "unknown": "Unknown priority"
+    },
+    "table": {
+      "post": "Post",
+      "author": "Author",
+      "reported": "Reported",
+      "reporter": "Reporter",
+      "untitledPost": "Untitled post",
+      "noContentPreview": "No content preview available",
+      "openReview": "Open review panel for {title}"
+    },
+    "drawer": {
+      "title": "Review flagged post",
+      "description": "Review the post and choose the right moderation action.",
+      "flagDetails": "Flag details",
+      "postContent": "Post content",
+      "moderation": "Moderation",
+      "reporter": "Reporter",
+      "reportedAt": "Reported at",
+      "descriptionLabel": "Reporter description",
+      "notes": "Internal notes",
+      "reviewedAt": "Reviewed at",
+      "postAuthor": "Post author",
+      "postId": "Post ID",
+      "flagId": "Flag ID",
+      "openLink": "Open link",
+      "noContent": "No post content was provided.",
+      "noDescription": "No description was provided.",
+      "noNotes": "No notes yet.",
+      "notReviewed": "Not reviewed yet",
+      "unknownUser": "Unknown user",
+      "close": "Close review panel"
+    },
+    "actions": {
+      "approve": "Approve",
+      "markReviewed": "Mark reviewed",
+      "dismiss": "Dismiss",
+      "warnUser": "Warn user",
+      "remove": "Remove post",
+      "notes": "Internal notes",
+      "notesPlaceholder": "Add an internal note for other moderators...",
+      "warnMessage": "Warning message",
+      "warnMessagePlaceholder": "Explain why this post is being flagged...",
+      "warnMessageRequired": "A warning message is required.",
+      "saving": "Saving...",
+      "approveConfirmTitle": "Approve this post?",
+      "approveConfirmBody": "This report will be closed as approved and the post will stay visible.",
+      "reviewConfirmTitle": "Mark as reviewed?",
+      "reviewConfirmBody": "This report will be marked as reviewed without changing the post.",
+      "dismissConfirmTitle": "Dismiss this report?",
+      "dismissConfirmBody": "This report will be dismissed and the post will stay visible.",
+      "removeConfirmTitle": "Remove this post?",
+      "removeConfirmBody": "This will mark the report as removed and hide the post from the community.",
+      "warnConfirmTitle": "Warn this user?",
+      "warnConfirmBody": "The post author will receive the warning message below.",
+      "successApproved": "Report approved.",
+      "successReviewed": "Report marked as reviewed.",
+      "successDismissed": "Report dismissed.",
+      "successRemoved": "Post removed.",
+      "successWarned": "User warned.",
+      "error": "Something went wrong. Please try again.",
+      "permissionDenied": "You do not have permission to moderate community posts."
+    },
+    "activity": {
+      "title": "Post activity",
+      "description": "Recent posts from the community.",
+      "empty": "No recent posts yet.",
+      "unavailable": "Recent post activity is unavailable.",
+      "published": "Published",
+      "by": "by {name}",
+      "untitled": "Untitled post",
+      "linkPost": "Link post",
+      "views": "{count} views",
+      "likes": "{count} likes"
+    },
+    "empty": {
+      "title": "No flagged posts",
+      "description": "There are no reports matching these filters."
+    },
+    "error": {
+      "title": "Could not load flagged posts",
+      "description": "Please try again or refresh the page."
+    },
+    "loading": "Loading flagged posts...",
+    "permissions": {
+      "viewTitle": "View Community",
+      "viewDescription": "Can view flagged community posts and reports",
+      "moderateTitle": "Moderate Community",
+      "moderateDescription": "Can review, approve, dismiss, warn, or remove flagged community posts"
     }
   }
 }

@@ -229,8 +229,8 @@ export const CUSTOM_STATUS_OPTIONS: FilterOption[] = [
 export const CUSTOM_STATUS_FILTER_OPTIONS: FilterOption[] = [
   {
     value: "",
-    labelKey: "customs.filters.allStatuses",
-    label: "All statuses",
+    labelKey: "common.all",
+    label: "All",
   },
   ...CUSTOM_STATUS_OPTIONS,
 ];

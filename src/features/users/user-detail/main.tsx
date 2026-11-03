@@ -7,6 +7,7 @@ import ContributorBody from "./contributor-body";
 import SingleAdminCTA from "./components/single-admin-cta";
 import SingleContributorCTA from "./components/single-contributor-cta";
 import SingleUserCTA from "./components/single-user-cta";
+import RoleControl from "./components/role-control";
 import { DeleteBtn } from "../components";
 import { GoBackButton } from "@/features/shared";
 import type { AdminData, UserData } from "../types";
@@ -47,7 +48,13 @@ const SingleUserFeature = ({
         <div className="flex max-md:flex-col items-start justify-between gap-6">
           <AvatarNameSection user={user} adminData={adminData} />
 
-          <div className="flex gap-2 items-center max-md:justify-end max-md:w-full shrink-0">
+          <div className="flex flex-wrap gap-2 items-center max-md:justify-end max-md:w-full shrink-0">
+            <RoleControl
+              userId={user.id}
+              role={user.role}
+              userName={`${user.firstName ?? ""} ${user.lastName ?? ""}`.trim()}
+            />
+
             <SingleAdminCTA adminData={adminData} />
 
             <SingleContributorCTA

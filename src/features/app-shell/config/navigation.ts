@@ -10,6 +10,7 @@ import {
   LayoutDashboardIcon,
   UserIcon,
   BookOpenIcon,
+  MessagesSquare,
 } from "lucide-react";
 import { GlobeAltIcon } from "@heroicons/react/24/outline";
 import { TreePalmIcon } from "lucide-react";
@@ -98,6 +99,12 @@ export const navigation: NavItem[] = [
     href: "#",
     icon: Music,
     permission: "view_music",
+  },
+  {
+    translationKey: "sidebar.community",
+    href: "/community",
+    icon: MessagesSquare,
+    permission: "view_community",
   },
   {
     translationKey: "sidebar.quiz",

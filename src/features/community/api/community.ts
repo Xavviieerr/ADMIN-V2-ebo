@@ -29,11 +29,12 @@ export type FetchFlaggedContentParams = {
   status: string;
   reason?: string;
   search?: string;
+  contentType?: string;
 };
 
 function buildFlaggedContentQuery(params: FetchFlaggedContentParams): string {
   const query = new URLSearchParams({
-    contentType: "post",
+    contentType: params.contentType || "post",
     status: params.status,
     page: String(params.page ?? 1),
     limit: String(params.limit ?? COMMUNITY_LIST_LIMIT),

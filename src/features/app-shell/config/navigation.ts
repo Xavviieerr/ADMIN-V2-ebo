@@ -39,6 +39,12 @@ export const navigation: NavItem[] = [
     permission: "view_user",
   },
   {
+    translationKey: "sidebar.community",
+    href: "/community",
+    icon: MessagesSquare,
+    permission: "view_community",
+  },
+  {
     translationKey: "sidebar.guonopedia",
     href: "#",
     icon: GlobeAltIcon,
@@ -57,12 +63,6 @@ export const navigation: NavItem[] = [
         permission: null,
       },
       {
-        translationKey: "sidebar.customs",
-        href: "/guonopedia/customs",
-        icon: LanguagesIcon,
-        permission: "view_custom",
-      },
-      {
         translationKey: "sidebar.historicalFigures",
         href: "/guonopedia/figures",
         icon: HistoryIcon,
@@ -75,16 +75,22 @@ export const navigation: NavItem[] = [
         permission: "view_place",
       },
       {
-        translationKey: "sidebar.proverbsAndIdioms",
-        href: "#",
-        icon: BrainCog,
-        permission: "view_proverb",
-      },
-      {
         translationKey: "sidebar.folktales",
         href: "#",
         icon: BookOpenIcon,
         permission: "view_folktale",
+      },
+      {
+        translationKey: "sidebar.customs",
+        href: "/guonopedia/customs",
+        icon: LanguagesIcon,
+        permission: "view_custom",
+      },
+      {
+        translationKey: "sidebar.proverbsAndIdioms",
+        href: "#",
+        icon: BrainCog,
+        permission: "view_proverb",
       },
     ],
   },
@@ -99,12 +105,6 @@ export const navigation: NavItem[] = [
     href: "#",
     icon: Music,
     permission: "view_music",
-  },
-  {
-    translationKey: "sidebar.community",
-    href: "/community",
-    icon: MessagesSquare,
-    permission: "view_community",
   },
   {
     translationKey: "sidebar.quiz",

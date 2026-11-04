@@ -7,7 +7,7 @@ import ContributorBody from "./contributor-body";
 import SingleAdminCTA from "./components/single-admin-cta";
 import SingleContributorCTA from "./components/single-contributor-cta";
 import SingleUserCTA from "./components/single-user-cta";
-import RoleControl from "./components/role-control";
+// import RoleControl from "./components/role-control";
 import { DeleteBtn } from "../components";
 import { GoBackButton } from "@/features/shared";
 import type { AdminData, UserData } from "../types";
@@ -49,11 +49,13 @@ const SingleUserFeature = ({
           <AvatarNameSection user={user} adminData={adminData} />
 
           <div className="flex flex-wrap gap-2 items-center max-md:justify-end max-md:w-full shrink-0">
+            {/* Change role button temporarily disabled.
             <RoleControl
               userId={user.id}
               role={user.role}
               userName={`${user.firstName ?? ""} ${user.lastName ?? ""}`.trim()}
             />
+            */}
 
             <SingleAdminCTA adminData={adminData} />
 

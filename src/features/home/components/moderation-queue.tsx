@@ -10,13 +10,13 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { useLocale } from "@/contexts/LocaleContext";
 import { usePermissions } from "@/hooks/usePermissions";
 import {
+  useGetAdminUsersQuery,
+  useGetAllWordsQuery,
   useGetRecentModerationQuery,
-  useGetSingleUserQuery,
   useModerateRecentItemMutation,
 } from "@/slice/requestSlice";
 import { cn } from "@/lib/utils";
 import { getErrorMessage } from "@/utils/errorHandler";
-import type { User } from "@/types/userTypes";
 import type {
   ModerationItem,
   ModerationType,
@@ -37,6 +37,87 @@ const FETCH_LIMIT = 100;
 
 function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
+}
+
+type SubmitterInfo = { name?: string; id?: string };
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Some endpoints return the submitter as an object, while the `/recent`
+ * endpoints only expose the author's ID. Handle both shapes here and resolve
+ * IDs against the user directory later.
+ */
+function objectSubmitter(value: unknown): SubmitterInfo | null {
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+    return UUID_PATTERN.test(trimmed)
+      ? { id: trimmed }
+      : { name: trimmed };
+  }
+
+  if (!value || typeof value !== "object") return null;
+
+  const raw = value as Record<string, unknown>;
+  const nested =
+    raw.user && typeof raw.user === "object"
+      ? (raw.user as Record<string, unknown>)
+      : raw;
+
+  const username = text(nested.username) || text(raw.username);
+  const first = text(nested.firstName);
+  const last = text(nested.lastName);
+  const name =
+    username ||
+    [first, last].filter(Boolean).join(" ").trim() ||
+    text(nested.fullName) ||
+    text(nested.displayName) ||
+    text(nested.name);
+  const id = text(raw.id) || text(nested.id) || undefined;
+
+  return name || id ? { name: name || undefined, id } : null;
+}
+
+/**
+ * Read the submitter from the author object when present, otherwise fall back
+ * to the author ID exposed by the `/recent` endpoints. If neither exists, the
+ * UI renders nothing.
+ */
+function resolveSubmitter(record: RecentModerationRecord): SubmitterInfo {
+  const raw = record as Record<string, unknown>;
+
+  for (const key of [
+    "createdBy",
+    "created_by",
+    "submittedBy",
+    "submitted_by",
+    "author",
+    "user",
+    "contributor",
+    "creator",
+  ]) {
+    const info = objectSubmitter(raw[key]);
+    if (info?.name || info?.id) return info;
+  }
+
+  const name =
+    text(raw.createdByUsername) ||
+    text(raw.submittedByUsername) ||
+    text(raw.createdByName) ||
+    text(raw.submittedByName) ||
+    text(raw.authorName);
+
+  const id =
+    text(raw.createdById) ||
+    text(raw.created_by_id) ||
+    text(raw.submittedById) ||
+    text(raw.submitted_by_id) ||
+    text(raw.suggestedById) ||
+    text(raw.suggested_by_id);
+
+  return { name: name || undefined, id: id || undefined };
 }
 
 function normalizeRecord(
@@ -63,6 +144,7 @@ function normalizeRecord(
           : type === "names"
             ? text(record.meaning) || text(record.pronunciation)
             : text(record.occupation) || text(record.era);
+  const submitter = resolveSubmitter(record);
 
   return {
     key: `${type}:${record.id}`,
@@ -72,46 +154,54 @@ function normalizeRecord(
     subtitle,
     status: record.status || "pending",
     createdAt: record.createdAt || "",
-    submittedById:
-      record.submittedById ||
-      record.createdById ||
-      record.suggestedById ||
-      undefined,
+    submitterName: submitter.name,
+    submitterId: submitter.id,
     raw: record,
   };
+}
+
+/** Stable, render-safe hash so the mixed queue never reshuffles mid-session. */
+function hashKey(value: string): number {
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+/** Round-robin across types so consecutive rows come from different sections. */
+function mixItems(buckets: ModerationItem[][]): ModerationItem[] {
+  const sorted = buckets.map((bucket) =>
+    [...bucket].sort((a, b) => hashKey(a.key) - hashKey(b.key)),
+  );
+  const remaining = sorted.map((bucket) => bucket.length);
+  const mixed: ModerationItem[] = [];
+
+  while (remaining.some((count) => count > 0)) {
+    sorted.forEach((bucket, index) => {
+      if (remaining[index] > 0) {
+        mixed.push(bucket[bucket.length - remaining[index]]);
+        remaining[index] -= 1;
+      }
+    });
+  }
+
+  return mixed;
 }
 
 function shortDate(value?: string): string {
   return value ? moment(value).format("MMM D, YYYY") : "—";
 }
 
-function resolveUser(raw: unknown): User | null {
-  if (!raw || typeof raw !== "object") return null;
+function SubmitterName({ name }: { name?: string }) {
+  if (!name) return null;
 
-  const obj = raw as Record<string, unknown>;
-  if (
-    obj.data &&
-    typeof obj.data === "object" &&
-    "firstName" in (obj.data as object)
-  ) {
-    return obj.data as User;
-  }
-  if ("firstName" in obj) return obj as User;
-
-  return null;
-}
-
-function SubmitterName({ id }: { id?: string }) {
-  const { data } = useGetSingleUserQuery(
-    { id: id ?? "" },
-    { skip: !id },
+  return (
+    <span className="truncate" title={name}>
+      {name}
+    </span>
   );
-  const user = resolveUser(data);
-  const name = user
-    ? [user.firstName, user.lastName].filter(Boolean).join(" ").trim()
-    : "";
-
-  return <span className="truncate">{name || "—"}</span>;
 }
 
 const ModerationQueue = () => {
@@ -155,6 +245,49 @@ const ModerationQueue = () => {
   const [moderateItem, { isLoading: isModerating }] =
     useModerateRecentItemMutation();
 
+  const usersQuery = useGetAdminUsersQuery(
+    { limit: 500, page: 1 },
+    { skip: !canView("view_user") },
+  );
+  const wordAuthorsQuery = useGetAllWordsQuery(
+    { limit: 100, page: 1 },
+    { skip: !canView("view_word") },
+  );
+
+  const submitterNamesById = new Map<string, string>();
+  for (const user of usersQuery.data?.data?.items ?? []) {
+    const name =
+      text(user.username) ||
+      [text(user.firstName), text(user.lastName)]
+        .filter(Boolean)
+        .join(" ")
+        .trim();
+    if (name) submitterNamesById.set(user.id, name);
+  }
+
+  const submitterNamesByWordId = new Map<string, string>();
+  for (const word of wordAuthorsQuery.data?.data?.data ?? []) {
+    const author = word.createdBy;
+    const name =
+      text(author?.username) ||
+      [text(author?.firstName), text(author?.lastName)]
+        .filter(Boolean)
+        .join(" ")
+        .trim();
+    if (name) submitterNamesByWordId.set(word.id, name);
+  }
+
+  const getSubmitterName = (item: ModerationItem): string | undefined => {
+    if (item.submitterName) return item.submitterName;
+
+    const byUser = item.submitterId
+      ? submitterNamesById.get(item.submitterId)
+      : undefined;
+    if (byUser) return byUser;
+
+    return submitterNamesByWordId.get(item.id);
+  };
+
   const queries = {
     word: wordsQuery,
     customs: customsQuery,
@@ -180,12 +313,9 @@ const ModerationQueue = () => {
     ),
   };
 
-  const allItems = visibleTypes
-    .flatMap((type) => itemsByType[type.key])
-    .sort(
-      (a, b) =>
-        new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
-    );
+  const allItems = mixItems(
+    visibleTypes.map((type) => itemsByType[type.key]),
+  );
   const allCount = visibleTypes.reduce(
     (total, type) => total + itemsByType[type.key].length,
     0,
@@ -204,6 +334,9 @@ const ModerationQueue = () => {
   const selectedConfig = selectedItem
     ? MODERATION_TYPES.find((type) => type.key === selectedItem.type)
     : undefined;
+  const selectedSubmitterName = selectedItem
+    ? getSubmitterName(selectedItem)
+    : undefined;
   const selectedQuery =
     selectedType === "all" ? null : queries[selectedType];
   const isLoading =
@@ -215,8 +348,8 @@ const ModerationQueue = () => {
       ? Object.values(queries).every((query) => query.isError)
       : !!selectedQuery?.isError;
   const showingLabel = t(
-    "home.showingOldestFirst",
-    "Showing {shown} of {total} oldest first",
+    "home.showingMixed",
+    "Showing {shown} of {total}",
   )
     .replace("{shown}", String(pageItems.length))
     .replace("{total}", String(total));
@@ -403,6 +536,7 @@ const ModerationQueue = () => {
                           (entry) => entry.key === item.type,
                         );
                         const isSelected = selectedKey === item.key;
+                        const submitterName = getSubmitterName(item);
 
                         return (
                           <tr
@@ -441,7 +575,7 @@ const ModerationQueue = () => {
                               ) : null}
                             </td>
                             <td className="max-w-[160px] truncate py-3 pr-4 text-xs text-gray-txt-50">
-                              <SubmitterName id={item.submittedById} />
+                              <SubmitterName name={submitterName} />
                             </td>
                             <td className="truncate py-3 pr-4 text-xs text-gray-txt-50">
                               {shortDate(item.createdAt)}
@@ -462,6 +596,7 @@ const ModerationQueue = () => {
                       (entry) => entry.key === item.type,
                     );
                     const isSelected = selectedKey === item.key;
+                    const submitterName = getSubmitterName(item);
 
                     return (
                       <button
@@ -490,9 +625,13 @@ const ModerationQueue = () => {
                           <StatusCard status={item.status} />
                         </div>
                         <div className="mt-3 flex items-center justify-between gap-3 text-xs text-gray-txt-50">
-                          <span className="truncate">
-                            <SubmitterName id={item.submittedById} />
-                          </span>
+                          {submitterName ? (
+                            <span className="truncate">
+                              <SubmitterName name={submitterName} />
+                            </span>
+                          ) : (
+                            <span />
+                          )}
                           <span>{shortDate(item.createdAt)}</span>
                         </div>
                       </button>
@@ -558,14 +697,16 @@ const ModerationQueue = () => {
                     ) : null}
 
                     <dl className="mt-4 space-y-2 border-y border-gray-txt-50/10 py-3 text-xs">
-                      <div className="flex items-center justify-between gap-3">
-                        <dt className="text-gray-txt-50/70">
-                          {t("home.submittedBy", "Submitted by")}
-                        </dt>
-                        <dd className="min-w-0 max-w-[180px] text-right text-gray-txt-50">
-                          <SubmitterName id={selectedItem.submittedById} />
-                        </dd>
-                      </div>
+                      {selectedSubmitterName ? (
+                        <div className="flex items-center justify-between gap-3">
+                          <dt className="text-gray-txt-50/70">
+                            {t("home.submittedBy", "Submitted by")}
+                          </dt>
+                          <dd className="min-w-0 max-w-[180px] text-right text-gray-txt-50">
+                            <SubmitterName name={selectedSubmitterName} />
+                          </dd>
+                        </div>
+                      ) : null}
                       <div className="flex items-center justify-between gap-3">
                         <dt className="text-gray-txt-50/70">
                           {t("home.submitted", "Submitted")}

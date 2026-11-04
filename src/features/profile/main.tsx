@@ -139,7 +139,7 @@ const ProfileFeature = () => {
             className="text-gray-300 hover:text-white hover:bg-[#2a2a2a] flex items-center gap-2"
           >
             <ArrowLeft className="h-4 w-4" />
-            {t("profile.backToHome", "Back to Home")}
+            {t("profile.backToHome", "Back to Dashboard")}
           </Button>
         </div>
 

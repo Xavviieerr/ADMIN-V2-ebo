@@ -49,6 +49,10 @@ export const COMMUNITY_PRIORITIES = ["low", "medium", "high"] as const;
 
 export type CommunityPriority = (typeof COMMUNITY_PRIORITIES)[number];
 
+export const COMMUNITY_CONTENT_TYPES = ["post", "comment"] as const;
+
+export type CommunityContentType = (typeof COMMUNITY_CONTENT_TYPES)[number];
+
 export type FilterOption = {
   labelKey?: string;
   label: string;
@@ -128,5 +132,18 @@ export const COMMUNITY_REASON_OPTIONS: FilterOption[] = [
     value: "other",
     labelKey: "community.reason.other",
     label: "Other",
+  },
+];
+
+export const COMMUNITY_CONTENT_TYPE_OPTIONS: FilterOption[] = [
+  {
+    value: "post",
+    labelKey: "community.contentType.post",
+    label: "Post",
+  },
+  {
+    value: "comment",
+    labelKey: "community.contentType.comment",
+    label: "Comment",
   },
 ];

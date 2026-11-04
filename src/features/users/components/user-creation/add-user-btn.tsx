@@ -1,20 +1,21 @@
 "use client";
 
-import { Plus } from "lucide-react";
+// import { Plus } from "lucide-react";
 import React from "react";
 import { useState } from "react";
 import { LocaleWrapper, PermissionGate } from "@/features/shared";
-import { usePermissions } from "@/hooks/usePermissions";
+// import { usePermissions } from "@/hooks/usePermissions";
 import InviteAdmin from "./invite-admin";
-import CreateAdmin from "./create-admin";
+// import CreateAdmin from "./create-admin";
 
 const AddUserBtn = () => {
   const [inviteUser, setInviteUser] = useState(false);
-  const [createAdmin, setCreateAdmin] = useState(false);
-  const { isSuperAdmin } = usePermissions();
+  // const [createAdmin, setCreateAdmin] = useState(false);
+  // const { isSuperAdmin } = usePermissions();
 
   return (
     <div className="flex items-center gap-2">
+      {/* Add admin button temporarily disabled.
       {isSuperAdmin && (
         <>
           <CreateAdmin show={createAdmin} setShow={setCreateAdmin} />
@@ -30,6 +31,7 @@ const AddUserBtn = () => {
           </button>
         </>
       )}
+      */}
 
       <PermissionGate permission="create_user">
         <InviteAdmin show={inviteUser} setShow={setInviteUser} />

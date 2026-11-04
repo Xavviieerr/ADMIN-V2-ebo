@@ -50,6 +50,7 @@ const CommunityListFeature = async ({
         status: query.status,
         reason: query.reason || undefined,
         search: query.search || undefined,
+        contentType: query.contentType,
       },
       token,
     );
@@ -67,6 +68,7 @@ const CommunityListFeature = async ({
         search: query.search,
         status: query.status,
         reason: query.reason,
+        contentType: query.contentType,
         page: lastListPage,
         activityPage: query.activityPage,
       }),
@@ -102,7 +104,7 @@ const CommunityListFeature = async ({
             <p className="mt-2 text-sm text-gray-500">
               <LocaleWrapper
                 item="community.subtitle"
-                fallback="Review reported posts and keep the community healthy."
+                fallback="Review reported content and keep the community healthy."
               />
             </p>
           </header>

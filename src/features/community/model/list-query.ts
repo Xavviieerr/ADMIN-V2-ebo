@@ -5,9 +5,11 @@
 // than forwarded to the API.
 
 import {
+  COMMUNITY_CONTENT_TYPES,
   COMMUNITY_LIST_PATH,
   COMMUNITY_REASONS,
   COMMUNITY_STATUSES,
+  type CommunityContentType,
   type CommunityReason,
   type CommunityStatus,
 } from "./constants";
@@ -29,6 +31,14 @@ function safeReason(value: string | undefined | null): string {
     : "";
 }
 
+function safeContentType(
+  value: string | undefined | null,
+): CommunityContentType {
+  return value && (COMMUNITY_CONTENT_TYPES as readonly string[]).includes(value)
+    ? (value as CommunityContentType)
+    : "post";
+}
+
 function safePage(value: string | undefined | null): number {
   const parsed = Number.parseInt(value ?? "1", 10);
   return Number.isFinite(parsed) && parsed >= 1 ? Math.floor(parsed) : 1;
@@ -44,6 +54,7 @@ export function parseCommunityListQuery(
     search: (searchParams.search ?? "").trim(),
     status: safeStatus(searchParams.status),
     reason: safeReason(searchParams.reason),
+    contentType: safeContentType(searchParams.contentType),
   };
 }
 
@@ -55,6 +66,7 @@ export function readCommunityToolbarFilters(
     search: searchParams.get("search") ?? "",
     status: safeStatus(searchParams.get("status")),
     reason: safeReason(searchParams.get("reason")),
+    contentType: safeContentType(searchParams.get("contentType")),
   };
 }
 
@@ -66,6 +78,7 @@ export function communityListHref(query: {
   search?: string;
   status?: string;
   reason?: string;
+  contentType?: string;
   page?: number;
   activityPage?: number;
 }): string {
@@ -73,6 +86,9 @@ export function communityListHref(query: {
   if (query.search) params.set("search", query.search);
   if (query.status && query.status !== "pending") params.set("status", query.status);
   if (query.reason) params.set("reason", query.reason);
+  if (query.contentType && query.contentType !== "post") {
+    params.set("contentType", query.contentType);
+  }
   if (query.activityPage && query.activityPage > 1) {
     params.set("activityPage", String(query.activityPage));
   }

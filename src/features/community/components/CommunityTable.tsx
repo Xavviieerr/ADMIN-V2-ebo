@@ -31,10 +31,13 @@ const CommunityTable = ({
 
   return (
     <div className="hidden lg:block">
-      <table className="w-full min-w-[820px] border-collapse text-left text-sm">
+      <table className="w-full min-w-[900px] border-collapse text-left text-sm">
         <thead className="sticky top-0 z-10 bg-[#1E1E1E]">
           <tr className="border-b border-white/5 bg-white/[0.015] text-[11px] uppercase tracking-[0.08em] text-gray-500">
             <th scope="col" className="px-5 py-3 font-medium">
+              {t("community.table.postedBy", "Posted by")}
+            </th>
+            <th scope="col" className="px-4 py-3 font-medium">
               {t("community.table.post", "Post")}
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
@@ -95,22 +98,26 @@ const CommunityTable = ({
                 }}
                 className="cursor-pointer border-b border-white/5 transition-colors last:border-b-0 hover:bg-white/[0.03] focus-visible:bg-white/[0.04] focus-visible:outline-none"
               >
-                <td className="max-w-[360px] px-5 py-4">
-                  <div className="flex min-w-0 items-start gap-3">
+                <td className="max-w-[220px] px-5 py-4">
+                  <div className="flex min-w-0 items-center gap-3">
                     <CommunityAvatar
                       name={authorName}
                       src={item.targetPost?.author?.profilePictureUrl}
-                      className="mt-0.5 h-9 w-9"
+                      className="h-9 w-9"
                     />
-                    <div className="min-w-0">
-                      <p className="truncate font-medium text-white" title={rawTitle || undefined}>
-                        {postTitle}
-                      </p>
-                      <p className="truncate text-xs text-gray-400">{authorName}</p>
-                      <p className="mt-1 line-clamp-1 text-xs text-gray-500">
-                        {preview}
-                      </p>
-                    </div>
+                    <span className="truncate font-medium text-white" title={authorName}>
+                      {authorName}
+                    </span>
+                  </div>
+                </td>
+                <td className="max-w-[360px] px-4 py-4">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium text-white" title={rawTitle || undefined}>
+                      {postTitle}
+                    </p>
+                    <p className="mt-1 line-clamp-1 text-xs text-gray-500">
+                      {preview}
+                    </p>
                   </div>
                 </td>
                 <td className="px-4 py-4">

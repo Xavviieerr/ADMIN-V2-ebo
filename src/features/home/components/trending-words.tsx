@@ -48,7 +48,8 @@ const TrendingWords = ({ data }: { data: TrendingWord[] | undefined }) => {
                   </span>
                 </div>
                 <span className="shrink-0 text-xs tabular-nums text-gray-txt-50">
-                  {(Number(word.directQueryCount) || 0).toLocaleString()}
+                  {(Number(word.directQueryCount) || 0).toLocaleString()}{" "}
+                  {t("home.lookups", "lookups")}
                 </span>
               </div>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-txt-100/70">

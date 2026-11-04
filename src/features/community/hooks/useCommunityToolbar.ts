@@ -24,6 +24,7 @@ export function useCommunityToolbar() {
   const [searchTerm, setSearchTerm] = useState(initial.search);
   const [status, setStatus] = useState(initial.status);
   const [reason, setReason] = useState(initial.reason);
+  const [contentType, setContentType] = useState(initial.contentType);
   const [showKeyboard, setShowKeyboard] = useState(false);
   const [isPending, startTransition] = useTransition();
   const debouncedValue = useDebounce(
@@ -40,6 +41,7 @@ export function useCommunityToolbar() {
     setSearchTerm(next.search);
     setStatus(next.status);
     setReason(next.reason);
+    setContentType(next.contentType);
   }, [searchParams]);
 
   const writeUrl = (next: CommunityToolbarFilters) => {
@@ -50,6 +52,11 @@ export function useCommunityToolbar() {
     else params.delete("status");
     if (next.reason) params.set("reason", next.reason);
     else params.delete("reason");
+    if (next.contentType && next.contentType !== "post") {
+      params.set("contentType", next.contentType);
+    } else {
+      params.delete("contentType");
+    }
     params.set("page", "1");
 
     appliedKey.current = params.toString();
@@ -64,7 +71,7 @@ export function useCommunityToolbar() {
   useEffect(() => {
     if (debouncedValue === lastPushedSearch.current) return;
     lastPushedSearch.current = debouncedValue;
-    writeUrl({ search: debouncedValue, status, reason });
+    writeUrl({ search: debouncedValue, status, reason, contentType });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedValue]);
 
@@ -73,22 +80,28 @@ export function useCommunityToolbar() {
       search: debouncedValue,
       status: patch.status ?? status,
       reason: patch.reason ?? reason,
+      contentType: patch.contentType ?? contentType,
     };
 
     if (patch.status !== undefined) setStatus(patch.status);
     if (patch.reason !== undefined) setReason(patch.reason);
+    if (patch.contentType !== undefined) setContentType(patch.contentType);
 
     writeUrl(next);
   };
 
   const hasActiveFilter =
-    searchTerm.trim() !== "" || status !== "pending" || reason !== "";
+    searchTerm.trim() !== "" ||
+    status !== "pending" ||
+    reason !== "" ||
+    contentType !== "post";
 
   const clearAll = () => {
     setSearchTerm("");
     setStatus("pending");
     setReason("");
-    writeUrl({ search: "", status: "pending", reason: "" });
+    setContentType("post");
+    writeUrl({ search: "", status: "pending", reason: "", contentType: "post" });
   };
 
   return {
@@ -96,6 +109,7 @@ export function useCommunityToolbar() {
     setSearchTerm,
     status,
     reason,
+    contentType,
     showKeyboard,
     setShowKeyboard,
     isPending,

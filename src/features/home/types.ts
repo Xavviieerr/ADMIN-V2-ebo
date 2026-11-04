@@ -239,7 +239,8 @@ export type ModerationItem = {
   subtitle: string;
   status: string;
   createdAt: string;
-  submittedById?: string;
+  submitterName?: string;
+  submitterId?: string;
   raw: RecentModerationRecord;
 };
 

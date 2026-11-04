@@ -10,6 +10,7 @@ const CommunityPage = async ({
     search?: string;
     status?: string;
     reason?: string;
+    contentType?: string;
   }>;
 }) => {
   const query = await searchParams;

@@ -9,9 +9,9 @@ export type FilterOption = {
 
 export const NAME_TYPE_OPTIONS: FilterOption[] = [
   { labelKey: "common.all", label: "All", value: "" },
-  { labelKey: "names.filter.firstNames", label: "given name", value: "given name" },
-  { labelKey: "names.filter.lastNames", label: "surname", value: "surname" },
-  { labelKey: "names.filter.nicknames", label: "nickname", value: "nickname" },
+  { labelKey: "names.filter.firstNames", label: "Given Name", value: "given name" },
+  { labelKey: "names.filter.lastNames", label: "Surname", value: "surname" },
+  { labelKey: "names.filter.nicknames", label: "Nickname", value: "nickname" },
 ];
 
 // Legacy `?type=all|first|last` URLs (pre-Phase-3 filter) map to backend values.

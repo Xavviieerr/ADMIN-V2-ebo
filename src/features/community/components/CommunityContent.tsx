@@ -45,7 +45,7 @@ const CommunityContent = ({
             <p className="mt-1 text-sm text-gray-500">
               {t(
                 "community.queue.description",
-                "Reported posts waiting for a moderation decision.",
+                "Reported content waiting for a moderation decision.",
               )}
             </p>
           </div>
@@ -62,7 +62,7 @@ const CommunityContent = ({
                 <ShieldCheck className="h-6 w-6" />
               </span>
               <h3 className="text-base font-semibold text-white">
-                {t("community.empty.title", "No flagged posts")}
+                {t("community.empty.title", "No flagged content")}
               </h3>
               <p className="max-w-md text-sm leading-relaxed text-gray-500">
                 {t(

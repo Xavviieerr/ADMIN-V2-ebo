@@ -9,7 +9,7 @@
 // - /community/posts/recent is unavailable; the activity feed uses the normal
 //   paginated posts list.
 
-import type { CommunityStatus } from "./constants";
+import type { CommunityContentType, CommunityStatus } from "./constants";
 
 export type CommunityUser = {
   id: string;
@@ -113,6 +113,7 @@ export type CommunitySearchParams = {
   search?: string;
   status?: string;
   reason?: string;
+  contentType?: string;
 };
 
 export type CommunityListQuery = {
@@ -121,10 +122,12 @@ export type CommunityListQuery = {
   search: string;
   status: CommunityStatus;
   reason: string;
+  contentType: CommunityContentType;
 };
 
 export type CommunityToolbarFilters = {
   search: string;
   status: string;
   reason: string;
+  contentType: string;
 };

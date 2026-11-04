@@ -7,6 +7,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { Keyboard, X } from "lucide-react";
 import React from "react";
 import {
+  COMMUNITY_CONTENT_TYPE_OPTIONS,
   COMMUNITY_REASON_OPTIONS,
   COMMUNITY_STATUS_OPTIONS,
 } from "../model/constants";
@@ -22,6 +23,7 @@ const CommunityToolbar: React.FC = () => {
     setSearchTerm,
     status,
     reason,
+    contentType,
     showKeyboard,
     setShowKeyboard,
     isPending,
@@ -99,6 +101,13 @@ const CommunityToolbar: React.FC = () => {
         </div>
 
         <div className="flex w-full flex-wrap items-center gap-3 xl:w-auto xl:flex-nowrap">
+          <FilterDropdown
+            id="community-content-type-filter"
+            prefix={t("common.contentType", "Content type")}
+            value={contentType}
+            options={tx(COMMUNITY_CONTENT_TYPE_OPTIONS)}
+            onChange={(value) => handleDropdownChange({ contentType: value })}
+          />
           <FilterDropdown
             id="community-status-filter"
             prefix={t("common.status", "Status")}

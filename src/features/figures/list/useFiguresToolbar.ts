@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { readFiguresToolbarFilters } from "../model/list-query";
 import { FIGURES_LIST_PATH } from "../model/routes";
+import { FIGURE_SORT_DIR } from "../model/filter-options";
 import type { FiguresToolbarFilters } from "../model/types";
 
 /**
@@ -22,6 +23,7 @@ export function useFiguresToolbar() {
   const [searchTerm, setSearchTerm] = useState(initial.search);
   const [occupation, setOccupation] = useState(initial.occupation);
   const [status, setStatus] = useState(initial.status);
+  const [sortBy, setSortBy] = useState(initial.sortBy);
   const [sortDir, setSortDir] = useState(initial.sortDir);
   const [showKeyboard, setShowKeyboard] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -37,6 +39,7 @@ export function useFiguresToolbar() {
     setSearchTerm(next.search);
     setOccupation(next.occupation);
     setStatus(next.status);
+    setSortBy(next.sortBy);
     setSortDir(next.sortDir);
   }, [searchParams]);
 
@@ -51,11 +54,15 @@ export function useFiguresToolbar() {
     }
     if (next.status) params.set("status", next.status);
     else params.delete("status");
-    // Order control sorts by creation date — pin sortBy so the labels
-    // (Oldest/Newest first) always match backend behavior.
-    params.set("sortBy", "createdAt");
-    if (next.sortDir && next.sortDir !== "ASC") params.set("sortDir", next.sortDir);
-    else params.delete("sortDir");
+    // Sorting is optional: a blank selection sends no sort params so the
+    // backend default applies.
+    if (next.sortBy) {
+      params.set("sortBy", next.sortBy);
+      params.set("sortDir", next.sortDir || FIGURE_SORT_DIR[next.sortBy] || "ASC");
+    } else {
+      params.delete("sortBy");
+      params.delete("sortDir");
+    }
     params.set("page", "1");
     appliedKey.current = params.toString();
     startTransition(() => {
@@ -67,15 +74,31 @@ export function useFiguresToolbar() {
   useEffect(() => {
     if (debouncedValue === lastPushedSearch.current) return;
     lastPushedSearch.current = debouncedValue;
-    writeUrl({ search: debouncedValue, occupation, status, sortDir });
+    writeUrl({ search: debouncedValue, occupation, status, sortBy, sortDir });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedValue]);
 
   const handleDropdownChange = (patch: Partial<FiguresToolbarFilters>) => {
-    const next = { search: debouncedValue, occupation, status, sortDir, ...patch };
+    const nextSortBy = patch.sortBy ?? sortBy;
+    const nextSortDir =
+      patch.sortBy !== undefined
+        ? patch.sortBy
+          ? FIGURE_SORT_DIR[patch.sortBy] ?? "ASC"
+          : ""
+        : patch.sortDir ?? sortDir;
+    const next = {
+      search: debouncedValue,
+      occupation: patch.occupation ?? occupation,
+      status: patch.status ?? status,
+      sortBy: nextSortBy,
+      sortDir: nextSortDir,
+    };
     if (patch.occupation !== undefined) setOccupation(patch.occupation);
     if (patch.status !== undefined) setStatus(patch.status);
-    if (patch.sortDir !== undefined) setSortDir(patch.sortDir);
+    if (patch.sortBy !== undefined || patch.sortDir !== undefined) {
+      setSortBy(nextSortBy);
+      setSortDir(nextSortDir);
+    }
     writeUrl(next);
   };
 
@@ -84,6 +107,7 @@ export function useFiguresToolbar() {
     setSearchTerm,
     occupation,
     status,
+    sortBy,
     sortDir,
     showKeyboard,
     setShowKeyboard,

@@ -37,7 +37,7 @@ const UserManagementFeature = ({
     page,
     roleFilter,
     statusFilter,
-    sortOrder,
+    sortBy,
     activeView,
     userList,
     contributorList,
@@ -55,7 +55,7 @@ const UserManagementFeature = ({
     resetAllFilters,
     handleRoleFilterChange,
     handleStatusFilterChange,
-    handleSortOrderChange,
+    handleSortByChange,
     handleViewUser,
     handleNext,
     handlePrev,
@@ -121,8 +121,9 @@ const UserManagementFeature = ({
         handleSearchText={handleSearchText}
         clearSearch={clearSearch}
         handleStatusFilterChange={handleStatusFilterChange}
-        sortOrder={sortOrder}
-        handleSortOrderChange={handleSortOrderChange}
+        statusFilter={statusFilter}
+        sortBy={sortBy}
+        handleSortByChange={handleSortByChange}
         isContributorsView={isContributorsView}
       />
 

@@ -3,7 +3,7 @@
 // Verified contracts (development API):
 // - envelope {data, message}; GET /customs returns
 //   {items,total,page,limit,totalPages,hasNext,hasPrev}.
-// - sortBy only supports createdAt / updatedAt; the other filters are
+// - sortBy supports createdAt, updatedAt and title; the other filters are
 //   search, status, category, subCategory, createdBy.
 // - POST /customs uses a strict whitelist (unknown keys and `status` 400) and
 //   409s on an exact duplicate title.

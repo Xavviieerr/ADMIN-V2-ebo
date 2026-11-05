@@ -42,7 +42,8 @@ const UserTable = ({
             <thead className="bg-gray-txt-100 border-b border-white/10 text-sm sm:text-base font-medium">
               <tr>
                 {([
-                  { key: "name", label: t("common.name", "Name") },
+                  { key: "firstName", label: t("common.firstName", "First Name") },
+                  { key: "lastName", label: t("common.surname", "Surname") },
                   { key: "username", label: t("common.username", "Username") },
                   { key: "expertise", label: t("common.expertise", "Expertise") },
                   { key: "status", label: t("common.status") },
@@ -74,7 +75,10 @@ const UserTable = ({
                     className="hover:bg-[#2a2a2a]/50 transition-colors cursor-pointer"
                   >
                     <td className="px-4 xl:px-6 py-3 xl:py-4 text-xs sm:text-sm text-white font-medium">
-                      {contributor.user.firstName + " " + contributor.user.lastName}
+                      {contributor.user.firstName}
+                    </td>
+                    <td className="px-4 xl:px-6 py-3 xl:py-4 text-xs sm:text-sm text-white font-medium">
+                      {contributor.user.lastName}
                     </td>
                     <td className="px-4 xl:px-6 py-3 xl:py-4 text-xs sm:text-sm text-gray-300">
                       {contributor.user.username}
@@ -95,7 +99,7 @@ const UserTable = ({
               ) : (
                 <tr>
                   <td
-                    colSpan={5}
+                    colSpan={6}
                     className="px-6 py-12 text-center text-gray-400"
                   >
                     {t("common.noContributorsFound", "No contributors found")}
@@ -118,6 +122,12 @@ const UserTable = ({
             <tr>
               <th scope="col" className="p-5 text-left font-medium text-white">
                 {t("common.firstName", "First Name")}
+              </th>
+              <th scope="col" className="p-5 text-left font-medium text-white">
+                {t("common.surname", "Surname")}
+              </th>
+              <th scope="col" className="p-5 text-left font-medium text-white">
+                {t("common.username", "Username")}
               </th>
               <th scope="col" className="p-5 text-left font-medium text-white">
                 {t("common.email")}
@@ -157,7 +167,13 @@ const UserTable = ({
                       className="hover:bg-[#2a2a2a]/50 transition-colors cursor-pointer"
                     >
                       <td className="px-4 xl:px-6 py-3 xl:py-4 text-xs sm:text-sm text-white font-medium">
-                        {user.firstName + " " + user.lastName}
+                        {user.firstName}
+                      </td>
+                      <td className="px-4 xl:px-6 py-3 xl:py-4 text-xs sm:text-sm text-white font-medium">
+                        {user.lastName}
+                      </td>
+                      <td className="px-4 xl:px-6 py-3 xl:py-4 text-xs sm:text-sm text-gray-300">
+                        {user.username}
                       </td>
                       <td className="px-4 xl:px-6 py-3 xl:py-4 text-xs sm:text-sm text-gray-300 lowercase">
                         {user.email}
@@ -189,7 +205,7 @@ const UserTable = ({
             ) : (
               <tr>
                 <td
-                  colSpan={5}
+                  colSpan={7}
                   className="px-6 py-12 text-center text-gray-400"
                 >
                   {t("common.noUsersFound")}

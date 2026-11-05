@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { readPlacesToolbarFilters } from "../model/list-query";
 import { PLACES_LIST_PATH } from "../model/routes";
+import { PLACE_SORT_DIR } from "../model/filter-options";
 import type { PlacesToolbarFilters } from "../model/types";
 
 /**
@@ -22,6 +23,7 @@ export function usePlacesToolbar() {
   const [searchTerm, setSearchTerm] = useState(initial.search);
   const [type, setType] = useState(initial.type);
   const [status, setStatus] = useState(initial.status);
+  const [sortBy, setSortBy] = useState(initial.sortBy);
   const [sortDir, setSortDir] = useState(initial.sortDir);
   const [showKeyboard, setShowKeyboard] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -39,6 +41,7 @@ export function usePlacesToolbar() {
     setSearchTerm(next.search);
     setType(next.type);
     setStatus(next.status);
+    setSortBy(next.sortBy);
     setSortDir(next.sortDir);
   }, [searchParams]);
 
@@ -50,11 +53,15 @@ export function usePlacesToolbar() {
     else params.delete("type");
     if (next.status) params.set("status", next.status);
     else params.delete("status");
-    // Order control sorts by creation date — pin sortBy so the labels
-    // (Oldest/Newest first) always match backend behavior.
-    params.set("sortBy", "createdAt");
-    if (next.sortDir && next.sortDir !== "ASC") params.set("sortDir", next.sortDir);
-    else params.delete("sortDir");
+    // Sorting is optional: a blank selection sends no sort params so the
+    // backend default applies.
+    if (next.sortBy) {
+      params.set("sortBy", next.sortBy);
+      params.set("sortDir", next.sortDir || PLACE_SORT_DIR[next.sortBy] || "ASC");
+    } else {
+      params.delete("sortBy");
+      params.delete("sortDir");
+    }
     // Search/filter changes restart at page 1 (avoids stale-page resets).
     params.set("page", "1");
     appliedKey.current = params.toString();
@@ -68,15 +75,31 @@ export function usePlacesToolbar() {
   useEffect(() => {
     if (debouncedValue === lastPushedSearch.current) return;
     lastPushedSearch.current = debouncedValue;
-    writeUrl({ search: debouncedValue, type, status, sortDir });
+    writeUrl({ search: debouncedValue, type, status, sortBy, sortDir });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedValue]);
 
   const handleDropdownChange = (patch: Partial<PlacesToolbarFilters>) => {
-    const next = { search: debouncedValue, type, status, sortDir, ...patch };
+    const nextSortBy = patch.sortBy ?? sortBy;
+    const nextSortDir =
+      patch.sortBy !== undefined
+        ? patch.sortBy
+          ? PLACE_SORT_DIR[patch.sortBy] ?? "ASC"
+          : ""
+        : patch.sortDir ?? sortDir;
+    const next = {
+      search: debouncedValue,
+      type: patch.type ?? type,
+      status: patch.status ?? status,
+      sortBy: nextSortBy,
+      sortDir: nextSortDir,
+    };
     if (patch.type !== undefined) setType(patch.type);
     if (patch.status !== undefined) setStatus(patch.status);
-    if (patch.sortDir !== undefined) setSortDir(patch.sortDir);
+    if (patch.sortBy !== undefined || patch.sortDir !== undefined) {
+      setSortBy(nextSortBy);
+      setSortDir(nextSortDir);
+    }
     writeUrl(next);
   };
 
@@ -85,6 +108,7 @@ export function usePlacesToolbar() {
     setSearchTerm,
     type,
     status,
+    sortBy,
     sortDir,
     showKeyboard,
     setShowKeyboard,

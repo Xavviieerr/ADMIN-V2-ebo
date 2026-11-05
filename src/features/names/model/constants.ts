@@ -31,7 +31,15 @@ export const STATUS_FILTER_OPTIONS: FilterOption[] = [
   { labelKey: "common.dictionary.rejected", label: "Rejected", value: "rejected" },
 ];
 
-export const SORT_DIR_OPTIONS: FilterOption[] = [
-  { label: "A – Z", value: "ASC" },
-  { label: "Z – A", value: "DESC" },
+/** Sort choices for the names list. A blank value sends no sort params. */
+export const NAME_SORT_OPTIONS: FilterOption[] = [
+  { labelKey: "common.sortDefault", label: "Default order", value: "" },
+  { labelKey: "common.sortNameAZ", label: "Name (A–Z)", value: "name" },
+  { labelKey: "common.sortNewestFirst", label: "Newest first", value: "createdAt" },
 ];
+
+/** Direction paired with each non-blank sort field. */
+export const NAME_SORT_DIR: Record<string, string> = {
+  name: "ASC",
+  createdAt: "DESC",
+};

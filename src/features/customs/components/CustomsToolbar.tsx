@@ -8,7 +8,7 @@ import { Keyboard, X } from "lucide-react";
 import React from "react";
 import {
   CUSTOM_CATEGORY_OPTIONS,
-  CUSTOM_SORT_DIR_OPTIONS,
+  CUSTOM_SORT_OPTIONS,
   CUSTOM_STATUS_FILTER_OPTIONS,
   customSubcategoryOptions,
 } from "../model/constants";
@@ -25,7 +25,7 @@ const CustomsToolbar: React.FC = () => {
     category,
     subCategory,
     status,
-    sortDir,
+    sortBy,
     showKeyboard,
     setShowKeyboard,
     isPending,
@@ -120,22 +120,12 @@ const CustomsToolbar: React.FC = () => {
           options={tx(CUSTOM_STATUS_FILTER_OPTIONS)}
           onChange={(value) => handleDropdownChange({ status: value })}
         />
-        {/* Sort by is temporarily hidden until the list API needs a user-facing control. */}
-        {/*
         <FilterDropdown
-          id="customs-sort-by"
-          prefix={t("customs.filters.sortBy", "Sort by")}
+          id="customs-sort-filter"
+          prefix={t("common.sortBy", "Sort by")}
           value={sortBy}
-          options={tx(CUSTOM_SORT_BY_OPTIONS)}
+          options={tx(CUSTOM_SORT_OPTIONS)}
           onChange={(value) => handleDropdownChange({ sortBy: value })}
-        />
-        */}
-        <FilterDropdown
-          id="customs-sort-dir"
-          prefix={t("customs.filters.sortDir", "Sort direction")}
-          value={sortDir}
-          options={tx(CUSTOM_SORT_DIR_OPTIONS)}
-          onChange={(value) => handleDropdownChange({ sortDir: value })}
         />
 
         {hasActiveFilter && (

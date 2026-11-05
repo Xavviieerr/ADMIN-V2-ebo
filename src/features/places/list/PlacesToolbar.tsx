@@ -9,7 +9,7 @@ import React from "react";
 import FilterDropdown from "./FilterDropdown";
 import { usePlacesToolbar } from "./usePlacesToolbar";
 import {
-  PLACE_SORT_DIR_OPTIONS,
+  PLACE_SORT_OPTIONS,
   PLACE_STATUS_OPTIONS,
   PLACE_TYPE_OPTIONS,
   type FilterOption,
@@ -33,7 +33,7 @@ const PlacesToolbar: React.FC = () => {
     setSearchTerm,
     type,
     status,
-    sortDir,
+    sortBy,
     showKeyboard,
     setShowKeyboard,
     isPending,
@@ -117,11 +117,11 @@ const PlacesToolbar: React.FC = () => {
           onChange={(value) => handleDropdownChange({ status: value })}
         />
         <FilterDropdown
-          id="places-sort-dir"
-          prefix={t("places.sortByCreatedAt", "Date created")}
-          value={sortDir}
-          options={tx(PLACE_SORT_DIR_OPTIONS)}
-          onChange={(value) => handleDropdownChange({ sortDir: value })}
+          id="places-sort-filter"
+          prefix={t("common.sortBy", "Sort by")}
+          value={sortBy}
+          options={tx(PLACE_SORT_OPTIONS)}
+          onChange={(value) => handleDropdownChange({ sortBy: value })}
         />
       </div>
 

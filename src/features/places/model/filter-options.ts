@@ -37,11 +37,18 @@ export const PLACE_STATUS_OPTIONS: FilterOption[] = [
   { labelKey: "common.dictionary.rejected", label: "Rejected", value: "rejected" },
 ];
 
-/** sortDir whitelist (verified live: anything else 400s). Orders by creation date. */
-export const PLACE_SORT_DIR_OPTIONS: FilterOption[] = [
-  { labelKey: "places.sortOldestFirst", label: "Oldest first", value: "ASC" },
-  { labelKey: "places.sortNewestFirst", label: "Newest first", value: "DESC" },
+/** Sort choices for the places list. A blank value sends no sort params. */
+export const PLACE_SORT_OPTIONS: FilterOption[] = [
+  { labelKey: "common.sortDefault", label: "Default order", value: "" },
+  { labelKey: "common.sortNameAZ", label: "Name (A–Z)", value: "name" },
+  { labelKey: "common.sortNewestFirst", label: "Newest first", value: "createdAt" },
 ];
+
+/** Direction paired with each non-blank sort field. */
+export const PLACE_SORT_DIR: Record<string, string> = {
+  name: "ASC",
+  createdAt: "DESC",
+};
 
 export const BUSINESS_CATEGORY_OPTIONS: FilterOption[] = [
   { labelKey: "places.categories.restaurant", label: "Restaurant", value: "restaurant" },

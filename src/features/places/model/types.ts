@@ -259,6 +259,7 @@ export type PlacesToolbarFilters = {
   search: string;
   type: string;
   status: string;
+  sortBy: string;
   sortDir: string;
 };
 

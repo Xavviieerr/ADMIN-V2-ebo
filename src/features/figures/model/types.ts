@@ -209,6 +209,7 @@ export type FiguresToolbarFilters = {
   search: string;
   occupation: string;
   status: string;
+  sortBy: string;
   sortDir: string;
 };
 

@@ -17,8 +17,8 @@ const GuonopediaNamesFeature = async ({
 }) => {
   const {
     search = "",
-    sortBy = "name",
-    sortDir = "ASC",
+    sortBy = "",
+    sortDir = "",
     status = "",
   } = searchParams;
   // nameType wins; legacy `type` only fills the gap for old bookmarks.
@@ -66,6 +66,7 @@ const GuonopediaNamesFeature = async ({
     if (search) params.set("search", search);
     if (nameType) params.set("nameType", nameType);
     if (status) params.set("status", status);
+    if (sortBy) params.set("sortBy", sortBy);
     if (sortDir) params.set("sortDir", sortDir);
     params.set("page", String(data.totalPages));
     redirect(`/guonopedia/names?${params.toString()}`);

@@ -95,7 +95,7 @@ const WordsFilter = ({ filter }: { filter: string }) => {
 
   return (
     <div className="contents">
-      <div className="relative w-full md:w-96 md:flex-none basis-full md:basis-auto z-10 ">
+      <div className="relative w-full sm:w-80 shrink-0 z-10">
         <BaseInput
           type="text"
           placeholder={t("common.searchWords", "Search words...")}
@@ -140,7 +140,7 @@ const WordsFilter = ({ filter }: { filter: string }) => {
         </div>
       </div>
 
-      <div className="flex items-center gap-5 text-sm flex-1 min-w-0">
+      <div className="flex items-center text-sm shrink-0">
         <div
           ref={dropdownRef}
           role="button"
@@ -158,7 +158,7 @@ const WordsFilter = ({ filter }: { filter: string }) => {
               setShowOptions(false);
             }
           }}
-          className="flex items-center justify-between gap-2 md:gap-4 min-w-0 md:min-w-30 relative bg-gray-txt-100 focus:ring-1 ring-foreground-50 px-3 md:px-5 py-3 rounded-lg outline-none cursor-pointer"
+          className="flex items-center justify-between gap-2 md:gap-4 min-w-0 md:min-w-30 relative whitespace-nowrap bg-gray-txt-100 focus:ring-1 ring-foreground-50 px-3 md:px-5 py-3 rounded-lg outline-none cursor-pointer"
         >
           <p>{t("common.dictionary.filter", "Filter")}</p>
           <ChevronDown
@@ -169,14 +169,17 @@ const WordsFilter = ({ filter }: { filter: string }) => {
             <div
               role="listbox"
               aria-label={t("common.dictionary.filterOptions", "Filter options")}
-              className="absolute top-full left-0 mt-2 w-full min-w-52 max-h-72 overflow-y-auto custom-scrollbar z-20 transition-all ease-in-out bg-secondary-bg rounded-lg shadow-lg"
+              className="absolute top-full left-0 mt-2 flex w-full min-w-52 flex-col max-h-72 overflow-y-auto custom-scrollbar z-50 transition-all ease-in-out bg-secondary-bg rounded-lg shadow-lg"
             >
               {filters.map((item) => (
                 <button
                   key={item.value}
                   role="option"
                   aria-selected={type === item.value}
-                  onClick={() => handleFilter(item.value)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleFilter(item.value);
+                  }}
                   className={`w-full text-left px-5 py-3 hover:bg-gray-txt-100 cursor-pointer ${type === item.value ? "text-foreground-50 font-medium" : ""}`}
                 >
                   {t(item.key, item.fallback)}

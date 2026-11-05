@@ -58,7 +58,7 @@ const StatusDropdown = () => {
   };
 
   return (
-    <div className="flex items-center gap-5 text-sm flex-1 min-w-0">
+    <div className="flex items-center text-sm shrink-0">
       <div
         ref={dropdownRef}
         role="button"
@@ -76,7 +76,7 @@ const StatusDropdown = () => {
             setShowOptions(false);
           }
         }}
-        className="flex items-center justify-between gap-2 md:gap-4 min-w-0 md:min-w-30 relative bg-gray-txt-100 focus:ring-1 ring-foreground-50 px-3 md:px-5 py-3 rounded-lg outline-none cursor-pointer"
+        className="flex items-center justify-between gap-2 md:gap-4 min-w-0 md:min-w-30 relative whitespace-nowrap bg-gray-txt-100 focus:ring-1 ring-foreground-50 px-3 md:px-5 py-3 rounded-lg outline-none cursor-pointer"
       >
         <p>{t("common.dictionary.status", "Status")}</p>
         <ChevronDown
@@ -87,7 +87,7 @@ const StatusDropdown = () => {
           <div
             role="listbox"
             aria-label={t("common.dictionary.statusOptions", "Status options")}
-            className="absolute top-full left-0 mt-2 w-full min-w-52 max-h-72 overflow-y-auto custom-scrollbar z-20 transition-all ease-in-out bg-secondary-bg rounded-lg shadow-lg"
+            className="absolute top-full left-0 mt-2 flex w-full min-w-52 flex-col max-h-72 overflow-y-auto custom-scrollbar z-50 transition-all ease-in-out bg-secondary-bg rounded-lg shadow-lg"
           >
             {statusOptions.map((item) => {
               const selected =
@@ -99,7 +99,10 @@ const StatusDropdown = () => {
                   key={item.value}
                   role="option"
                   aria-selected={selected}
-                  onClick={() => handleStatus(item.value)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleStatus(item.value);
+                  }}
                   className={`w-full text-left px-5 py-3 hover:bg-gray-txt-100 cursor-pointer ${selected ? "text-foreground-50 font-medium" : ""}`}
                 >
                   {t(item.key, item.fallback)}

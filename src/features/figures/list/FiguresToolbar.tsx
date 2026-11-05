@@ -10,7 +10,7 @@ import FilterDropdown from "./FilterDropdown";
 import { useFiguresToolbar } from "./useFiguresToolbar";
 import {
   FIGURE_OCCUPATION_OPTIONS,
-  FIGURE_SORT_CREATED_OPTIONS,
+  FIGURE_SORT_OPTIONS,
   FIGURE_STATUS_OPTIONS,
   figureOccupationDisplay,
   type FilterOption,
@@ -31,7 +31,7 @@ const FiguresToolbar: React.FC = () => {
     setSearchTerm,
     occupation,
     status,
-    sortDir,
+    sortBy,
     showKeyboard,
     setShowKeyboard,
     isPending,
@@ -121,11 +121,11 @@ const FiguresToolbar: React.FC = () => {
           onChange={(value) => handleDropdownChange({ status: value })}
         />
         <FilterDropdown
-          id="figures-sort-dir"
-          prefix={t("figures.sortByCreatedAt", "Date created")}
-          value={sortDir}
-          options={tx(FIGURE_SORT_CREATED_OPTIONS)}
-          onChange={(value) => handleDropdownChange({ sortDir: value })}
+          id="figures-sort-filter"
+          prefix={t("common.sortBy", "Sort by")}
+          value={sortBy}
+          options={tx(FIGURE_SORT_OPTIONS)}
+          onChange={(value) => handleDropdownChange({ sortBy: value })}
         />
       </div>
 

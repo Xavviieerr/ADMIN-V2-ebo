@@ -35,10 +35,10 @@ export function parseFiguresListQuery(searchParams: FiguresSearchParams): Figure
 
   const sortBy = FIGURE_VALID_SORT_BY.includes(searchParams.sortBy ?? "")
     ? (searchParams.sortBy as string)
-    : "createdAt";
+    : "";
   const sortDir = FIGURE_VALID_SORT_DIR.includes(searchParams.sortDir ?? "")
     ? (searchParams.sortDir as string)
-    : "ASC";
+    : "";
   const safeStatus = FIGURE_VALID_STATUS.includes(status) ? status : "";
 
   const parsed = Number.parseInt(searchParams.page ?? "1", 10);
@@ -55,7 +55,12 @@ export function readFiguresToolbarFilters(
     search: searchParams.get("search") ?? "",
     occupation: searchParams.get("occupation") ?? searchParams.get("category") ?? "",
     status: searchParams.get("status") ?? "",
-    sortDir: searchParams.get("sortDir") ?? "ASC",
+    sortBy: FIGURE_VALID_SORT_BY.includes(searchParams.get("sortBy") ?? "")
+      ? (searchParams.get("sortBy") as string)
+      : "",
+    sortDir: FIGURE_VALID_SORT_DIR.includes(searchParams.get("sortDir") ?? "")
+      ? (searchParams.get("sortDir") as string)
+      : "",
   };
 }
 
@@ -68,6 +73,8 @@ export function figuresListHref(query: {
   occupation?: string;
   status?: string;
   createdBy?: string;
+  sortBy?: string;
+  sortDir?: string;
   page: number;
 }): string {
   const params = new URLSearchParams();
@@ -75,6 +82,8 @@ export function figuresListHref(query: {
   if (query.occupation) params.set("occupation", query.occupation);
   if (query.status) params.set("status", query.status);
   if (query.createdBy) params.set("createdBy", query.createdBy);
+  if (query.sortBy) params.set("sortBy", query.sortBy);
+  if (query.sortDir) params.set("sortDir", query.sortDir);
   params.set("page", String(query.page));
   return `${FIGURES_LIST_PATH}?${params.toString()}`;
 }

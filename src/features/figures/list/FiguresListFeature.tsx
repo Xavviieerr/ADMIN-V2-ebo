@@ -54,6 +54,8 @@ const FiguresListFeature = async ({
         occupation,
         status,
         createdBy,
+        sortBy,
+        sortDir,
         page: data.totalPages,
       }),
     );

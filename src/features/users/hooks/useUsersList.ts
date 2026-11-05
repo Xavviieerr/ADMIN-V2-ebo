@@ -17,7 +17,11 @@ import {
   STORAGE_KEY_USERS_STATUS,
   STORAGE_KEY_USERS_SORT_BY,
   STORAGE_KEY_USERS_SORT_ORDER,
+  STORAGE_KEY_CONTRIBUTOR_STATUS,
+  STORAGE_KEY_CONTRIBUTOR_SORT_BY,
+  STORAGE_KEY_CONTRIBUTOR_SORT_ORDER,
   STORAGE_KEY_ACTIVE_VIEW,
+  CONTRIBUTOR_SORT_DIR,
   USERS_LIST_LIMIT,
   USERS_SEARCH_DEBOUNCE_MS,
   sanitizeRoleFilter,
@@ -58,13 +62,31 @@ export function useUsersList(options: UseUsersListOptions = {}) {
     hasInitialFilter ? 1 : undefined,
   );
   const [roleFilter, setRoleFilter] = usePersistedString(STORAGE_KEY_USERS_ROLE, DEFAULT_ROLE_FILTER);
-  const [statusFilter, setStatusFilter] = usePersistedString(
+  // The users and contributor views keep completely separate status/sort state
+  // so switching tabs never leaks one view's filters into the other.
+  const [usersStatusFilter, setUsersStatusFilter] = usePersistedString(
     STORAGE_KEY_USERS_STATUS,
     "all",
-    options.initialStatus,
+    options.initialView === "contributors" ? undefined : options.initialStatus,
   );
-  const [sortBy, setSortBy] = usePersistedString(STORAGE_KEY_USERS_SORT_BY, "");
-  const [sortOrder, setSortOrder] = usePersistedString(STORAGE_KEY_USERS_SORT_ORDER, "ASC");
+  const [contributorStatusFilter, setContributorStatusFilter] = usePersistedString(
+    STORAGE_KEY_CONTRIBUTOR_STATUS,
+    "pending",
+    options.initialView === "contributors" ? options.initialStatus : undefined,
+  );
+  const [usersSortBy, setUsersSortBy] = usePersistedString(STORAGE_KEY_USERS_SORT_BY, "");
+  const [contributorSortBy, setContributorSortBy] = usePersistedString(
+    STORAGE_KEY_CONTRIBUTOR_SORT_BY,
+    "",
+  );
+  const [usersSortOrder, setUsersSortOrder] = usePersistedString(
+    STORAGE_KEY_USERS_SORT_ORDER,
+    "ASC",
+  );
+  const [contributorSortOrder, setContributorSortOrder] = usePersistedString(
+    STORAGE_KEY_CONTRIBUTOR_SORT_ORDER,
+    "ASC",
+  );
   const [activeView, setActiveView] = useState<ActiveView>(() => {
     if (options.initialView) return options.initialView;
     const stored = readStorage(STORAGE_KEY_ACTIVE_VIEW, "users");
@@ -73,8 +95,19 @@ export function useUsersList(options: UseUsersListOptions = {}) {
 
   useEffect(() => {
     if (options.initialView) setActiveView(options.initialView);
-    if (options.initialStatus) setStatusFilter(options.initialStatus);
-  }, [options.initialView, options.initialStatus, setStatusFilter]);
+    if (options.initialStatus) {
+      if (options.initialView === "contributors") {
+        setContributorStatusFilter(options.initialStatus);
+      } else {
+        setUsersStatusFilter(options.initialStatus);
+      }
+    }
+  }, [
+    options.initialView,
+    options.initialStatus,
+    setContributorStatusFilter,
+    setUsersStatusFilter,
+  ]);
 
   // For non-super admins, restrict to user-only roles
   const sanitizedRole = sanitizeRoleFilter(roleFilter);
@@ -88,6 +121,24 @@ export function useUsersList(options: UseUsersListOptions = {}) {
 
   const isContributorsView = activeView === "contributors";
 
+  // Values exposed to the UI always reflect the active tab.
+  const statusFilter = isContributorsView ? contributorStatusFilter : usersStatusFilter;
+  const sortBy = isContributorsView ? contributorSortBy : usersSortBy;
+  const sortOrder = isContributorsView ? contributorSortOrder : usersSortOrder;
+
+  // Keep each tab's status value valid for its own vocabulary.
+  useEffect(() => {
+    if (!["all", "active", "pending", "suspended", "inactive"].includes(usersStatusFilter)) {
+      setUsersStatusFilter("all");
+    }
+  }, [usersStatusFilter, setUsersStatusFilter]);
+
+  useEffect(() => {
+    if (!["all", "pending", "approved", "rejected", "suspended"].includes(contributorStatusFilter)) {
+      setContributorStatusFilter("pending");
+    }
+  }, [contributorStatusFilter, setContributorStatusFilter]);
+
   const {
     data: users,
     isFetching: isUsersFetching,
@@ -100,9 +151,9 @@ export function useUsersList(options: UseUsersListOptions = {}) {
       limit: USERS_LIST_LIMIT,
       page,
       role: effectiveRoleFilter,
-      status: statusFilter,
-      sortBy: sortBy || undefined,
-      sortOrder: sortBy ? sortOrder : undefined,
+      status: usersStatusFilter,
+      sortBy: usersSortBy || undefined,
+      sortOrder: usersSortBy ? usersSortOrder : undefined,
     },
     { skip: isContributorsView },
   );
@@ -117,9 +168,9 @@ export function useUsersList(options: UseUsersListOptions = {}) {
     {
       page,
       limit: USERS_LIST_LIMIT,
-      sortBy: sortBy || undefined,
-      status: statusFilter,
-      sortDir: sortBy ? sortOrder : undefined,
+      sortBy: contributorSortBy || undefined,
+      status: contributorStatusFilter,
+      sortDir: contributorSortBy ? contributorSortOrder : undefined,
     },
     { skip: !isContributorsView },
   );
@@ -227,9 +278,12 @@ export function useUsersList(options: UseUsersListOptions = {}) {
     const defaultRole = isSuperAdmin ? DEFAULT_ROLE_FILTER : "user";
     setSearchTerm("");
     setRoleFilter(defaultRole);
-    setStatusFilter("all");
-    setSortBy("");
-    setSortOrder("ASC");
+    setUsersStatusFilter("all");
+    setContributorStatusFilter("pending");
+    setUsersSortBy("");
+    setContributorSortBy("");
+    setUsersSortOrder("ASC");
+    setContributorSortOrder("ASC");
     setPage(1);
     writeBulkStorage([
       [STORAGE_KEY_USERS_PAGE, "1"],
@@ -238,6 +292,9 @@ export function useUsersList(options: UseUsersListOptions = {}) {
       [STORAGE_KEY_USERS_STATUS, "all"],
       [STORAGE_KEY_USERS_SORT_BY, ""],
       [STORAGE_KEY_USERS_SORT_ORDER, "ASC"],
+      [STORAGE_KEY_CONTRIBUTOR_STATUS, "pending"],
+      [STORAGE_KEY_CONTRIBUTOR_SORT_BY, ""],
+      [STORAGE_KEY_CONTRIBUTOR_SORT_ORDER, "ASC"],
     ]);
   };
 
@@ -259,17 +316,25 @@ export function useUsersList(options: UseUsersListOptions = {}) {
   };
 
   const handleStatusFilterChange = (value: string) => {
-    setStatusFilter(value);
+    if (isContributorsView) setContributorStatusFilter(value);
+    else setUsersStatusFilter(value);
     setPage(1);
   };
 
   const handleSortByChange = (value: string) => {
-    setSortBy(value);
+    if (isContributorsView) {
+      setContributorSortBy(value);
+      setContributorSortOrder(value ? CONTRIBUTOR_SORT_DIR[value] ?? "ASC" : "ASC");
+    } else {
+      setUsersSortBy(value);
+      setUsersSortOrder("ASC");
+    }
     setPage(1);
   };
 
   const handleSortOrderChange = (value: string) => {
-    setSortOrder(value);
+    if (isContributorsView) setContributorSortOrder(value);
+    else setUsersSortOrder(value);
     setPage(1);
   };
 
@@ -278,9 +343,12 @@ export function useUsersList(options: UseUsersListOptions = {}) {
       [STORAGE_KEY_USERS_PAGE, page.toString()],
       [STORAGE_KEY_USERS_SEARCH, searchTerm],
       [STORAGE_KEY_USERS_ROLE, roleFilter],
-      [STORAGE_KEY_USERS_STATUS, statusFilter],
-      [STORAGE_KEY_USERS_SORT_BY, sortBy],
-      [STORAGE_KEY_USERS_SORT_ORDER, sortOrder],
+      [STORAGE_KEY_USERS_STATUS, usersStatusFilter],
+      [STORAGE_KEY_USERS_SORT_BY, usersSortBy],
+      [STORAGE_KEY_USERS_SORT_ORDER, usersSortOrder],
+      [STORAGE_KEY_CONTRIBUTOR_STATUS, contributorStatusFilter],
+      [STORAGE_KEY_CONTRIBUTOR_SORT_BY, contributorSortBy],
+      [STORAGE_KEY_CONTRIBUTOR_SORT_ORDER, contributorSortOrder],
       [STORAGE_KEY_ACTIVE_VIEW, activeView],
     ]);
     const params = new URLSearchParams();

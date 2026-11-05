@@ -13,8 +13,8 @@ export const fetchWords = async ({
 	type,
 	status,
 	createdBy,
-	sortBy = "ota",
-	sortDir = "ASC",
+	sortBy = "",
+	sortDir = "",
 }: {
 	token: string;
 	page: string;
@@ -27,9 +27,12 @@ export const fetchWords = async ({
 }) => {
 	try {
 		const safeStatus = VALID_STATUSES.includes(status) ? status : "";
-		const safeSortBy = VALID_SORT_BY.includes(sortBy) ? sortBy : "ota";
-		const safeSortDir = VALID_SORT_DIRS.includes(sortDir) ? sortDir : "ASC";
-		let url = `${BASE_URL}/word?search=${encodeURIComponent(search)}&page=${encodeURIComponent(page)}&limit=${DICTIONARY_LIST_LIMIT}&sortBy=${safeSortBy}&sortDir=${safeSortDir}${safeStatus ? `&status=${encodeURIComponent(safeStatus)}` : ""}${createdBy ? `&createdBy=${encodeURIComponent(createdBy)}` : ""}`;
+		const safeSortBy = VALID_SORT_BY.includes(sortBy) ? sortBy : "";
+		const safeSortDir = VALID_SORT_DIRS.includes(sortDir) ? sortDir : "";
+		const sortQuery = safeSortBy
+			? `&sortBy=${safeSortBy}&sortDir=${safeSortDir || "ASC"}`
+			: "";
+		let url = `${BASE_URL}/word?search=${encodeURIComponent(search)}&page=${encodeURIComponent(page)}&limit=${DICTIONARY_LIST_LIMIT}${sortQuery}${safeStatus ? `&status=${encodeURIComponent(safeStatus)}` : ""}${createdBy ? `&createdBy=${encodeURIComponent(createdBy)}` : ""}`;
 
 		if (type === "hasAudio") {
 			url += "&hasAudio=true";

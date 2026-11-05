@@ -34,8 +34,8 @@ const DictionaryFeature = async ({
 		type = "",
 		status = "",
 		createdBy = "",
-		sortBy = "ota",
-		sortDir = "ASC",
+		sortBy = "",
+		sortDir = "",
 	} = query;
 
 	const {
@@ -70,7 +70,7 @@ const DictionaryFeature = async ({
 				<div className="flex max-md:flex-col items-end justify-between w-full gap-4 mb-8">
 					<Tabs />
 
-					<div className="flex flex-wrap w-full gap-4">
+					<div className="relative z-20 flex flex-wrap items-center gap-3 md:gap-4 w-full min-w-0">
 						<WordsFilter filter={type || "all"} />
 						<StatusDropdown />
 						<SortDropdown />

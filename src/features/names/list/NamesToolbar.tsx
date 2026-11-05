@@ -10,6 +10,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect, useRef, useState, useTransition } from "react";
 import FilterDropdown from "./FilterDropdown";
 import {
+  NAME_SORT_DIR,
+  NAME_SORT_OPTIONS,
   NAME_TYPE_OPTIONS,
   STATUS_FILTER_OPTIONS,
   type FilterOption,
@@ -21,7 +23,8 @@ function readFilters(searchParams: URLSearchParams): ToolbarFilters {
     search: searchParams.get("search") ?? "",
     nameType: searchParams.get("nameType") ?? "",
     status: searchParams.get("status") ?? "",
-    sortDir: searchParams.get("sortDir") ?? "ASC",
+    sortBy: searchParams.get("sortBy") ?? "",
+    sortDir: searchParams.get("sortDir") ?? "",
   };
 }
 
@@ -45,6 +48,7 @@ const NamesToolbar: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState(initial.search);
   const [nameType, setNameType] = useState(initial.nameType);
   const [status, setStatus] = useState(initial.status);
+  const [sortBy, setSortBy] = useState(initial.sortBy);
   const [sortDir, setSortDir] = useState(initial.sortDir);
   const [showKeyboard, setShowKeyboard] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -62,6 +66,7 @@ const NamesToolbar: React.FC = () => {
     setSearchTerm(next.search);
     setNameType(next.nameType);
     setStatus(next.status);
+    setSortBy(next.sortBy);
     setSortDir(next.sortDir);
   }, [searchParams]);
 
@@ -73,7 +78,13 @@ const NamesToolbar: React.FC = () => {
     else params.delete("nameType");
     if (next.status) params.set("status", next.status);
     else params.delete("status");
-    params.set("sortDir", next.sortDir || "ASC");
+    if (next.sortBy) {
+      params.set("sortBy", next.sortBy);
+      params.set("sortDir", next.sortDir || NAME_SORT_DIR[next.sortBy] || "ASC");
+    } else {
+      params.delete("sortBy");
+      params.delete("sortDir");
+    }
     // Legacy param is superseded by nameType; drop it so URLs stay canonical.
     params.delete("type");
     // Search/filter changes restart at page 1 (avoids stale-page resets).
@@ -89,15 +100,31 @@ const NamesToolbar: React.FC = () => {
   useEffect(() => {
     if (debouncedValue === lastPushedSearch.current) return;
     lastPushedSearch.current = debouncedValue;
-    writeUrl({ search: debouncedValue, nameType, status, sortDir });
+    writeUrl({ search: debouncedValue, nameType, status, sortBy, sortDir });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedValue]);
 
   const handleDropdownChange = (patch: Partial<ToolbarFilters>) => {
-    const next = { search: debouncedValue, nameType, status, sortDir, ...patch };
+    const nextSortBy = patch.sortBy ?? sortBy;
+    const nextSortDir =
+      patch.sortBy !== undefined
+        ? patch.sortBy
+          ? NAME_SORT_DIR[patch.sortBy] ?? "ASC"
+          : ""
+        : patch.sortDir ?? sortDir;
+    const next = {
+      search: debouncedValue,
+      nameType: patch.nameType ?? nameType,
+      status: patch.status ?? status,
+      sortBy: nextSortBy,
+      sortDir: nextSortDir,
+    };
     if (patch.nameType !== undefined) setNameType(patch.nameType);
     if (patch.status !== undefined) setStatus(patch.status);
-    if (patch.sortDir !== undefined) setSortDir(patch.sortDir);
+    if (patch.sortBy !== undefined || patch.sortDir !== undefined) {
+      setSortBy(nextSortBy);
+      setSortDir(nextSortDir);
+    }
     writeUrl(next);
   };
 
@@ -177,16 +204,13 @@ const NamesToolbar: React.FC = () => {
           options={tx(STATUS_FILTER_OPTIONS)}
           onChange={(value) => handleDropdownChange({ status: value })}
         />
-        {/* TODO(sortDir): Order control paused until product confirms sort UX.
-            sortDir stays at its default ("ASC") in state and URLs meanwhile.
         <FilterDropdown
           id="names-sort-filter"
-          prefix="Order"
-          value={sortDir}
-          options={SORT_DIR_OPTIONS}
-          onChange={(value) => handleDropdownChange({ sortDir: value })}
+          prefix={t("common.sortBy", "Sort by")}
+          value={sortBy}
+          options={tx(NAME_SORT_OPTIONS)}
+          onChange={(value) => handleDropdownChange({ sortBy: value })}
         />
-        */}
       </div>
 
       {showKeyboard && (

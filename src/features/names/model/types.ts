@@ -111,6 +111,7 @@ export type ToolbarFilters = {
   search: string;
   nameType: string;
   status: string;
+  sortBy: string;
   sortDir: string;
 };
 

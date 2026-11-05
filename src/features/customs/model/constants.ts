@@ -7,7 +7,7 @@
 //   category. The backend validates the value but does NOT cross-validate it
 //   against the category, so the UI groups them for usability only.
 // - statuses are pending | approved | rejected.
-// - sortBy only honours createdAt and updatedAt (`title` is silently ignored).
+// - sortBy supports createdAt, updatedAt and title.
 
 export const CUSTOM_CATEGORIES = [
   "ceremonies_and_rites",
@@ -90,7 +90,7 @@ export const CUSTOM_STATUSES = ["pending", "approved", "rejected"] as const;
 
 export type CustomStatus = (typeof CUSTOM_STATUSES)[number];
 
-export const CUSTOM_SORT_BY = ["createdAt", "updatedAt"] as const;
+export const CUSTOM_SORT_BY = ["createdAt", "updatedAt", "title"] as const;
 
 export type CustomSortBy = (typeof CUSTOM_SORT_BY)[number];
 
@@ -235,18 +235,30 @@ export const CUSTOM_STATUS_FILTER_OPTIONS: FilterOption[] = [
   ...CUSTOM_STATUS_OPTIONS,
 ];
 
-export const CUSTOM_SORT_BY_OPTIONS: FilterOption[] = [
+export const CUSTOM_SORT_OPTIONS: FilterOption[] = [
+  {
+    value: "",
+    labelKey: "common.sortDefault",
+    label: "Default order",
+  },
+  {
+    value: "title",
+    labelKey: "common.sortTitleAZ",
+    label: "Title (A–Z)",
+  },
   {
     value: "createdAt",
-    labelKey: "customs.sort.dateCreated",
-    label: "Date created",
-  },
-  {
-    value: "updatedAt",
-    labelKey: "customs.sort.lastUpdated",
-    label: "Last updated",
+    labelKey: "common.sortNewestFirst",
+    label: "Newest first",
   },
 ];
+
+/** Direction paired with each non-blank sort field. */
+export const CUSTOM_SORT_DIR: Record<string, string> = {
+  title: "ASC",
+  createdAt: "DESC",
+  updatedAt: "DESC",
+};
 
 export const CUSTOM_SORT_DIR_OPTIONS: FilterOption[] = [
   { value: "ASC", labelKey: "customs.sort.oldestFirst", label: "Oldest first" },

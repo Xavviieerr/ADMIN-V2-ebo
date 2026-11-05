@@ -4,6 +4,9 @@ export const STORAGE_KEY_USERS_ROLE = "users_role_filter";
 export const STORAGE_KEY_USERS_STATUS = "users_status_filter";
 export const STORAGE_KEY_USERS_SORT_BY = "users_sort_by";
 export const STORAGE_KEY_USERS_SORT_ORDER = "users_sort_order";
+export const STORAGE_KEY_CONTRIBUTOR_STATUS = "contributors_status_filter";
+export const STORAGE_KEY_CONTRIBUTOR_SORT_BY = "contributors_sort_by";
+export const STORAGE_KEY_CONTRIBUTOR_SORT_ORDER = "contributors_sort_order";
 export const STORAGE_KEY_ACTIVE_VIEW = "users_active_view";
 
 export const USERS_LIST_LIMIT = 8;
@@ -14,12 +17,15 @@ export interface FilterOption {
   value: string;
   /** Raw display text (status list) or translation key (role list) — rendered as-is by each consumer. */
   label: string;
+  /** Optional i18n key; consumers with `t` should prefer it over `label`. */
+  labelKey?: string;
 }
 
 export const SORT_BY_OPTIONS: FilterOption[] = [
-  { value: "email", label: "Email" },
-  { value: "username", label: "Username" },
-  { value: "name", label: "Name" },
+  { value: "", label: "Default order", labelKey: "common.sortDefault" },
+  { value: "email", label: "Email (A–Z)", labelKey: "common.sortEmailAZ" },
+  { value: "username", label: "Username (A–Z)", labelKey: "common.sortUsernameAZ" },
+  { value: "name", label: "First name (A–Z)", labelKey: "common.sortFirstNameAZ" },
 ];
 
 export const SORT_ORDER_OPTIONS: FilterOption[] = [
@@ -36,20 +42,23 @@ export const STATUS_FILTER_OPTIONS: FilterOption[] = [
 ];
 
 export const CONTRIBUTOR_STATUS_FILTER_OPTIONS: FilterOption[] = [
-  { value: "all", label: "All" },
-  { value: "approved", label: "Approved" },
+  { value: "all", label: "All", labelKey: "common.all" },
   { value: "pending", label: "Pending" },
+  { value: "approved", label: "Approved" },
   { value: "rejected", label: "Rejected" },
   { value: "suspended", label: "Suspended" },
 ];
 
+/** Contributor applications have their own sort vocabulary (default: createdAt). */
 export const CONTRIBUTOR_SORT_BY_OPTIONS: FilterOption[] = [
-  { value: "name", label: "Name" },
-  { value: "username", label: "Username" },
-  { value: "expertise", label: "Expertise" },
-  { value: "status", label: "Status" },
-  { value: "createdAt", label: "Joined Date" },
+  { value: "", label: "Default order", labelKey: "common.sortDefault" },
+  { value: "createdAt", label: "Newest first", labelKey: "common.sortNewestFirst" },
 ];
+
+/** Direction paired with each contributor sort field. */
+export const CONTRIBUTOR_SORT_DIR: Record<string, string> = {
+  createdAt: "DESC",
+};
 
 export const ROLE_FILTER_OPTIONS: FilterOption[] = [
   { value: "all", label: "common.allRoles" },

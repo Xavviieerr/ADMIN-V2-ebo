@@ -11,8 +11,8 @@ describe("parseCustomsListQuery", () => {
       subCategory: "",
       status: "",
       createdBy: "",
-      sortBy: "createdAt",
-      sortDir: "DESC",
+      sortBy: "",
+      sortDir: "",
       page: 1,
     });
   });
@@ -22,7 +22,7 @@ describe("parseCustomsListQuery", () => {
       category: "festivals_and_celebrations",
       subCategory: "New Yam Festival",
       status: "approved",
-      sortBy: "updatedAt",
+      sortBy: "title",
       sortDir: "ASC",
       createdBy: VALID_ID,
       page: "3",
@@ -32,7 +32,7 @@ describe("parseCustomsListQuery", () => {
       category: "festivals_and_celebrations",
       subCategory: "New Yam Festival",
       status: "approved",
-      sortBy: "updatedAt",
+      sortBy: "title",
       sortDir: "ASC",
       createdBy: VALID_ID,
       page: 3,
@@ -44,7 +44,7 @@ describe("parseCustomsListQuery", () => {
     ["subCategory", "Not A Subcategory"],
     ["status", "draft"],
     ["status", "in-review"],
-    ["sortBy", "title"],
+    ["sortBy", "not_a_field"],
     ["sortDir", "sideways"],
     ["createdBy", "not-a-uuid"],
     ["page", "0"],
@@ -54,8 +54,8 @@ describe("parseCustomsListQuery", () => {
       category: "",
       subCategory: "",
       status: "",
-      sortBy: "createdAt",
-      sortDir: "DESC",
+      sortBy: "",
+      sortDir: "",
       createdBy: "",
       page: 1,
     }[key];
@@ -69,7 +69,7 @@ describe("readCustomsToolbarFilters", () => {
     const params = new URLSearchParams({
       category: "bad",
       status: "draft",
-      sortBy: "title",
+      sortBy: "not_a_field",
       sortDir: "up",
     });
 
@@ -78,19 +78,26 @@ describe("readCustomsToolbarFilters", () => {
       category: "",
       subCategory: "",
       status: "",
-      sortBy: "createdAt",
-      sortDir: "DESC",
+      sortBy: "",
+      sortDir: "",
+    });
+  });
+
+  it("keeps a supported title sort", () => {
+    const params = new URLSearchParams({ sortBy: "title", sortDir: "ASC" });
+
+    expect(readCustomsToolbarFilters(params)).toMatchObject({
+      sortBy: "title",
+      sortDir: "ASC",
     });
   });
 });
 
 describe("customsListHref", () => {
-  it("omits default sort values and keeps meaningful filters", () => {
+  it("omits sort values when no sort is selected", () => {
     const href = customsListHref({
       search: "new yam",
       category: "festivals_and_celebrations",
-      sortBy: "createdAt",
-      sortDir: "DESC",
       page: 2,
     });
 
@@ -101,10 +108,10 @@ describe("customsListHref", () => {
     expect(href).not.toContain("sortDir");
   });
 
-  it("keeps a non-default sort so paging preserves the table order", () => {
-    const href = customsListHref({ sortBy: "updatedAt", sortDir: "ASC", page: 4 });
+  it("keeps a sort so paging preserves the table order", () => {
+    const href = customsListHref({ sortBy: "title", sortDir: "ASC", page: 4 });
 
-    expect(href).toContain("sortBy=updatedAt");
+    expect(href).toContain("sortBy=title");
     expect(href).toContain("sortDir=ASC");
     expect(href).toContain("page=4");
   });

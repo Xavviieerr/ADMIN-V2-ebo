@@ -60,7 +60,7 @@ const PlacesListFeature = async ({
   // rendering impossible states like "Showing 45–52 of 30".
   if (data && data.totalPages >= 1 && requestedPage > data.totalPages) {
     redirect(
-      placesListHref({ search, type, status, createdBy, page: data.totalPages }),
+      placesListHref({ search, type, status, createdBy, sortBy, sortDir, page: data.totalPages }),
     );
   }
 

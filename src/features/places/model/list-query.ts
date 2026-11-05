@@ -27,10 +27,10 @@ export function parsePlacesListQuery(searchParams: PlacesSearchParams): PlacesLi
 
   const sortBy = PLACE_VALID_SORT_BY.includes(searchParams.sortBy ?? "")
     ? (searchParams.sortBy as string)
-    : "createdAt";
+    : "";
   const sortDir = PLACE_VALID_SORT_DIR.includes(searchParams.sortDir ?? "")
     ? (searchParams.sortDir as string)
-    : "ASC";
+    : "";
   const safeStatus = PLACE_VALID_STATUS.includes(status) ? status : "";
 
   // Validate the page up front: non-numeric values 400 on the backend, so
@@ -49,7 +49,12 @@ export function readPlacesToolbarFilters(
     search: searchParams.get("search") ?? "",
     type: searchParams.get("type") ?? "",
     status: searchParams.get("status") ?? "",
-    sortDir: searchParams.get("sortDir") ?? "ASC",
+    sortBy: PLACE_VALID_SORT_BY.includes(searchParams.get("sortBy") ?? "")
+      ? (searchParams.get("sortBy") as string)
+      : "",
+    sortDir: PLACE_VALID_SORT_DIR.includes(searchParams.get("sortDir") ?? "")
+      ? (searchParams.get("sortDir") as string)
+      : "",
   };
 }
 
@@ -62,6 +67,8 @@ export function placesListHref(query: {
   type?: string;
   status?: string;
   createdBy?: string;
+  sortBy?: string;
+  sortDir?: string;
   page: number;
 }): string {
   const params = new URLSearchParams();
@@ -69,6 +76,8 @@ export function placesListHref(query: {
   if (query.type) params.set("type", query.type);
   if (query.status) params.set("status", query.status);
   if (query.createdBy) params.set("createdBy", query.createdBy);
+  if (query.sortBy) params.set("sortBy", query.sortBy);
+  if (query.sortDir) params.set("sortDir", query.sortDir);
   params.set("page", String(query.page));
   return `${PLACES_LIST_PATH}?${params.toString()}`;
 }

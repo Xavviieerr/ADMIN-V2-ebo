@@ -5,14 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
-
-const sortOptions = [
-  { key: "common.dictionary.sortAlphaAsc", fallback: "Alphabetically (A–Z)", sortBy: "ota", sortDir: "ASC" },
-  // { key: "common.dictionary.sortAlphaDesc", fallback: "Alphabetically (Z–A)", sortBy: "ota", sortDir: "DESC" },
-  // { key: "common.dictionary.sortUpdated", fallback: "Recently updated", sortBy: "updatedAt", sortDir: "DESC" },
-  // { key: "common.dictionary.sortAdded", fallback: "Recently added", sortBy: "createdAt", sortDir: "DESC" },
-  // { key: "common.dictionary.sortOldest", fallback: "Oldest first", sortBy: "createdAt", sortDir: "ASC" },
-];
+import { DICTIONARY_SORT_DIR, DICTIONARY_SORT_OPTIONS } from "./constants";
 
 const SortDropdown = () => {
   const { locale } = useLocale();
@@ -20,8 +13,17 @@ const SortDropdown = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const activeSortBy = searchParams.get("sortBy") ?? "ota";
-  const activeSortDir = searchParams.get("sortDir") ?? "ASC";
+  const activeSortBy = searchParams.get("sortBy") ?? "";
+  const activeSortDir =
+    searchParams.get("sortDir") ??
+    DICTIONARY_SORT_DIR[activeSortBy] ??
+    "";
+  const activeOption =
+    DICTIONARY_SORT_OPTIONS.find(
+      (option) =>
+        option.value === activeSortBy &&
+        (DICTIONARY_SORT_DIR[option.value] ?? "") === activeSortDir,
+    ) ?? DICTIONARY_SORT_OPTIONS[0];
 
   const [showOptions, setShowOptions] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -42,23 +44,27 @@ const SortDropdown = () => {
     };
   }, [showOptions]);
 
-  const handleSort = (sortBy: string, sortDir: string) => {
+  const handleSort = (sortBy: string) => {
     setShowOptions(false);
 
     const currentParams = new URLSearchParams(searchParams.toString());
     currentParams.delete("page");
-    currentParams.set("sortBy", sortBy);
-    currentParams.set("sortDir", sortDir);
+    if (sortBy) {
+      currentParams.set("sortBy", sortBy);
+      currentParams.set("sortDir", DICTIONARY_SORT_DIR[sortBy] ?? "ASC");
+    } else {
+      currentParams.delete("sortBy");
+      currentParams.delete("sortDir");
+    }
 
     const newPath = `/guonopedia/dictionary?${currentParams.toString()}`;
     router.replace(newPath);
   };
 
-  const isActive = (sortBy: string, sortDir: string) =>
-    activeSortBy === sortBy && activeSortDir === sortDir;
+  const isActive = (sortBy: string) => activeSortBy === sortBy;
 
   return (
-    <div className="flex items-center gap-5 text-sm flex-1 min-w-0">
+    <div className="flex items-center text-sm shrink-0">
       <div
         ref={dropdownRef}
         role="button"
@@ -76,9 +82,14 @@ const SortDropdown = () => {
             setShowOptions(false);
           }
         }}
-        className="flex items-center justify-between gap-2 md:gap-4 min-w-0 md:min-w-30 relative bg-gray-txt-100 focus:ring-1 ring-foreground-50 px-3 md:px-5 py-3 rounded-lg outline-none cursor-pointer"
+        className="flex items-center justify-between gap-2 md:gap-4 min-w-0 md:min-w-30 relative whitespace-nowrap bg-gray-txt-100 focus:ring-1 ring-foreground-50 px-3 md:px-5 py-3 rounded-lg outline-none cursor-pointer"
       >
-        <p>{t("common.dictionary.sort", "Sort")}</p>
+        <p>
+          <span className="text-gray-400 mr-2">
+            {t("common.dictionary.sort", "Sort")}:
+          </span>
+          {t(activeOption.labelKey, activeOption.label)}
+        </p>
         <ChevronDown
           className={`h-4 w-4 sm:h-5 sm:w-5 transition-transform ${showOptions ? "rotate-180" : ""}`}
         />
@@ -87,17 +98,20 @@ const SortDropdown = () => {
           <div
             role="listbox"
             aria-label={t("common.dictionary.sortOptions", "Sort options")}
-            className="absolute top-full left-0 max-sm:left-auto max-sm:right-0 mt-2 w-full min-w-52 max-h-72 overflow-y-auto custom-scrollbar z-20 transition-all ease-in-out bg-secondary-bg rounded-lg shadow-lg"
+            className="absolute top-full left-0 max-sm:left-auto max-sm:right-0 mt-2 flex w-full min-w-52 flex-col max-h-72 overflow-y-auto custom-scrollbar z-50 transition-all ease-in-out bg-secondary-bg rounded-lg shadow-lg"
           >
-            {sortOptions.map((item) => (
+            {DICTIONARY_SORT_OPTIONS.map((item) => (
               <button
-                key={`${item.sortBy}-${item.sortDir}`}
+                key={item.value}
                 role="option"
-                aria-selected={isActive(item.sortBy, item.sortDir)}
-                onClick={() => handleSort(item.sortBy, item.sortDir)}
-                className={`w-full text-left px-5 py-3 hover:bg-gray-txt-100 cursor-pointer ${isActive(item.sortBy, item.sortDir) ? "text-foreground-50 font-medium" : ""}`}
+                aria-selected={isActive(item.value)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleSort(item.value);
+                }}
+                className={`w-full text-left px-5 py-3 hover:bg-gray-txt-100 cursor-pointer ${isActive(item.value) ? "text-foreground-50 font-medium" : ""}`}
               >
-                {t(item.key, item.fallback)}
+                {t(item.labelKey, item.label)}
               </button>
             ))}
           </div>

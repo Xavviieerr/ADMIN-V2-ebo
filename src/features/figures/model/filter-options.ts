@@ -48,13 +48,18 @@ export const FIGURE_STATUS_OPTIONS: FilterOption[] = [
   { labelKey: "common.dictionary.rejected", label: "Rejected", value: "rejected" },
 ];
 
-// One order control, mirroring places: it pins sortBy=createdAt so the label
-// always matches what the backend actually sorts on. (A separate "recently
-// updated" field option was removed — sortBy=updatedAt 500s upstream.)
-export const FIGURE_SORT_CREATED_OPTIONS: FilterOption[] = [
-  { labelKey: "figures.sortOldestFirst", label: "Oldest first", value: "ASC" },
-  { labelKey: "figures.sortNewestFirst", label: "Newest first", value: "DESC" },
+/** Sort choices for the figures list. A blank value sends no sort params. */
+export const FIGURE_SORT_OPTIONS: FilterOption[] = [
+  { labelKey: "common.sortDefault", label: "Default order", value: "" },
+  { labelKey: "common.sortFullNameAZ", label: "Full name (A–Z)", value: "fullName" },
+  { labelKey: "common.sortNewestFirst", label: "Newest first", value: "createdAt" },
 ];
+
+/** Direction paired with each non-blank sort field. */
+export const FIGURE_SORT_DIR: Record<string, string> = {
+  fullName: "ASC",
+  createdAt: "DESC",
+};
 
 export const FIGURE_GENDER_OPTIONS: FigureEnumOption[] = [
   { ur: "Ọshare", en: "Male", value: "male" },

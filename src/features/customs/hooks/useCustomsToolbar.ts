@@ -3,7 +3,7 @@
 import { useDebounce } from "@/hooks/use-debounce";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { CUSTOMS_LIST_PATH } from "../model/constants";
+import { CUSTOMS_LIST_PATH, CUSTOM_SORT_DIR } from "../model/constants";
 import { readCustomsToolbarFilters } from "../model/list-query";
 import type { CustomsToolbarFilters } from "../model/types";
 
@@ -53,10 +53,13 @@ export function useCustomsToolbar() {
     else params.delete("subCategory");
     if (next.status) params.set("status", next.status);
     else params.delete("status");
-    if (next.sortBy && next.sortBy !== "createdAt") params.set("sortBy", next.sortBy);
-    else params.delete("sortBy");
-    if (next.sortDir && next.sortDir !== "DESC") params.set("sortDir", next.sortDir);
-    else params.delete("sortDir");
+    if (next.sortBy) {
+      params.set("sortBy", next.sortBy);
+      params.set("sortDir", next.sortDir || CUSTOM_SORT_DIR[next.sortBy] || "ASC");
+    } else {
+      params.delete("sortBy");
+      params.delete("sortDir");
+    }
     params.set("page", "1");
 
     appliedKey.current = params.toString();
@@ -81,20 +84,30 @@ export function useCustomsToolbar() {
     if (patch.subCategory !== undefined) nextSubCategory = patch.subCategory;
     if (categoryChanged) nextSubCategory = "";
 
+    const nextSortBy = patch.sortBy ?? sortBy;
+    const nextSortDir =
+      patch.sortBy !== undefined
+        ? patch.sortBy
+          ? CUSTOM_SORT_DIR[patch.sortBy] ?? "ASC"
+          : ""
+        : patch.sortDir ?? sortDir;
+
     const next = {
       search: debouncedValue,
       category: patch.category ?? category,
       subCategory: nextSubCategory,
       status: patch.status ?? status,
-      sortBy: patch.sortBy ?? sortBy,
-      sortDir: patch.sortDir ?? sortDir,
+      sortBy: nextSortBy,
+      sortDir: nextSortDir,
     };
 
     if (patch.category !== undefined) setCategory(patch.category);
     if (patch.subCategory !== undefined || categoryChanged) setSubCategory(nextSubCategory);
     if (patch.status !== undefined) setStatus(patch.status);
-    if (patch.sortBy !== undefined) setSortBy(patch.sortBy);
-    if (patch.sortDir !== undefined) setSortDir(patch.sortDir);
+    if (patch.sortBy !== undefined || patch.sortDir !== undefined) {
+      setSortBy(nextSortBy);
+      setSortDir(nextSortDir);
+    }
 
     writeUrl(next);
   };

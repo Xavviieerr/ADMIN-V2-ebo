@@ -1,9 +1,8 @@
 // Sanitising and URL building for the customs list.
 //
 // The backend is strict: unknown `sortDir` values 400, unknown categories /
-// subcategories 400, and unsupported statuses are rejected. `sortBy=title` is
-// silently ignored. Everything is normalised here so the server page and the
-// toolbar share one source of truth.
+// subcategories 400, and unsupported statuses are rejected. Sorting is
+// optional; when no sort is supplied the backend default applies.
 
 import {
   CUSTOM_ALL_SUBCATEGORIES,
@@ -44,10 +43,10 @@ export function parseCustomsListQuery(searchParams: CustomsSearchParams): Custom
 
   const sortBy = (CUSTOM_SORT_BY as readonly string[]).includes(searchParams.sortBy ?? "")
     ? (searchParams.sortBy as CustomSortBy)
-    : "createdAt";
+    : "";
   const sortDir = (CUSTOM_SORT_DIRS as readonly string[]).includes(searchParams.sortDir ?? "")
     ? (searchParams.sortDir as CustomSortDir)
-    : "DESC";
+    : "";
 
   const parsed = Number.parseInt(searchParams.page ?? "1", 10);
   const page = Number.isFinite(parsed) && parsed >= 1 ? Math.floor(parsed) : 1;
@@ -73,10 +72,10 @@ export function readCustomsToolbarFilters(searchParams: URLSearchParams): Custom
     status: safeStatus(searchParams.get("status") ?? undefined),
     sortBy: (CUSTOM_SORT_BY as readonly string[]).includes(searchParams.get("sortBy") ?? "")
       ? (searchParams.get("sortBy") as string)
-      : "createdAt",
+      : "",
     sortDir: (CUSTOM_SORT_DIRS as readonly string[]).includes(searchParams.get("sortDir") ?? "")
       ? (searchParams.get("sortDir") as string)
-      : "DESC",
+      : "",
   };
 }
 
@@ -100,8 +99,8 @@ export function customsListHref(query: {
   if (query.subCategory) params.set("subCategory", query.subCategory);
   if (query.status) params.set("status", query.status);
   if (query.createdBy) params.set("createdBy", query.createdBy);
-  if (query.sortBy && query.sortBy !== "createdAt") params.set("sortBy", query.sortBy);
-  if (query.sortDir && query.sortDir !== "DESC") params.set("sortDir", query.sortDir);
+  if (query.sortBy) params.set("sortBy", query.sortBy);
+  if (query.sortDir) params.set("sortDir", query.sortDir);
   params.set("page", String(query.page));
   return `${CUSTOMS_LIST_PATH}?${params.toString()}`;
 }

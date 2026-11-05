@@ -9,8 +9,9 @@ import { Keyboard, X, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   STATUS_FILTER_OPTIONS,
-  SORT_ORDER_OPTIONS,
+  SORT_BY_OPTIONS,
   CONTRIBUTOR_STATUS_FILTER_OPTIONS,
+  CONTRIBUTOR_SORT_BY_OPTIONS,
 } from "../../constants";
 import SortDropdown from "./sort-dropdown";
 
@@ -20,9 +21,10 @@ const SearchFilter = ({
   handleSearchChange,
   handleSearchText,
   clearSearch,
+  statusFilter,
   handleStatusFilterChange,
-  sortOrder,
-  handleSortOrderChange,
+  sortBy,
+  handleSortByChange,
   isContributorsView,
 }: {
   searchTerm: string;
@@ -30,16 +32,16 @@ const SearchFilter = ({
   handleSearchChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   handleSearchText: (text: string) => void;
   clearSearch: () => void;
+  statusFilter: string;
   handleStatusFilterChange: (status: string) => void;
-  sortOrder: string;
-  handleSortOrderChange: (value: string) => void;
+  sortBy: string;
+  handleSortByChange: (value: string) => void;
   isContributorsView?: boolean;
 }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
   const { setActiveField } = useKeyboard();
 
-  const [statusFilter, setStatusFilter] = useState("all");
   const valueRef = useRef(searchTerm);
   const cursorRef = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -50,19 +52,16 @@ const SearchFilter = ({
   const statusOptions = isContributorsView
     ? CONTRIBUTOR_STATUS_FILTER_OPTIONS
     : STATUS_FILTER_OPTIONS;
+  const sortOptions = (
+    isContributorsView ? CONTRIBUTOR_SORT_BY_OPTIONS : SORT_BY_OPTIONS
+  ).map((item) => ({
+    value: item.value,
+    label: item.labelKey ? t(item.labelKey, item.label) : item.label,
+  }));
 
   useEffect(() => {
     valueRef.current = searchTerm;
   }, [searchTerm]);
-
-  useEffect(() => {
-    const storedStatus = localStorage.getItem("users_status_filter");
-    if (storedStatus !== null && storedStatus !== statusFilter) {
-      setStatusFilter(storedStatus);
-      handleStatusFilterChange(storedStatus);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   useEffect(() => {
     if (!showOptions) return;
@@ -187,7 +186,6 @@ const SearchFilter = ({
                   role="option"
                   aria-selected={item.value === statusFilter}
                   onClick={() => {
-                    setStatusFilter(item.value);
                     handleStatusFilterChange(item.value);
                     setShowOptions(false);
                   }}
@@ -201,10 +199,10 @@ const SearchFilter = ({
         </div>
 
         <SortDropdown
-          label={t("common.sortOrder", "Sort direction")}
-          options={SORT_ORDER_OPTIONS}
-          value={sortOrder}
-          onChange={handleSortOrderChange}
+          label={t("common.sortBy", "Sort by")}
+          options={sortOptions}
+          value={sortBy}
+          onChange={handleSortByChange}
         />
       </div>
 

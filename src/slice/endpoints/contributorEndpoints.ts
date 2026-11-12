@@ -127,4 +127,19 @@ export const contributorEndpoints = (builder: AppEndpointBuilder) => ({
       "contributors",
     ],
   }),
+  reinstateContributor: builder.mutation<
+    { data: Contributor },
+    { contributorId: string }
+  >({
+    query({ contributorId }) {
+      return {
+        url: `/contributors/${contributorId}/reinstate`,
+        method: "PATCH",
+      };
+    },
+    invalidatesTags: (result, error, { contributorId }) => [
+      { type: "contributors", id: contributorId },
+      "contributors",
+    ],
+  }),
 });

@@ -1,13 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { UsersRound } from "lucide-react";
+import { ChevronRight, UsersRound } from "lucide-react";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { StatusCard } from "@/features/shared";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
-import { getContributorScopeLabel } from "../../constants";
 import type { Contributor } from "../../types";
+import ContributorActionsMenu from "./contributor-actions-menu";
 
 type AllContributorsMobileCardsProps = {
   contributors: Contributor[];
@@ -33,14 +33,16 @@ const AllContributorsMobileCards = ({
 
       {contributors.length > 0 ? (
         contributors.map((contributor) => (
-          <button
+          <article
             key={contributor.id}
-            type="button"
-            onClick={() => onOpen(contributor)}
-            className="w-full space-y-3 rounded-lg border border-white/10 bg-[#1E1E1E] p-4 text-left transition-colors hover:bg-[#2a2a2a]/50"
+            className="w-full space-y-3 rounded-lg border border-white/10 bg-[#1E1E1E] p-4"
           >
             <div className="flex items-start justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-3">
+              <button
+                type="button"
+                onClick={() => onOpen(contributor)}
+                className="flex min-w-0 flex-1 items-center gap-3 text-left"
+              >
                 <Image
                   src={
                     contributor.user.profilePictureUrl || "/default-avatar.svg"
@@ -58,16 +60,19 @@ const AllContributorsMobileCards = ({
                     @{contributor.user.username}
                   </p>
                 </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-gray-500" />
+              </button>
+
+              <div className="flex shrink-0 items-center gap-2">
+                <StatusCard status={contributor.status} />
+                <ContributorActionsMenu
+                  contributorId={contributor.id}
+                  status={contributor.status}
+                />
               </div>
-              <StatusCard status={contributor.status} />
             </div>
+
             <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-white/10 pt-2 text-xs text-gray-400">
-              <span>
-                {t("common.scope", "Scope")}:{" "}
-                <span className="text-gray-300">
-                  {getContributorScopeLabel(contributor.scope, t)}
-                </span>
-              </span>
               <span>
                 {t("common.expertise", "Expertise")}:{" "}
                 <span className="text-gray-300">
@@ -75,7 +80,7 @@ const AllContributorsMobileCards = ({
                 </span>
               </span>
             </div>
-          </button>
+          </article>
         ))
       ) : (
         <div className="flex flex-col items-center gap-2 rounded-lg border border-white/10 bg-[#1E1E1E] p-12 text-center text-gray-400">

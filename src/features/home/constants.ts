@@ -97,17 +97,4 @@ export const MODERATION_TYPES: ModerationTypeConfig[] = [
   },
 ];
 
-export const DISABLED_MODERATION_TYPES = [
-  {
-    key: "proverbs",
-    labelKey: "sidebar.proverbsAndIdioms",
-    fallback: "Proverbs & Idioms",
-  },
-  {
-    key: "folktales",
-    labelKey: "sidebar.folktales",
-    fallback: "Folktales",
-  },
-] as const;
-
 export const SCHEDULE_MAX_DAYS = 30;

@@ -23,7 +23,6 @@ import type {
   RecentModerationRecord,
 } from "../types";
 import {
-  DISABLED_MODERATION_TYPES,
   MODERATION_TYPES,
 } from "../constants";
 import {
@@ -458,24 +457,6 @@ const ModerationQueue = () => {
               {t(type.labelKey, type.fallback)}
               <span className="rounded-full bg-black/30 px-1.5 py-0.5 text-[10px] tabular-nums">
                 {itemsByType[type.key].length.toLocaleString()}
-              </span>
-            </button>
-          ))}
-
-          {DISABLED_MODERATION_TYPES.map((type) => (
-            <button
-              key={type.key}
-              type="button"
-              disabled
-              title={t(
-                "home.endpointNotAvailable",
-                "Endpoint not available",
-              )}
-              className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-full border border-gray-txt-50/10 px-3 py-1.5 text-xs font-medium text-gray-txt-50/35"
-            >
-              {t(type.labelKey, type.fallback)}
-              <span className="rounded-full bg-black/30 px-1.5 py-0.5 text-[10px]">
-                —
               </span>
             </button>
           ))}

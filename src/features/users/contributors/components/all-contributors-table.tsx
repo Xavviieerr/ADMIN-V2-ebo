@@ -7,8 +7,8 @@ import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { StatusCard } from "@/features/shared";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
-import { getContributorScopeLabel } from "../../constants";
 import type { Contributor } from "../../types";
+import ContributorActionsMenu from "./contributor-actions-menu";
 
 type AllContributorsTableProps = {
   contributors: Contributor[];
@@ -35,15 +35,12 @@ const AllContributorsTable = ({
       <div className="overflow-x-auto">
         <table className="w-full min-w-[760px]">
           <caption className="sr-only">
-            {t("common.allContributors", "All Contributors")}
+            {t("common.allApplications", "All Applications")}
           </caption>
           <thead className="border-b border-white/10 bg-gray-txt-100 text-sm font-medium">
             <tr>
               <th scope="col" className="p-5 text-left font-medium text-white">
                 {t("common.contributor", "Contributor")}
-              </th>
-              <th scope="col" className="p-5 text-left font-medium text-white">
-                {t("common.scope", "Scope")}
               </th>
               <th scope="col" className="p-5 text-left font-medium text-white">
                 {t("common.expertise", "Expertise")}
@@ -98,9 +95,6 @@ const AllContributorsTable = ({
                     </div>
                   </td>
                   <td className="px-4 py-3 text-sm text-gray-300 xl:px-6 xl:py-4">
-                    {getContributorScopeLabel(contributor.scope, t)}
-                  </td>
-                  <td className="px-4 py-3 text-sm text-gray-300 xl:px-6 xl:py-4">
                     {contributor.expertise || "—"}
                   </td>
                   <td className="px-4 py-3 xl:px-6 xl:py-4">
@@ -109,14 +103,20 @@ const AllContributorsTable = ({
                   <td className="px-4 py-3 text-sm text-gray-300 xl:px-6 xl:py-4">
                     {moment(contributor.createdAt).format("DD/MM/YYYY")}
                   </td>
-                  <td className="px-4 py-3 text-right xl:px-6 xl:py-4">
-                    <ChevronRight className="ml-auto h-4 w-4 text-gray-500" />
+                  <td className="px-4 py-3 xl:px-6 xl:py-4">
+                    <div className="flex items-center justify-end gap-1">
+                      <ContributorActionsMenu
+                        contributorId={contributor.id}
+                        status={contributor.status}
+                      />
+                      <ChevronRight className="h-4 w-4 text-gray-500" />
+                    </div>
                   </td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan={6} className="px-6 py-16 text-center">
+                <td colSpan={5} className="px-6 py-16 text-center">
                   <div className="flex flex-col items-center gap-2 text-gray-400">
                     <UsersRound className="h-8 w-8" />
                     <p className="text-sm">

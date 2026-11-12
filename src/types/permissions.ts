@@ -253,6 +253,33 @@ export interface Permission {
       description: 'Can approve and reject customs and traditions entries'
     },
 
+    // Folktale management permissions
+    'create_folktale': {
+      category: 'folktale',
+      title: 'Add Folktales',
+      description: 'Can create new folktales and their nested illustrations, characters and glossary terms'
+    },
+    'view_folktale': {
+      category: 'folktale',
+      title: 'View Folktales',
+      description: 'Can view folktales and their drafts in the admin dashboard'
+    },
+    'edit_folktale': {
+      category: 'folktale',
+      title: 'Edit Folktales',
+      description: 'Can modify folktale details, story text, illustrations, characters and glossary terms'
+    },
+    'delete_folktale': {
+      category: 'folktale',
+      title: 'Delete Folktales',
+      description: 'Can permanently remove folktales and all of their nested content'
+    },
+    'moderate_folktale': {
+      category: 'folktale',
+      title: 'Moderate Folktales',
+      description: 'Can approve, reject, archive and restore folktales'
+    },
+
     // Community moderation permissions
     'view_community': {
       category: 'community',

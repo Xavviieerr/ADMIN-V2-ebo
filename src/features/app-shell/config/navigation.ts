@@ -76,7 +76,7 @@ export const navigation: NavItem[] = [
       },
       {
         translationKey: "sidebar.folktales",
-        href: "#",
+        href: "/guonopedia/folktales",
         icon: BookOpenIcon,
         permission: "view_folktale",
       },

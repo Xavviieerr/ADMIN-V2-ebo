@@ -61,12 +61,12 @@ const AllContributorsFeature = ({
           </div>
           <div>
             <h1 className="text-2xl font-semibold">
-              {t("common.allContributors", "All Contributors")}
+              {t("common.allApplications", "All Applications")}
             </h1>
             <p className="text-sm text-gray-500">
               {t(
-                "common.allContributorsDesc",
-                "Browse every contributor application and review its status.",
+                "common.allApplicationsDesc",
+                "Every application by users to become contributors with their review status",
               )}
             </p>
           </div>

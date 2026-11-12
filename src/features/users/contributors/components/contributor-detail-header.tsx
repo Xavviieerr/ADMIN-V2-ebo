@@ -2,10 +2,8 @@
 
 import Image from "next/image";
 import { StatusCard } from "@/features/shared";
-import { getContributorScopeLabel } from "../../constants";
-import { useLocale } from "@/contexts/LocaleContext";
-import { useTranslation } from "@/hooks/useTranslation";
 import type { Contributor } from "../../types";
+import ContributorActionsMenu from "./contributor-actions-menu";
 
 type ContributorDetailHeaderProps = {
   contributor: Contributor;
@@ -14,9 +12,6 @@ type ContributorDetailHeaderProps = {
 const ContributorDetailHeader = ({
   contributor,
 }: ContributorDetailHeaderProps) => {
-  const { locale } = useLocale();
-  const { t } = useTranslation(locale);
-
   const fullName = `${contributor.user.firstName} ${contributor.user.lastName}`.trim();
 
   return (
@@ -42,15 +37,16 @@ const ContributorDetailHeader = ({
                 {contributor.user.email}
               </p>
             ) : null}
-            <div className="mt-3 flex flex-wrap items-center gap-2">
+            <div className="mt-3 flex flex-wrap items-center gap-3">
               <StatusCard status={contributor.status} size="md" />
-              <span className="text-xs text-gray-500">
-                {t("common.scope", "Scope")}:{" "}
-                {getContributorScopeLabel(contributor.scope, t)}
-              </span>
             </div>
           </div>
         </div>
+
+        <ContributorActionsMenu
+          contributorId={contributor.id}
+          status={contributor.status}
+        />
       </div>
     </div>
   );

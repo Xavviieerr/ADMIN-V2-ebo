@@ -8,7 +8,7 @@ export const NEARBY_PAGE_SIZE = 6;
 export const NEARBY_ERROR_FALLBACKS: Record<string, string> = {
   "places.nearby.failed": "Failed to load nearby places",
   "places.nearby.unavailable":
-    "Nearby places are temporarily unavailable. The search service returned an error.",
+    "Nearby places are unavailable right now. Please try again.",
 };
 
 /**

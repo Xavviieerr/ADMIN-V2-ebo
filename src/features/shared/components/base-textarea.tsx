@@ -10,6 +10,7 @@ const BaseTextArea = ({
   maxLength,
   rows = 4,
   styling,
+  inputRef,
 }: {
   label?: string;
   value: string;
@@ -18,12 +19,19 @@ const BaseTextArea = ({
   maxLength?: number;
   rows?: number;
   styling?: string;
+  /** Optional external handle, e.g. to read the caret position. */
+  inputRef?: React.RefObject<HTMLTextAreaElement | null>;
 }) => {
   const valueRef = useRef(value);
   const cursorRef = useRef(0);
   const pendingCaretRef = useRef<number | null>(null);
   const textareaElRef = useRef<HTMLTextAreaElement>(null);
   const { setActiveField } = useKeyboard();
+
+  const assignRef = (node: HTMLTextAreaElement | null) => {
+    textareaElRef.current = node;
+    if (inputRef) inputRef.current = node;
+  };
 
   useEffect(() => {
     valueRef.current = value;
@@ -43,7 +51,7 @@ const BaseTextArea = ({
     <div className={`flex flex-col gap-2 w-full ${styling}`}>
       {label && <label htmlFor={label}>{label}</label>}
       <textarea
-        ref={textareaElRef}
+        ref={assignRef}
         id={label}
         data-keyboard-managed="true"
         placeholder={placeholder}

@@ -22,6 +22,10 @@ const StatusCard = ({
         return "common.rejected";
       case "approved":
         return "common.approved";
+      case "draft":
+        return "common.draft";
+      case "archived":
+        return "common.archived";
       default:
         return status;
     }
@@ -41,6 +45,10 @@ const StatusCard = ({
         return "bg-red-500/15 text-red-300";
       case "approved":
         return "bg-green-500/15 text-green-300";
+      case "draft":
+        return "bg-gray-500/15 text-gray-300";
+      case "archived":
+        return "bg-blue-500/15 text-blue-300";
       case "in-review":
         return "bg-blue-500/15 text-blue-300";
       default:

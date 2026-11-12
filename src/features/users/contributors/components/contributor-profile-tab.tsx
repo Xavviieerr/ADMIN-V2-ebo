@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import { StatusCard } from "@/features/shared";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
-import { getContributorScopeLabel } from "../../constants";
 import type { Contributor } from "../../types";
 
 type ContributorProfileTabProps = {
@@ -78,10 +77,6 @@ const ContributorProfileTab = ({ contributor }: ContributorProfileTabProps) => {
             value={<StatusCard status={contributor.status} />}
           />
           <Field
-            label={t("common.scope", "Scope")}
-            value={getContributorScopeLabel(contributor.scope, t)}
-          />
-          <Field
             label={t("common.expertise", "Expertise")}
             value={contributor.expertise || "—"}
           />
@@ -90,11 +85,11 @@ const ContributorProfileTab = ({ contributor }: ContributorProfileTabProps) => {
             value={formatDate(contributor.approvedAt)}
           />
           <Field
-            label={t("common.submissions", "Submissions")}
+            label={t("common.submissionCount", "Submission count")}
             value={contributor.submissionCount ?? 0}
           />
           <Field
-            label={t("common.approved", "Approved")}
+            label={t("common.approvedCount", "Approved count")}
             value={contributor.approvedCount ?? 0}
           />
         </div>

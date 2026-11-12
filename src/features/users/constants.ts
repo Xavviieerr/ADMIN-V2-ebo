@@ -62,15 +62,12 @@ export const CONTRIBUTOR_SORT_DIR: Record<string, string> = {
 export const ROLE_FILTER_OPTIONS: FilterOption[] = [
   { value: "all", label: "common.allRoles" },
   { value: "user", label: "common.users" },
-  { value: "moderator", label: "common.moderator" },
   { value: "admin", label: "common.admin" },
-  { value: "super_admin", label: "common.superAdmin" },
   { value: "contributor", label: "common.contributors" },
 ];
 
 export const ADMIN_ROLE_FILTER_OPTIONS: FilterOption[] = [
   { value: "user", label: "common.users" },
-  { value: "moderator", label: "common.moderator" },
   { value: "contributor", label: "common.contributors" },
 ];
 
@@ -78,28 +75,58 @@ const ALLOWED_ROLE_FILTERS = new Set(
   ROLE_FILTER_OPTIONS.map((o) => o.value),
 );
 
-export const CONTRIBUTOR_SCOPE_OPTIONS: FilterOption[] = [
-  { value: "lyrics", label: "Lyrics", labelKey: "common.contributorScopes.lyrics" },
-  { value: "customs", label: "Customs", labelKey: "common.contributorScopes.customs" },
-  { value: "folktales", label: "Folktales", labelKey: "common.contributorScopes.folktales" },
-  { value: "dictionary", label: "Dictionary", labelKey: "common.contributorScopes.dictionary" },
-  { value: "name", label: "Names", labelKey: "common.contributorScopes.name" },
-  { value: "figure", label: "Figures", labelKey: "common.contributorScopes.figure" },
-  { value: "place", label: "Places", labelKey: "common.contributorScopes.place" },
-  { value: "culture", label: "Culture", labelKey: "common.contributorScopes.culture" },
-  { value: "community", label: "Community", labelKey: "common.contributorScopes.community" },
-  { value: "music", label: "Music", labelKey: "common.contributorScopes.music" },
-  { value: "education", label: "Education", labelKey: "common.contributorScopes.education" },
-  { value: "other", label: "Other", labelKey: "common.contributorScopes.other" },
-];
+/**
+ * Every scope we know how to label, including scopes that are no longer
+ * offered as filters (`lyrics`, `education`). Existing records keep a
+ * readable name instead of a raw slug.
+ */
+export const CONTRIBUTOR_SCOPE_LABELS: Record<
+  string,
+  { label: string; labelKey: string }
+> = {
+  lyrics: { label: "Lyrics", labelKey: "common.contributorScopes.lyrics" },
+  customs: { label: "Customs", labelKey: "common.contributorScopes.customs" },
+  folktales: { label: "Folktales", labelKey: "common.contributorScopes.folktales" },
+  dictionary: {
+    label: "Dictionary",
+    labelKey: "common.contributorScopes.dictionary",
+  },
+  name: { label: "Names", labelKey: "common.contributorScopes.name" },
+  figure: { label: "Figures", labelKey: "common.contributorScopes.figure" },
+  place: { label: "Places", labelKey: "common.contributorScopes.place" },
+  culture: { label: "Culture", labelKey: "common.contributorScopes.culture" },
+  community: {
+    label: "Community",
+    labelKey: "common.contributorScopes.community",
+  },
+  music: { label: "Music", labelKey: "common.contributorScopes.music" },
+  education: {
+    label: "Education",
+    labelKey: "common.contributorScopes.education",
+  },
+  other: { label: "Other", labelKey: "common.contributorScopes.other" },
+};
+
+/** Scopes that are not offered in the contributors filter dropdown. */
+const HIDDEN_CONTRIBUTOR_SCOPE_FILTERS = new Set(["lyrics", "education"]);
+
+export const CONTRIBUTOR_SCOPE_OPTIONS: FilterOption[] = Object.entries(
+  CONTRIBUTOR_SCOPE_LABELS,
+)
+  .filter(([value]) => !HIDDEN_CONTRIBUTOR_SCOPE_FILTERS.has(value))
+  .map(([value, meta]) => ({
+    value,
+    label: meta.label,
+    labelKey: meta.labelKey,
+  }));
 
 export function getContributorScopeLabel(
   scope: string | null | undefined,
   t: (key: string, fallback?: string) => string,
 ): string {
   if (!scope) return t("common.general", "General");
-  const option = CONTRIBUTOR_SCOPE_OPTIONS.find((item) => item.value === scope);
-  if (option) return t(option.labelKey ?? option.label, option.label);
+  const meta = CONTRIBUTOR_SCOPE_LABELS[scope];
+  if (meta) return t(meta.labelKey, meta.label);
   return scope.replace(/_/g, " ");
 }
 
@@ -126,6 +153,7 @@ export const ADMIN_PERMISSION_CATEGORIES: PermissionCategory[] = [
   { key: "figure", title: "common.figureManagement" },
   { key: "name", title: "common.nameManagement" },
   { key: "custom", title: "common.customsManagement" },
+  { key: "folktale", title: "common.folktaleManagement" },
   { key: "community", title: "common.communityManagement" },
   { key: "admin", title: "common.adminManagement" },
 ];

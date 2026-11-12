@@ -1,0 +1,88 @@
+"use client";
+
+import ModalLayout from "@/features/shared/modal-layout";
+import { Loader, Trash2 } from "lucide-react";
+import { tokenStorage } from "@/features/auth/utils/tokenStorage";
+import React, { useState } from "react";
+import { useLocale } from "@/contexts/LocaleContext";
+import { useTranslation } from "@/hooks/useTranslation";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
+import { deleteFolktale } from "../api/folktales";
+import { getFolktalesErrorMessage } from "../api/errors";
+import { FOLKTALES_LIST_PATH } from "../model/constants";
+
+const FolktaleDeleteDialog = ({
+  show,
+  setShow,
+  folktaleId,
+}: {
+  show: boolean;
+  setShow: (value: boolean) => void;
+  folktaleId: string;
+}) => {
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+  const { locale } = useLocale();
+  const { t } = useTranslation(locale);
+
+  const handleDelete = async () => {
+    setLoading(true);
+    try {
+      await deleteFolktale(folktaleId, tokenStorage.getAccessToken());
+      toast.success(t("folktales.actions.deleteSuccess", "Folktale deleted"));
+      setShow(false);
+      router.push(FOLKTALES_LIST_PATH);
+    } catch (error) {
+      toast.error(
+        getFolktalesErrorMessage(
+          error,
+          t("folktales.actions.deleteFailed", "Failed to delete folktale"),
+        ),
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!show) return null;
+
+  return (
+    <ModalLayout size="2xl">
+      <div className="flex flex-col items-center w-full gap-6">
+        <h1 className="font-medium md:text-2xl text-xl">
+          {t("folktales.actions.deleteTitle", "Delete this folktale?")}
+        </h1>
+
+        <Trash2 size={72} className="text-gray-txt-50 max-md:hidden" />
+        <Trash2 size={52} className="text-gray-txt-50 md:hidden" />
+
+        <p className="font-medium text-center max-md:text-sm">
+          {t(
+            "folktales.actions.deleteBody",
+            "This removes the folktale and all of its illustrations, characters and glossary terms. If you only want to take it off the public reader, archive it instead.",
+          )}
+        </p>
+
+        <div className="flex items-center gap-4 w-full font-medium max-sm:flex-col">
+          <button onClick={() => setShow(false)} className="secondary-btn w-full">
+            {t("common.cancel", "Cancel")}
+          </button>
+          <button
+            onClick={handleDelete}
+            className="primary-btn bg-base-red text-white w-full flex justify-center"
+            disabled={loading}
+          >
+            {loading ? (
+              <Loader className="animate-spin" />
+            ) : (
+              t("common.delete", "Delete")
+            )}
+          </button>
+        </div>
+      </div>
+    </ModalLayout>
+  );
+};
+
+export default FolktaleDeleteDialog;

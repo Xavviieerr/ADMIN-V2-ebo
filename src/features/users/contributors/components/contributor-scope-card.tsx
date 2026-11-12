@@ -10,7 +10,7 @@ import type {
   ContributorReviewer,
   ContributorScopeRecord,
 } from "../../types";
-import ContributorRecordActions from "../contributor-record-actions";
+import ContributorActionsMenu from "./contributor-actions-menu";
 
 type ContributorScopeCardProps = {
   contributorId: string;
@@ -25,7 +25,6 @@ const ContributorScopeCard = ({
   const { t } = useTranslation(locale);
 
   const contributionsHref = `/users/contributors/${contributorId}/scopes/${scope.id}`;
-  const isReadOnly = scope.status === "rejected" || scope.status === "suspended";
 
   const reviewers = [
     {
@@ -63,7 +62,7 @@ const ContributorScopeCard = ({
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-lg bg-white/5 px-3 py-2">
             <p className="text-[11px] uppercase tracking-wide text-gray-500">
-              {t("common.submissions", "Submissions")}
+              {t("common.submissionCount", "Submission count")}
             </p>
             <p className="mt-0.5 text-lg font-semibold tabular-nums text-white">
               {scope.submissionCount ?? 0}
@@ -71,7 +70,7 @@ const ContributorScopeCard = ({
           </div>
           <div className="rounded-lg bg-white/5 px-3 py-2">
             <p className="text-[11px] uppercase tracking-wide text-gray-500">
-              {t("common.approved", "Approved")}
+              {t("common.approvedCount", "Approved count")}
             </p>
             <p className="mt-0.5 text-lg font-semibold tabular-nums text-white">
               {scope.approvedCount ?? 0}
@@ -96,7 +95,7 @@ const ContributorScopeCard = ({
         ) : null}
       </Link>
 
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
+      <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/10 pt-3">
         <Link
           href={contributionsHref}
           className="primary-btn inline-flex items-center gap-2 rounded px-4 py-2 text-xs font-medium"
@@ -106,12 +105,12 @@ const ContributorScopeCard = ({
           <ArrowUpRight className="h-3.5 w-3.5" />
         </Link>
 
-        {isReadOnly ? null : (
-          <ContributorRecordActions
-            contributorId={scope.id}
-            status={scope.status}
-          />
-        )}
+        <ContributorActionsMenu
+          contributorId={scope.id}
+          reinstateId={contributorId}
+          status={scope.status}
+          context="scope"
+        />
       </div>
     </article>
   );

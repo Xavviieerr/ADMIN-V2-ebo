@@ -25,17 +25,17 @@ const CONTRIBUTOR_STATUSES = [
 export default async function UsersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string; status?: string }>;
+  searchParams: Promise<{ role?: string; view?: string; status?: string }>;
 }) {
-  const [{ view, status }, data] = await Promise.all([
+  const [{ role, view, status }, data] = await Promise.all([
     searchParams,
     fetchUserStats(),
   ]);
 
-  const initialView =
-    view === "contributors" ? "contributors" : view === "users" ? "users" : undefined;
+  const requestedRole = role ?? (view === "contributors" ? "contributor" : undefined);
+  const initialRole = requestedRole === "contributors" ? "contributor" : requestedRole;
   const allowedStatuses =
-    initialView === "contributors" ? CONTRIBUTOR_STATUSES : USER_STATUSES;
+    initialRole === "contributor" ? CONTRIBUTOR_STATUSES : USER_STATUSES;
   const initialStatus =
     status && allowedStatuses.includes(status) ? status : undefined;
 
@@ -43,7 +43,7 @@ export default async function UsersPage({
     <PermissionGate permission="view_user">
       <UserManagementFeature
         data={data}
-        initialView={initialView}
+        initialRole={initialRole}
         initialStatus={initialStatus}
       />
     </PermissionGate>

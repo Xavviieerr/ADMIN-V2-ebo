@@ -124,6 +124,7 @@ export const {
   useGetRecentModerationQuery,
   useModerateRecentItemMutation,
   useGetContributorsQuery,
+  useGetContributorScopesQuery,
   useGetContributorStatsQuery,
   useGetContributorByIdQuery,
   useApproveContributorMutation,

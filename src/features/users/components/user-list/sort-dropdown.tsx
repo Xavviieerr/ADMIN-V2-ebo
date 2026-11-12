@@ -59,7 +59,7 @@ export default function SortDropdown({
 			{open && (
 				<div
 					role="listbox"
-					className="absolute top-full left-0 mt-2 w-full transition-all ease-in-out bg-secondary-bg rounded-lg shadow-lg z-10"
+					className="absolute top-full left-0 z-10 mt-2 max-h-72 w-full overflow-y-auto overscroll-contain rounded-lg bg-secondary-bg shadow-lg transition-all ease-in-out custom-scrollbar"
 				>
 					{options.map((item) => (
 						<button

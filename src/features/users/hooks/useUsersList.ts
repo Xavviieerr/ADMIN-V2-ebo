@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useDebounce } from "use-debounce";
 import {
@@ -11,17 +11,13 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { getUserList, clampPage } from "../utils/listHelpers";
 import {
   DEFAULT_ROLE_FILTER,
+  RESTRICTED_ROLE_FILTER,
   STORAGE_KEY_USERS_PAGE,
   STORAGE_KEY_USERS_ROLE,
   STORAGE_KEY_USERS_SEARCH,
   STORAGE_KEY_USERS_STATUS,
   STORAGE_KEY_USERS_SORT_BY,
   STORAGE_KEY_USERS_SORT_ORDER,
-  STORAGE_KEY_CONTRIBUTOR_STATUS,
-  STORAGE_KEY_CONTRIBUTOR_SORT_BY,
-  STORAGE_KEY_CONTRIBUTOR_SORT_ORDER,
-  STORAGE_KEY_ACTIVE_VIEW,
-  CONTRIBUTOR_SORT_DIR,
   USERS_LIST_LIMIT,
   USERS_SEARCH_DEBOUNCE_MS,
   sanitizeRoleFilter,
@@ -34,22 +30,25 @@ import {
   readStorageInt,
 } from "./usePersistedState";
 
-const ADMIN_ALLOWED_ROLES = new Set(["user", "contributors"]);
-
-export type ActiveView = "users" | "contributors";
+const ADMIN_ALLOWED_ROLES = new Set(["user", "contributor", "moderator"]);
 
 export type UseUsersListOptions = {
-  initialView?: ActiveView;
+  initialRole?: string;
   initialStatus?: string;
 };
 
+/**
+ * Single source of truth for the users page. The role filter doubles as the
+ * tab selector: selecting "contributor" switches the page to the approved
+ * contributors view, every other role shows the filtered users list.
+ */
 export function useUsersList(options: UseUsersListOptions = {}) {
   const router = useRouter();
   const pathname = usePathname();
   const { hasPermission, isSuperAdmin } = usePermissions();
   const isAdmin = hasPermission("view_user");
   const hasInitialFilter =
-    options.initialView !== undefined || options.initialStatus !== undefined;
+    options.initialRole !== undefined || options.initialStatus !== undefined;
 
   const [searchTerm, setSearchTerm] = usePersistedString(
     STORAGE_KEY_USERS_SEARCH,
@@ -61,83 +60,66 @@ export function useUsersList(options: UseUsersListOptions = {}) {
     1,
     hasInitialFilter ? 1 : undefined,
   );
-  const [roleFilter, setRoleFilter] = usePersistedString(STORAGE_KEY_USERS_ROLE, DEFAULT_ROLE_FILTER);
-  // The users and contributor views keep completely separate status/sort state
-  // so switching tabs never leaks one view's filters into the other.
+  const [roleFilter, setRoleFilter] = usePersistedString(
+    STORAGE_KEY_USERS_ROLE,
+    isSuperAdmin ? DEFAULT_ROLE_FILTER : RESTRICTED_ROLE_FILTER,
+    options.initialRole,
+  );
   const [usersStatusFilter, setUsersStatusFilter] = usePersistedString(
     STORAGE_KEY_USERS_STATUS,
     "all",
-    options.initialView === "contributors" ? undefined : options.initialStatus,
+    options.initialStatus,
   );
-  const [contributorStatusFilter, setContributorStatusFilter] = usePersistedString(
-    STORAGE_KEY_CONTRIBUTOR_STATUS,
-    "pending",
-    options.initialView === "contributors" ? options.initialStatus : undefined,
-  );
-  const [usersSortBy, setUsersSortBy] = usePersistedString(STORAGE_KEY_USERS_SORT_BY, "");
-  const [contributorSortBy, setContributorSortBy] = usePersistedString(
-    STORAGE_KEY_CONTRIBUTOR_SORT_BY,
+  const [usersSortBy, setUsersSortBy] = usePersistedString(
+    STORAGE_KEY_USERS_SORT_BY,
     "",
   );
   const [usersSortOrder, setUsersSortOrder] = usePersistedString(
     STORAGE_KEY_USERS_SORT_ORDER,
     "ASC",
   );
-  const [contributorSortOrder, setContributorSortOrder] = usePersistedString(
-    STORAGE_KEY_CONTRIBUTOR_SORT_ORDER,
-    "ASC",
-  );
-  const [activeView, setActiveView] = useState<ActiveView>(() => {
-    if (options.initialView) return options.initialView;
-    const stored = readStorage(STORAGE_KEY_ACTIVE_VIEW, "users");
-    return stored === "contributors" ? "contributors" : "users";
-  });
 
   useEffect(() => {
-    if (options.initialView) setActiveView(options.initialView);
-    if (options.initialStatus) {
-      if (options.initialView === "contributors") {
-        setContributorStatusFilter(options.initialStatus);
-      } else {
-        setUsersStatusFilter(options.initialStatus);
-      }
+    if (options.initialRole) {
+      setRoleFilter(sanitizeRoleFilter(options.initialRole));
     }
-  }, [
-    options.initialView,
-    options.initialStatus,
-    setContributorStatusFilter,
-    setUsersStatusFilter,
-  ]);
+    if (options.initialStatus) {
+      setUsersStatusFilter(options.initialStatus);
+    }
+  }, [options.initialRole, options.initialStatus, setRoleFilter, setUsersStatusFilter]);
 
-  // For non-super admins, restrict to user-only roles
+  // For non-super admins, restrict to non-admin roles.
   const sanitizedRole = sanitizeRoleFilter(roleFilter);
   const effectiveRoleFilter = isSuperAdmin
     ? sanitizedRole
     : ADMIN_ALLOWED_ROLES.has(sanitizedRole)
       ? sanitizedRole
-      : "user";
+      : RESTRICTED_ROLE_FILTER;
 
-  const [debouncedSearch] = useDebounce(searchTerm.trim(), USERS_SEARCH_DEBOUNCE_MS);
-
-  const isContributorsView = activeView === "contributors";
-
-  // Values exposed to the UI always reflect the active tab.
-  const statusFilter = isContributorsView ? contributorStatusFilter : usersStatusFilter;
-  const sortBy = isContributorsView ? contributorSortBy : usersSortBy;
-  const sortOrder = isContributorsView ? contributorSortOrder : usersSortOrder;
-
-  // Keep each tab's status value valid for its own vocabulary.
+  // Restricted admins cannot select admin roles; fall back to a visible pill.
   useEffect(() => {
-    if (!["all", "active", "pending", "suspended", "inactive"].includes(usersStatusFilter)) {
+    if (!isSuperAdmin && !ADMIN_ALLOWED_ROLES.has(sanitizedRole)) {
+      setRoleFilter(RESTRICTED_ROLE_FILTER);
+    }
+  }, [isSuperAdmin, sanitizedRole, setRoleFilter]);
+
+  const [debouncedSearch] = useDebounce(
+    searchTerm.trim(),
+    USERS_SEARCH_DEBOUNCE_MS,
+  );
+
+  const isContributorsView = sanitizedRole === "contributor";
+
+  // Keep the users status value valid for its own vocabulary.
+  useEffect(() => {
+    if (
+      !["all", "active", "pending", "suspended", "inactive"].includes(
+        usersStatusFilter,
+      )
+    ) {
       setUsersStatusFilter("all");
     }
   }, [usersStatusFilter, setUsersStatusFilter]);
-
-  useEffect(() => {
-    if (!["all", "pending", "approved", "rejected", "suspended"].includes(contributorStatusFilter)) {
-      setContributorStatusFilter("pending");
-    }
-  }, [contributorStatusFilter, setContributorStatusFilter]);
 
   const {
     data: users,
@@ -158,6 +140,7 @@ export function useUsersList(options: UseUsersListOptions = {}) {
     { skip: isContributorsView },
   );
 
+  // The contributors view is approved-only and intentionally has no filters.
   const {
     data: contributorsData,
     isFetching: isContributorsFetching,
@@ -168,14 +151,14 @@ export function useUsersList(options: UseUsersListOptions = {}) {
     {
       page,
       limit: USERS_LIST_LIMIT,
-      sortBy: contributorSortBy || undefined,
-      status: contributorStatusFilter,
-      sortDir: contributorSortBy ? contributorSortOrder : undefined,
+      status: "approved",
     },
     { skip: !isContributorsView },
   );
 
-  const isFetching = isContributorsView ? isContributorsFetching : isUsersFetching;
+  const isFetching = isContributorsView
+    ? isContributorsFetching
+    : isUsersFetching;
   const isError = isContributorsView ? isContributorsError : isUsersError;
   const error = isContributorsView ? contributorsError : usersError;
   const refetch = isContributorsView ? refetchContributors : refetchUsers;
@@ -224,7 +207,7 @@ export function useUsersList(options: UseUsersListOptions = {}) {
     }
   }, []);
 
-  // Restore state on navigation, unless the URL supplied an initial view/filter.
+  // Restore state on navigation, unless the URL supplied an initial filter.
   useEffect(() => {
     if (hasInitialFilter) return;
     if (pathname === "/users") {
@@ -275,15 +258,12 @@ export function useUsersList(options: UseUsersListOptions = {}) {
   };
 
   const resetAllFilters = () => {
-    const defaultRole = isSuperAdmin ? DEFAULT_ROLE_FILTER : "user";
+    const defaultRole = isSuperAdmin ? DEFAULT_ROLE_FILTER : RESTRICTED_ROLE_FILTER;
     setSearchTerm("");
     setRoleFilter(defaultRole);
     setUsersStatusFilter("all");
-    setContributorStatusFilter("pending");
     setUsersSortBy("");
-    setContributorSortBy("");
     setUsersSortOrder("ASC");
-    setContributorSortOrder("ASC");
     setPage(1);
     writeBulkStorage([
       [STORAGE_KEY_USERS_PAGE, "1"],
@@ -292,53 +272,37 @@ export function useUsersList(options: UseUsersListOptions = {}) {
       [STORAGE_KEY_USERS_STATUS, "all"],
       [STORAGE_KEY_USERS_SORT_BY, ""],
       [STORAGE_KEY_USERS_SORT_ORDER, "ASC"],
-      [STORAGE_KEY_CONTRIBUTOR_STATUS, "pending"],
-      [STORAGE_KEY_CONTRIBUTOR_SORT_BY, ""],
-      [STORAGE_KEY_CONTRIBUTOR_SORT_ORDER, "ASC"],
     ]);
   };
 
   const handleRoleFilterChange = (value: string) => {
-    if (value === "contributors") {
-      setActiveView("contributors");
-      setPage(1);
-      writeBulkStorage([
-        [STORAGE_KEY_ACTIVE_VIEW, "contributors"],
-        [STORAGE_KEY_USERS_PAGE, "1"],
-      ]);
-      return;
-    }
-
-    setActiveView("users");
-    writeBulkStorage([[STORAGE_KEY_ACTIVE_VIEW, "users"]]);
     setRoleFilter(sanitizeRoleFilter(value));
     setPage(1);
   };
 
   const handleStatusFilterChange = (value: string) => {
-    if (isContributorsView) setContributorStatusFilter(value);
-    else setUsersStatusFilter(value);
+    setUsersStatusFilter(value);
     setPage(1);
   };
 
   const handleSortByChange = (value: string) => {
-    if (isContributorsView) {
-      setContributorSortBy(value);
-      setContributorSortOrder(value ? CONTRIBUTOR_SORT_DIR[value] ?? "ASC" : "ASC");
-    } else {
-      setUsersSortBy(value);
-      setUsersSortOrder("ASC");
-    }
+    setUsersSortBy(value);
+    setUsersSortOrder("ASC");
     setPage(1);
   };
 
   const handleSortOrderChange = (value: string) => {
-    if (isContributorsView) setContributorSortOrder(value);
-    else setUsersSortOrder(value);
+    setUsersSortOrder(value);
     setPage(1);
   };
 
   const handleViewUser = (userId: string, contributorId?: string) => {
+    if (contributorId) {
+      router.push(`/users/contributors/${contributorId}`);
+      return;
+    }
+    if (isContributorsView) return;
+
     writeBulkStorage([
       [STORAGE_KEY_USERS_PAGE, page.toString()],
       [STORAGE_KEY_USERS_SEARCH, searchTerm],
@@ -346,24 +310,16 @@ export function useUsersList(options: UseUsersListOptions = {}) {
       [STORAGE_KEY_USERS_STATUS, usersStatusFilter],
       [STORAGE_KEY_USERS_SORT_BY, usersSortBy],
       [STORAGE_KEY_USERS_SORT_ORDER, usersSortOrder],
-      [STORAGE_KEY_CONTRIBUTOR_STATUS, contributorStatusFilter],
-      [STORAGE_KEY_CONTRIBUTOR_SORT_BY, contributorSortBy],
-      [STORAGE_KEY_CONTRIBUTOR_SORT_ORDER, contributorSortOrder],
-      [STORAGE_KEY_ACTIVE_VIEW, activeView],
     ]);
-    const params = new URLSearchParams();
-    if (isContributorsView || contributorId) {
-      params.set("role", "contributor");
-      if (contributorId) params.set("contributorId", contributorId);
-    }
-    const queryString = params.toString();
-    router.push(`/users/${userId}${queryString ? `?${queryString}` : ""}`);
+    router.push(`/users/${userId}`);
   };
 
   const goToPage = (next: number) => {
     setPage((prev) => {
       const target = Number.isFinite(next) ? Math.floor(next) : prev;
-      return pagination ? clampPage(target, pagination.totalPages) : Math.max(target, 1);
+      return pagination
+        ? clampPage(target, pagination.totalPages)
+        : Math.max(target, 1);
     });
   };
 
@@ -371,10 +327,10 @@ export function useUsersList(options: UseUsersListOptions = {}) {
     searchTerm,
     page,
     roleFilter,
-    statusFilter,
-    sortBy,
-    sortOrder,
-    activeView,
+    statusFilter: usersStatusFilter,
+    sortBy: usersSortBy,
+    sortOrder: usersSortOrder,
+    isContributorsView,
     userList,
     contributorList,
     pagination,

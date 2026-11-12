@@ -30,7 +30,7 @@ const TopContributors = ({
       title={t("home.topContributors", "Top contributor")}
       action={
         <PermissionGate permission="view_user">
-          <Link href="/users?view=contributors" className={cardLinkClass}>
+          <Link href="/users/contributors" className={cardLinkClass}>
             {t("home.viewAll", "View All")}
           </Link>
         </PermissionGate>

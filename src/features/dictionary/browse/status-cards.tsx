@@ -3,7 +3,7 @@
 import React from "react";
 import { LocaleWrapper, PermissionGate } from "@/features/shared";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { FileText, Plus } from "lucide-react";
 import { WordPagination } from "../lib";
 import { useSearchParams } from "next/navigation";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -61,17 +61,28 @@ const DictionaryAnalytics = ({
           </p>
         </div>
 
-        <PermissionGate permission="add_word">
+        <div className="flex items-center gap-3">
+          <PermissionGate permission="add_word">
+            <Link
+              href={"/guonopedia/dictionary/add"}
+              className="secondary-btn flex items-center gap-3"
+            >
+              <Plus />
+              <p className="max-md:hidden">
+                <LocaleWrapper item="common.addWord" fallback="Add Word" />
+              </p>
+            </Link>
+          </PermissionGate>
           <Link
-            href={"/guonopedia/dictionary/add"}
+            href="/guidelines"
             className="secondary-btn flex items-center gap-3"
           >
-            <Plus />
+            <FileText />
             <p className="max-md:hidden">
-              <LocaleWrapper item="common.addWord" fallback="Add Word" />
+              {t("common.readGuidelines", "Read guidelines")}
             </p>
           </Link>
-        </PermissionGate>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mt-8">

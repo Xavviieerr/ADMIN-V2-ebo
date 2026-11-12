@@ -3,6 +3,7 @@ import type { Contributor } from "../../types";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocale } from "@/contexts/LocaleContext";
 import UserActionsPopover from "./user-actions-popover";
+import Image from "next/image";
 
 type MobileUserCardsProps = {
   filteredUsers: User[];
@@ -56,13 +57,24 @@ const MobileUserCards = ({
               className="bg-[#1E1E1E] rounded-lg border border-white/10 p-4 space-y-3 cursor-pointer hover:bg-[#2a2a2a]/50 transition-colors"
             >
               <div className="flex items-start justify-between">
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-sm sm:text-base font-medium text-white truncate">
-                    {contributor.user.firstName} {contributor.user.lastName}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-gray-300 mt-1">
-                    @{contributor.user.username}
-                  </p>
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <Image
+                    src={
+                      contributor.user.profilePictureUrl || "/default-avatar.svg"
+                    }
+                    alt={`${contributor.user.firstName} ${contributor.user.lastName}`}
+                    width={44}
+                    height={44}
+                    className="h-11 w-11 shrink-0 rounded-full object-cover"
+                  />
+                  <div className="min-w-0">
+                    <h3 className="text-sm sm:text-base font-medium text-white truncate">
+                      {contributor.user.firstName} {contributor.user.lastName}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-gray-300 mt-1">
+                      @{contributor.user.username}
+                    </p>
+                  </div>
                 </div>
                 <span
                   className={`text-xs font-medium capitalize px-2 py-1 rounded ${CONTRIBUTOR_STATUS_COLORS[contributor.status] || "text-gray-400"} bg-white/5`}
@@ -117,13 +129,22 @@ const MobileUserCards = ({
             className="bg-[#1E1E1E] rounded-lg border border-white/10 p-4 space-y-3 cursor-pointer hover:bg-[#2a2a2a]/50 transition-colors"
           >
             <div className="flex items-start justify-between">
-              <div className="flex-1 min-w-0">
-                <h3 className="text-sm sm:text-base font-medium text-white truncate">
-                  {user.firstName} {user.lastName}
-                </h3>
-                <p className="text-xs sm:text-sm text-gray-300 mt-1">
-                  {user.email}
-                </p>
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <Image
+                  src={user.profilePictureUrl || "/default-avatar.svg"}
+                  alt={`${user.firstName} ${user.lastName}`}
+                  width={44}
+                  height={44}
+                  className="h-11 w-11 shrink-0 rounded-full object-cover"
+                />
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-base font-medium text-white truncate">
+                    {user.firstName} {user.lastName}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-gray-300 mt-1">
+                    {user.email}
+                  </p>
+                </div>
               </div>
               <div onClick={(e) => e.stopPropagation()}>
                 <UserActionsPopover

@@ -5,6 +5,7 @@ import { User } from "@/types/userTypes";
 import type { Contributor } from "../../types";
 import UserActionsPopover from "./user-actions-popover";
 import moment from "moment";
+import Image from "next/image";
 
 const CONTRIBUTOR_STATUS_COLORS: Record<string, string> = {
   approved: "text-green-400",
@@ -75,7 +76,19 @@ const UserTable = ({
                     className="hover:bg-[#2a2a2a]/50 transition-colors cursor-pointer"
                   >
                     <td className="px-4 xl:px-6 py-3 xl:py-4 text-xs sm:text-sm text-white font-medium">
-                      {contributor.user.firstName}
+                      <div className="flex items-center gap-3">
+                        <Image
+                          src={
+                            contributor.user.profilePictureUrl ||
+                            "/default-avatar.svg"
+                          }
+                          alt={`${contributor.user.firstName} ${contributor.user.lastName}`}
+                          width={36}
+                          height={36}
+                          className="h-9 w-9 shrink-0 rounded-full object-cover"
+                        />
+                        <span>{contributor.user.firstName}</span>
+                      </div>
                     </td>
                     <td className="px-4 xl:px-6 py-3 xl:py-4 text-xs sm:text-sm text-white font-medium">
                       {contributor.user.lastName}
@@ -167,7 +180,16 @@ const UserTable = ({
                       className="hover:bg-[#2a2a2a]/50 transition-colors cursor-pointer"
                     >
                       <td className="px-4 xl:px-6 py-3 xl:py-4 text-xs sm:text-sm text-white font-medium">
-                        {user.firstName}
+                        <div className="flex items-center gap-3">
+                          <Image
+                            src={user.profilePictureUrl || "/default-avatar.svg"}
+                            alt={`${user.firstName} ${user.lastName}`}
+                            width={36}
+                            height={36}
+                            className="h-9 w-9 shrink-0 rounded-full object-cover"
+                          />
+                          <span>{user.firstName}</span>
+                        </div>
                       </td>
                       <td className="px-4 xl:px-6 py-3 xl:py-4 text-xs sm:text-sm text-white font-medium">
                         {user.lastName}

@@ -152,6 +152,31 @@ export type UserStats = {
   contributors: number;
 };
 
+export const CONTRIBUTOR_SCOPES = [
+  "lyrics",
+  "customs",
+  "folktales",
+  "dictionary",
+  "name",
+  "figure",
+  "place",
+  "culture",
+  "community",
+  "music",
+  "education",
+  "other",
+] as const;
+
+export type ContributorScope = (typeof CONTRIBUTOR_SCOPES)[number];
+
+export type ContributorStatus = "approved" | "pending" | "rejected" | "suspended";
+
+export type ContributorReviewer = {
+  id: string;
+  firstName: string;
+  lastName: string;
+};
+
 export type Contributor = {
   id: string;
   user: {
@@ -159,8 +184,12 @@ export type Contributor = {
     username: string;
     firstName: string;
     lastName: string;
+    email?: string;
+    role?: string;
+    profilePictureUrl?: string | null;
   };
-  status: "approved" | "pending" | "rejected" | "suspended";
+  scope?: ContributorScope | null;
+  status: ContributorStatus;
   applicationNote: string;
   expertise: string;
   submissionCount: number;
@@ -172,6 +201,22 @@ export type Contributor = {
   rejectionReason?: string | null;
   createdAt: string;
   updatedAt: string;
+};
+
+/**
+ * A contributor record grouped by scope. The scopes endpoint is keyed by the
+ * contributor's user id and returns one record per scope application.
+ */
+export type ContributorScopeRecord = {
+  id: string;
+  scope: ContributorScope | null;
+  status: ContributorStatus;
+  expertise: string;
+  submissionCount: number;
+  approvedCount: number;
+  approvedBy: ContributorReviewer | null;
+  rejectedBy: ContributorReviewer | null;
+  suspendedBy: ContributorReviewer | null;
 };
 
 export type ContributorStats = {

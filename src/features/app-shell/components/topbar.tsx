@@ -2,7 +2,7 @@
 
 import { LocaleSwitcher } from "@/components/i18n/LocaleSwitcher";
 import NotificationBell from "@/features/notifications/components/notification-bell";
-import { ChevronDown, LogOut, User } from "lucide-react";
+import { ChevronDown, LogOut, Settings, User } from "lucide-react";
 import {
   useParams,
   usePathname,
@@ -113,6 +113,17 @@ export default function Topbar() {
               >
                 <User className="w-4 h-4" />
                 {t("sidebar.profile")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDropdownOpen(false);
+                  router.push("/settings");
+                }}
+                className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-[#f5f5f5] hover:bg-[#23232a] transition-colors"
+              >
+                <Settings className="w-4 h-4" />
+                {t("sidebar.settings")}
               </button>
               <button
                 type="button"

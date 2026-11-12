@@ -5,6 +5,7 @@ export {
   UserAnalytics,
   UsersPagination,
   MobileUserCards,
+  SortDropdown,
 } from "./user-list";
 
 export {

@@ -16,6 +16,14 @@ const Community = ({ stats }: { stats: HomeStatsSummary | undefined }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
 
+  const breakdown = stats?.contributors?.breakdown ?? [];
+  const sumStatus = (status: string) =>
+    breakdown
+      .filter((entry) => entry.status === status)
+      .reduce((total, entry) => total + (Number(entry.count) || 0), 0);
+  const pendingContributors = sumStatus("pending");
+  const approvedContributors = sumStatus("approved");
+
   const rows = stats
     ? [
         {
@@ -30,11 +38,11 @@ const Community = ({ stats }: { stats: HomeStatsSummary | undefined }) => {
         {
           label: t("home.contributorApplications", "Contributor applications"),
           value: [
-            `${(stats.pendingContributors ?? 0).toLocaleString()} ${t(
+            `${pendingContributors.toLocaleString()} ${t(
               "common.pending",
               "Pending",
             )}`,
-            `${(stats.approvedContributors ?? 0).toLocaleString()} ${t(
+            `${approvedContributors.toLocaleString()} ${t(
               "common.approved",
               "Approved",
             )}`,
@@ -85,7 +93,7 @@ const Community = ({ stats }: { stats: HomeStatsSummary | undefined }) => {
 
           <PermissionGate permission="view_user">
             <Link
-              href="/users?view=contributors&status=pending"
+              href="/users/contributors?status=pending"
               className={`${compactActionClass} mt-auto self-start`}
             >
               <MessagesSquare size={14} />

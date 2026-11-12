@@ -1,4 +1,9 @@
-import type { Contributor, ContributorStats, ContributorListResponse } from "@/features/users/types";
+import type {
+  Contributor,
+  ContributorScopeRecord,
+  ContributorStats,
+  ContributorListResponse,
+} from "@/features/users/types";
 import type { AppEndpointBuilder } from "./types";
 
 export const contributorEndpoints = (builder: AppEndpointBuilder) => ({
@@ -9,15 +14,17 @@ export const contributorEndpoints = (builder: AppEndpointBuilder) => ({
       limit?: number;
       sortBy?: string;
       status?: string;
+      scope?: string;
       sortDir?: string;
     }
   >({
-    query: ({ page = 1, limit = 10, sortBy, status, sortDir }) => {
+    query: ({ page = 1, limit = 10, sortBy, status, scope, sortDir }) => {
       const params = new URLSearchParams();
       params.append("page", page.toString());
       params.append("limit", limit.toString());
       if (sortBy) params.append("sortBy", sortBy);
       if (status && status !== "all") params.append("status", status);
+      if (scope && scope !== "all") params.append("scope", scope);
       if (sortDir) params.append("sortDir", sortDir);
       return {
         url: `/contributors?${params.toString()}`,
@@ -25,6 +32,29 @@ export const contributorEndpoints = (builder: AppEndpointBuilder) => ({
       };
     },
     providesTags: ["contributors"],
+  }),
+
+  /**
+   * Returns every scope application for a contributor. Keyed by the
+   * contributor's *user* id, not the contributor record id.
+   */
+  getContributorScopes: builder.query<
+    { data: ContributorScopeRecord[] | { items: ContributorScopeRecord[] } },
+    { userId: string }
+  >({
+    query({ userId }) {
+      return {
+        url: `/contributors/${userId}/scopes`,
+        method: "GET",
+      };
+    },
+    providesTags: (result, error, { userId }) =>
+      userId
+        ? [
+            { type: "contributors", id: userId },
+            "contributors",
+          ]
+        : ["contributors"],
   }),
 
   getContributorStats: builder.query<{ data: ContributorStats }, void>({

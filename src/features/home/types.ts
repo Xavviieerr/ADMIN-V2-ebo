@@ -3,11 +3,22 @@ export type GrowthPoint = {
   count: number;
 };
 
+import type { ContributorScope } from "../users/types";
+
+export type ContributorBreakdownEntry = {
+  scope: ContributorScope | null;
+  status: string;
+  count: number;
+};
+
+export type ContributorsSummary = {
+  breakdown: ContributorBreakdownEntry[];
+  total: number;
+};
+
 export type HomeStatsSummary = {
   totalUsers: number;
-  totalContributors: number;
-  pendingContributors: number;
-  approvedContributors: number;
+  contributors?: ContributorsSummary;
   activeUsersToday: number;
   activeUsersThisWeek: number;
   activeUsersThisMonth: number;

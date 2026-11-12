@@ -43,7 +43,11 @@ export const userEndpoints = (builder: AppEndpointBuilder) => ({
       const params = new URLSearchParams();
 
       if (search) params.append("search", search);
-      if (role && role !== "all" && ["user", "admin", "super_admin"].includes(role))
+      if (
+        role &&
+        role !== "all" &&
+        ["user", "contributor", "moderator", "admin", "super_admin"].includes(role)
+      )
         params.append("role", role);
       if (status && status !== "all") params.append("status", status);
       if (sortBy && ["email", "username", "name"].includes(sortBy))

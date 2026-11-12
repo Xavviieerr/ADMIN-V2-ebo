@@ -16,17 +16,16 @@ import {
 } from "./components";
 import type { UserStats } from "./types";
 import { useUsersList } from "./hooks";
-import type { ActiveView } from "./hooks/useUsersList";
 import { useDeleteConfirmation } from "./hooks/useDeleteConfirmation";
 import { USERS_LIST_LIMIT } from "./constants";
 
 const UserManagementFeature = ({
   data,
-  initialView,
+  initialRole,
   initialStatus,
 }: {
   data: UserStats | null;
-  initialView?: ActiveView;
+  initialRole?: string;
   initialStatus?: string;
 }) => {
   const { locale } = useLocale();
@@ -38,7 +37,7 @@ const UserManagementFeature = ({
     roleFilter,
     statusFilter,
     sortBy,
-    activeView,
+    isContributorsView,
     userList,
     contributorList,
     pagination,
@@ -60,7 +59,7 @@ const UserManagementFeature = ({
     handleNext,
     handlePrev,
     goToPage,
-  } = useUsersList({ initialView, initialStatus });
+  } = useUsersList({ initialRole, initialStatus });
 
   const {
     showDeleteModal,
@@ -72,8 +71,6 @@ const UserManagementFeature = ({
 
   const hasActiveFilters =
     searchTerm.trim().length > 0 || roleFilter !== "all" || statusFilter !== "all";
-
-  const isContributorsView = activeView === "contributors";
 
   if (isFetching && !userList.length && !contributorList.length && !pagination) {
     return (
@@ -108,46 +105,49 @@ const UserManagementFeature = ({
 
       <UserFilter
         role={roleFilter}
-        activeView={activeView}
         isSuperAdmin={isSuperAdmin}
         isAdmin={isAdmin}
         handleRoleFilterChange={handleRoleFilterChange}
       />
 
-      <SearchFilter
-        searchTerm={searchTerm}
-        isFetching={isFetching}
-        handleSearchChange={handleSearchChange}
-        handleSearchText={handleSearchText}
-        clearSearch={clearSearch}
-        handleStatusFilterChange={handleStatusFilterChange}
-        statusFilter={statusFilter}
-        sortBy={sortBy}
-        handleSortByChange={handleSortByChange}
-        isContributorsView={isContributorsView}
-      />
+      {!isContributorsView ? (
+        <SearchFilter
+          searchTerm={searchTerm}
+          isFetching={isFetching}
+          handleSearchChange={handleSearchChange}
+          handleSearchText={handleSearchText}
+          clearSearch={clearSearch}
+          handleStatusFilterChange={handleStatusFilterChange}
+          statusFilter={statusFilter}
+          sortBy={sortBy}
+          handleSortByChange={handleSortByChange}
+          isContributorsView={isContributorsView}
+        />
+      ) : null}
 
-      <UserTable
-        filteredUsers={userList}
-        contributors={contributorList}
-        isContributorsView={isContributorsView}
-        handleViewUser={handleViewUser}
-        handleDelete={handleDelete}
-        isSuperAdmin={isSuperAdmin}
-        hasPermission={hasPermission}
-      />
+      <div className={isContributorsView ? "mt-10" : undefined}>
+        <UserTable
+          filteredUsers={userList}
+          contributors={contributorList}
+          isContributorsView={isContributorsView}
+          handleViewUser={handleViewUser}
+          handleDelete={handleDelete}
+          isSuperAdmin={isSuperAdmin}
+          hasPermission={hasPermission}
+        />
 
-      <MobileUserCards
-        filteredUsers={userList}
-        contributors={contributorList}
-        isContributorsView={isContributorsView}
-        handleViewUser={handleViewUser}
-        handleDelete={handleDelete}
-        isSuperAdmin={isSuperAdmin}
-        hasPermission={hasPermission}
-        hasActiveFilters={hasActiveFilters}
-        resetAllFilters={resetAllFilters}
-      />
+        <MobileUserCards
+          filteredUsers={userList}
+          contributors={contributorList}
+          isContributorsView={isContributorsView}
+          handleViewUser={handleViewUser}
+          handleDelete={handleDelete}
+          isSuperAdmin={isSuperAdmin}
+          hasPermission={hasPermission}
+          hasActiveFilters={hasActiveFilters}
+          resetAllFilters={resetAllFilters}
+        />
+      </div>
 
       {pagination && pagination.totalPages > 0 && (
         <div className="flex items-center w-full gap-4 justify-between">

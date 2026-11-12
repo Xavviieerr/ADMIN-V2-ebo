@@ -108,11 +108,6 @@ export const DISABLED_MODERATION_TYPES = [
     labelKey: "sidebar.folktales",
     fallback: "Folktales",
   },
-  {
-    key: "community",
-    labelKey: "home.community",
-    fallback: "Community",
-  },
 ] as const;
 
 export const SCHEDULE_MAX_DAYS = 30;

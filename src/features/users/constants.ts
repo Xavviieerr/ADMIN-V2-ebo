@@ -7,7 +7,6 @@ export const STORAGE_KEY_USERS_SORT_ORDER = "users_sort_order";
 export const STORAGE_KEY_CONTRIBUTOR_STATUS = "contributors_status_filter";
 export const STORAGE_KEY_CONTRIBUTOR_SORT_BY = "contributors_sort_by";
 export const STORAGE_KEY_CONTRIBUTOR_SORT_ORDER = "contributors_sort_order";
-export const STORAGE_KEY_ACTIVE_VIEW = "users_active_view";
 
 export const USERS_LIST_LIMIT = 8;
 export const USERS_SEARCH_DEBOUNCE_MS = 400;
@@ -62,19 +61,47 @@ export const CONTRIBUTOR_SORT_DIR: Record<string, string> = {
 
 export const ROLE_FILTER_OPTIONS: FilterOption[] = [
   { value: "all", label: "common.allRoles" },
-  { value: "admin", label: "common.admin" },
   { value: "user", label: "common.users" },
-  { value: "contributors", label: "common.contributors" },
+  { value: "moderator", label: "common.moderator" },
+  { value: "admin", label: "common.admin" },
+  { value: "super_admin", label: "common.superAdmin" },
+  { value: "contributor", label: "common.contributors" },
 ];
 
 export const ADMIN_ROLE_FILTER_OPTIONS: FilterOption[] = [
   { value: "user", label: "common.users" },
-  { value: "contributors", label: "common.contributors" },
+  { value: "moderator", label: "common.moderator" },
+  { value: "contributor", label: "common.contributors" },
 ];
 
 const ALLOWED_ROLE_FILTERS = new Set(
-  ROLE_FILTER_OPTIONS.map((o) => o.value).concat(["super_admin"]),
+  ROLE_FILTER_OPTIONS.map((o) => o.value),
 );
+
+export const CONTRIBUTOR_SCOPE_OPTIONS: FilterOption[] = [
+  { value: "lyrics", label: "Lyrics", labelKey: "common.contributorScopes.lyrics" },
+  { value: "customs", label: "Customs", labelKey: "common.contributorScopes.customs" },
+  { value: "folktales", label: "Folktales", labelKey: "common.contributorScopes.folktales" },
+  { value: "dictionary", label: "Dictionary", labelKey: "common.contributorScopes.dictionary" },
+  { value: "name", label: "Names", labelKey: "common.contributorScopes.name" },
+  { value: "figure", label: "Figures", labelKey: "common.contributorScopes.figure" },
+  { value: "place", label: "Places", labelKey: "common.contributorScopes.place" },
+  { value: "culture", label: "Culture", labelKey: "common.contributorScopes.culture" },
+  { value: "community", label: "Community", labelKey: "common.contributorScopes.community" },
+  { value: "music", label: "Music", labelKey: "common.contributorScopes.music" },
+  { value: "education", label: "Education", labelKey: "common.contributorScopes.education" },
+  { value: "other", label: "Other", labelKey: "common.contributorScopes.other" },
+];
+
+export function getContributorScopeLabel(
+  scope: string | null | undefined,
+  t: (key: string, fallback?: string) => string,
+): string {
+  if (!scope) return t("common.general", "General");
+  const option = CONTRIBUTOR_SCOPE_OPTIONS.find((item) => item.value === scope);
+  if (option) return t(option.labelKey ?? option.label, option.label);
+  return scope.replace(/_/g, " ");
+}
 
 export function sanitizeRoleFilter(role: string | null | undefined): string {
   if (!role || !ALLOWED_ROLE_FILTERS.has(role)) return DEFAULT_ROLE_FILTER;

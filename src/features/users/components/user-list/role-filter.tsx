@@ -51,7 +51,7 @@ const UserFilter = ({
           className="primary-btn ml-auto inline-flex shrink-0 items-center gap-2 rounded px-4 py-2 text-sm font-medium"
         >
           <UsersRound className="h-4 w-4" />
-          {t("common.viewAllContributors", "View all contributors")}
+          {t("common.viewAllApplications", "View all applications")}
         </Link>
       ) : null}
     </div>

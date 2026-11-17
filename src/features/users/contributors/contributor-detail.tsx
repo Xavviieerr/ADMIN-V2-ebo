@@ -21,12 +21,15 @@ import ContributorScopesTab from "./components/contributor-scopes-tab";
 
 const ContributorDetailFeature = ({
   contributorId,
+  initialTab = "profile",
 }: {
   contributorId: string;
+  initialTab?: ContributorDetailTab;
 }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
-  const [activeTab, setActiveTab] = useState<ContributorDetailTab>("profile");
+  const [activeTab, setActiveTab] =
+    useState<ContributorDetailTab>(initialTab);
 
   const { data, isLoading, isError, error, refetch } =
     useGetContributorByIdQuery({ contributorId });

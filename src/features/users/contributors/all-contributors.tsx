@@ -45,7 +45,7 @@ const AllContributorsFeature = ({
   const totalPages = data?.data?.totalPages ?? 1;
 
   const openContributor = (contributor: Contributor) => {
-    router.push(`/users/contributors/${contributor.id}`);
+    router.push(`/users/contributors/${contributor.id}?tab=scopes`);
   };
 
   const resetPage = () => setPage(1);

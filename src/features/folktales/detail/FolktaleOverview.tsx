@@ -8,7 +8,6 @@ import { folktaleTypeOption } from "../model/constants";
 import {
   formatDate,
   formatDateTime,
-  formatDuration,
   formatNumber,
   formatReadingTime,
 } from "../model/format";
@@ -146,6 +145,7 @@ const FolktaleOverview = ({
             </p>
           )}
 
+          {/* Audio is temporarily hidden until upload support ships.
           <div className="border-t border-white/10 pt-3 flex flex-col gap-2">
             <Row
               label={t("folktales.detail.audio", "Audio")}
@@ -169,6 +169,7 @@ const FolktaleOverview = ({
               value={formatDuration(data.audioDurationSeconds)}
             />
           </div>
+          */}
         </div>
 
         <div className="bg-secondary-bg p-4 rounded-md text-sm flex flex-col gap-2">
@@ -198,10 +199,12 @@ const FolktaleOverview = ({
             label={t("folktales.detail.views", "Views")}
             value={formatNumber(data.viewCount)}
           />
+          {/* Audio plays are hidden while audio is disabled.
           <Row
             label={t("folktales.detail.plays", "Audio plays")}
             value={formatNumber(data.playCount)}
           />
+          */}
           <Row
             label={t("folktales.detail.created", "Created")}
             value={formatDate(data.createdAt)}

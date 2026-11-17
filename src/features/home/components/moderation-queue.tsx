@@ -132,7 +132,9 @@ function normalizeRecord(
           ? text(record.name)
           : type === "names"
             ? text(record.name)
-            : text(record.fullName);
+            : type === "folktales"
+              ? text(record.title)
+              : text(record.fullName);
   const subtitle =
     type === "word"
       ? text(record.erevwe)
@@ -142,7 +144,9 @@ function normalizeRecord(
           ? text(record.type)
           : type === "names"
             ? text(record.meaning) || text(record.pronunciation)
-            : text(record.occupation) || text(record.era);
+            : type === "folktales"
+              ? text(record.summary) || text(record.type)
+              : text(record.occupation) || text(record.era);
   const submitter = resolveSubmitter(record);
 
   return {
@@ -241,6 +245,10 @@ const ModerationQueue = () => {
     { type: "figures", limit: FETCH_LIMIT },
     { skip: !canView("view_figure") },
   );
+  const folktalesQuery = useGetRecentModerationQuery(
+    { type: "folktales", limit: FETCH_LIMIT },
+    { skip: !canView("view_folktale") },
+  );
   const [moderateItem, { isLoading: isModerating }] =
     useModerateRecentItemMutation();
 
@@ -293,6 +301,7 @@ const ModerationQueue = () => {
     places: placesQuery,
     names: namesQuery,
     figures: figuresQuery,
+    folktales: folktalesQuery,
   };
   const itemsByType: Record<ModerationType, ModerationItem[]> = {
     word: (wordsQuery.data?.data ?? []).map((record) =>
@@ -309,6 +318,9 @@ const ModerationQueue = () => {
     ),
     figures: (figuresQuery.data?.data ?? []).map((record) =>
       normalizeRecord("figures", record),
+    ),
+    folktales: (folktalesQuery.data?.data ?? []).map((record) =>
+      normalizeRecord("folktales", record),
     ),
   };
 

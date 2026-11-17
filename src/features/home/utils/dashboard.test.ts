@@ -58,6 +58,14 @@ const health: ContentHealth = {
     lastAdded: null,
     lastAddedLabel: null,
   },
+  folktaleHealth: {
+    count: 4,
+    approved: 2,
+    pending: 0,
+    rejected: 0,
+    lastAdded: "2026-11-13T00:00:00.000Z",
+    lastAddedLabel: "Nov 13",
+  },
 };
 
 describe("home dashboard helpers", () => {
@@ -103,9 +111,12 @@ describe("home dashboard helpers", () => {
       "placeHealth",
       "nameHealth",
       "notableFigureHealth",
+      "folktaleHealth",
     ]);
     expect(rows[0].section.pending).toBe(4);
     expect(rows[0].permission).toBe("view_word");
+    expect(rows[5].permission).toBe("view_folktale");
+    expect(rows[5].href).toBe("/guonopedia/folktales");
   });
 
   it("returns no health rows without payload", () => {

@@ -32,7 +32,7 @@ export default function MediaStage({ stage }: { stage: FolktaleStage }) {
           <p className="text-sm text-gray-400 mt-1">
             {t(
               "folktales.stages.mediaHint",
-              "Add a cover, audio, tags and the people behind the recording. Every field here is optional.",
+              "Add a cover, tags and the people behind the story. Every field here is optional.",
             )}
           </p>
         </div>

@@ -195,6 +195,9 @@ export type ContentHealth = {
   customHealth?: HealthSection;
   customsHealth?: HealthSection;
   customs?: HealthSection;
+  folktaleHealth?: HealthSection;
+  folktalesHealth?: HealthSection;
+  folktales?: HealthSection;
 };
 
 export type HomeStats = {
@@ -213,7 +216,13 @@ export type HomeStats = {
   contentHealth?: ContentHealth;
 };
 
-export type ModerationType = "word" | "customs" | "places" | "names" | "figures";
+export type ModerationType =
+  | "word"
+  | "customs"
+  | "places"
+  | "names"
+  | "figures"
+  | "folktales";
 
 export type RecentModerationRecord = {
   id: string;
@@ -223,6 +232,7 @@ export type RecentModerationRecord = {
   ota?: string;
   erevwe?: string | null;
   title?: string;
+  summary?: string | null;
   localTitle?: string | null;
   name?: string;
   fullName?: string;

@@ -95,6 +95,14 @@ export const MODERATION_TYPES: ModerationTypeConfig[] = [
     moderatePermission: "moderate_figure",
     detailPath: "/guonopedia/figures",
   },
+  {
+    key: "folktales",
+    labelKey: "sidebar.folktales",
+    fallback: "Folktales",
+    viewPermission: "view_folktale",
+    moderatePermission: "moderate_folktale",
+    detailPath: "/guonopedia/folktales",
+  },
 ];
 
 export const SCHEDULE_MAX_DAYS = 30;

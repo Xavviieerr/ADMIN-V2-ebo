@@ -78,7 +78,7 @@ const EditFolktaleFeature: React.FC<{ initial: FolktaleDetail }> = ({
             <p>
               {t(
                 "folktales.form.lockedHint",
-                "You can still correct the title, summary, story text, cover, audio and credits below. Those changes go live immediately, so review them carefully. Illustrations, characters and glossary terms stay locked until the folktale is returned to draft.",
+                "You can still correct the title, summary, story text, cover and credits below. Those changes go live immediately, so review them carefully. Illustrations, characters and glossary terms stay locked until the folktale is returned to draft.",
               )}
             </p>
           </div>

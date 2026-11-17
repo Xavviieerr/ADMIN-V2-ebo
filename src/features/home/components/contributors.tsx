@@ -93,7 +93,7 @@ const Contributors = ({
               {total.toLocaleString()}
             </p>
             <p className="pb-1 text-[11px] text-gray-txt-50/70">
-              {t("home.contributorsInTotal", "contributors in total")}
+              {t("home.contributorsInTotal", "Applications in total")}
             </p>
           </div>
 

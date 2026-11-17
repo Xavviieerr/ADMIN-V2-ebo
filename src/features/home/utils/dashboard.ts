@@ -99,6 +99,18 @@ export function getHealthRows(health?: ContentHealth): HealthRow[] {
           health.figures,
       ),
     },
+    {
+      key: "folktaleHealth",
+      labelKey: "sidebar.folktales",
+      fallback: "Folktales",
+      href: "/guonopedia/folktales",
+      permission: "view_folktale",
+      section: normalizeSection(
+        health.folktaleHealth ??
+          health.folktalesHealth ??
+          health.folktales,
+      ),
+    },
   ];
 }
 

@@ -74,7 +74,7 @@ export default function StagesTable({ stage }: { stage: FolktaleStage }) {
       label: t("folktales.stages.media", "Media & credits"),
       hint: t(
         "folktales.stages.mediaRowHint",
-        "Cover, tags, audio, storyteller and narrator",
+        "Cover, tags, storyteller and narrator",
       ),
       state: mediaStageState(core),
       value: "media",

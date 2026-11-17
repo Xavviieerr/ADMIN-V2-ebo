@@ -1,6 +1,7 @@
 import { AppEndpointBuilder } from "./types";
 import type {
   ModerationType,
+  RecentModerationRecord,
   RecentModerationResponse,
   WordRecord,
 } from "@/features/home/types";
@@ -59,9 +60,25 @@ export const homeEndpoints = (builder: AppEndpointBuilder) => ({
     { type: ModerationType; page?: number; limit?: number }
   >({
     query: ({ type, page = 1, limit = 100 }) => ({
-      url: `/${type}/recent?page=${page}&limit=${limit}`,
+      url:
+        type === "folktales"
+          ? `/folktales?status=pending&page=${page}&limit=${limit}`
+          : `/${type}/recent?page=${page}&limit=${limit}`,
       method: "GET",
     }),
+    transformResponse: (response, _meta, arg) => {
+      if (arg.type !== "folktales") {
+        return response as RecentModerationResponse;
+      }
+      const body = response as {
+        data?: { items?: RecentModerationRecord[] };
+        message?: string;
+      };
+      return {
+        data: body?.data?.items ?? [],
+        message: body?.message,
+      };
+    },
   }),
 
   moderateRecentItem: builder.mutation<

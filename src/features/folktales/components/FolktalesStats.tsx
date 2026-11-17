@@ -60,6 +60,7 @@ const CARDS = [
     captionKey: "folktales.stats.totalViewsCaption",
     captionFallback: "Times readers have opened a folktale",
   },
+  /*
   {
     key: "folktales.stats.totalPlays",
     fallback: "Audio plays",
@@ -74,6 +75,7 @@ const CARDS = [
     captionKey: "folktales.stats.liveWithAudioCaption",
     captionFallback: "Published folktales that have a recording",
   },
+  */
 ] as const;
 
 const FolktalesStatsCards = ({ stats }: { stats: FolktalesStats | null }) => (

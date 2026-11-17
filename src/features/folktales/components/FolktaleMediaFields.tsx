@@ -7,26 +7,24 @@ import { useTranslation } from "@/hooks/useTranslation";
 import type { FolktaleCoreDraft } from "../model/payload";
 import type { FolktaleCoreErrors } from "../model/validation";
 import { FolktaleImageField } from "./FolktaleMedia";
-import FormFieldError from "./FormFieldError";
 
 function Helper({ children }: { children: React.ReactNode }) {
   return <p className="text-xs text-gray-400 leading-relaxed">{children}</p>;
 }
 
 /**
- * Cover, tags, audio, narrator and storyteller fields.
+ * Cover, tags, narrator and storyteller fields.
  *
- * Audio uploads are not available yet, so the audio URL is a plain field with
- * explicit guidance. Narrator bio/image stay editable but only persist once the
- * backend flag says it is safe to send them.
+ * Audio is hidden for now; the draft and payload still keep any existing audio
+ * values so nothing is lost when it is re-enabled.
  */
 const FolktaleMediaFields = ({
   core,
-  errors,
   patch,
 }: {
   core: FolktaleCoreDraft;
-  errors: FolktaleCoreErrors;
+  /** Kept for the hidden audio fields, which are restored with them. */
+  errors?: FolktaleCoreErrors;
   patch: (values: Partial<FolktaleCoreDraft>) => void;
 }) => {
   const { locale } = useLocale();
@@ -41,7 +39,7 @@ const FolktaleMediaFields = ({
         <p className="text-sm text-gray-400 mt-1">
           {t(
             "folktales.form.mediaHint",
-            "All fields on this screen are optional. Add at least a cover image or audio if the story is going to the public reader.",
+            "All fields on this screen are optional. Add at least a cover image if the story is going to the public reader.",
           )}
         </p>
       </div>
@@ -80,6 +78,7 @@ const FolktaleMediaFields = ({
         </div>
       </div>
 
+      {/* Audio is temporarily hidden until upload support ships.
       <div className="grid md:grid-cols-2 grid-cols-1 gap-6">
         <div className="flex flex-col gap-2">
           <BaseInput
@@ -94,7 +93,7 @@ const FolktaleMediaFields = ({
           <Helper>
             {t(
               "folktales.form.audioUrlHint",
-              "Paste a direct link to the recording. The audio uploader is not available yet, so only existing URLs can be attached.",
+              "Paste a direct link to the recording.",
             )}
           </Helper>
           <FormFieldError message={errors.audioUrl} />
@@ -116,6 +115,7 @@ const FolktaleMediaFields = ({
           <FormFieldError message={errors.audioDurationSeconds} />
         </div>
       </div>
+      */}
 
       <div className="border-t border-white/10 pt-6">
         <h4 className="font-medium">
@@ -159,7 +159,7 @@ const FolktaleMediaFields = ({
         <p className="text-sm text-gray-400 mt-1 mb-4">
           {t(
             "folktales.form.narratorHint",
-            "The voice heard in the attached audio. Leave this blank when the storyteller also narrated it.",
+            "The person who narrates the spoken version, when different from the storyteller.",
           )}
         </p>
 

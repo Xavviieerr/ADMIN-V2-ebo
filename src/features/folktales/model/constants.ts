@@ -79,11 +79,11 @@ export const FOLKTALE_ANCHOR_PATTERN = /^[a-z0-9-]+$/;
 // ---------------------------------------------------------------------------
 
 /**
- * Swap this single value when the backend ships `POST /folktales/image/upload`.
- * The response shape is expected to stay compatible with the image-size object
- * returned by the customs uploader (`thumbnail|small|medium|large|original`).
+ * Verified against the development API: `POST /folktales/image/upload` returns
+ * 201 with the raw sizes object (`thumbnail|small|medium|large|original`), the
+ * same shape as the customs uploader and with no `{data}` envelope.
  */
-export const FOLKTALE_IMAGE_UPLOAD_PATH = "/customs/image/upload";
+export const FOLKTALE_IMAGE_UPLOAD_PATH = "/folktales/image/upload";
 
 /**
  * The backend currently accepts `narratorBio` and `narratorImage` but drops

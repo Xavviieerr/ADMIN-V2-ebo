@@ -76,10 +76,9 @@ export type FolktaleImageSizes = {
 /**
  * Multipart image upload.
  *
- * The backend does not expose a folktale upload route yet, so
- * `FOLKTALE_IMAGE_UPLOAD_PATH` points at the customs uploader. That endpoint
- * returns the raw sizes object (no `{data}` envelope) and only reads the
- * `imageFile` field.
+ * `POST /folktales/image/upload` returns the raw sizes object (no `{data}`
+ * envelope) and only reads the `imageFile` field, matching the customs
+ * uploader's contract.
  */
 export async function apiUploadFolktaleImage(
   file: File,

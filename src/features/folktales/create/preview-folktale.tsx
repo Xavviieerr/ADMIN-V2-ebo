@@ -206,10 +206,12 @@ export default function PreviewFolktale({ stage }: { stage: FolktaleStage }) {
             </div>
           )}
           <div className="flex flex-col">
+            {/* Audio is temporarily hidden until upload support ships.
             <Row
               label={t("folktales.form.audioUrl", "Audio URL")}
               value={core.audioUrl || "—"}
             />
+            */}
             <Row
               label={t("folktales.form.storytellerName", "Storyteller")}
               value={core.storytellerName || "—"}

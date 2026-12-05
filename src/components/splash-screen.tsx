@@ -31,13 +31,13 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
 
   return (
     <div
-      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#F8F6F0] transition-opacity duration-500 ${
+      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#18191f] transition-opacity duration-500 ${
         fadeOut ? "opacity-0" : "opacity-100"
       }`}
     >
       <div className="animate-fade-in">
         <Image
-          src="/logo.svg"
+          src="/logo_bright.svg"
           alt="Guọnọ"
           width={200}
           height={60}

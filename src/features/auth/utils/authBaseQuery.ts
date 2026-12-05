@@ -7,14 +7,17 @@ import { FetchBaseQueryError } from "@reduxjs/toolkit/query";
 import { BASE_URL } from "@/utils/constants";
 import { logOutAdmin } from "@/features/auth/store/authSlice";
 import { tokenStorage } from "@/features/auth/utils/tokenStorage";
-import { clearLocalSession } from "@/features/auth/utils/session";
-import { RefreshResponse } from "@/features/auth/types/auth";
+import {
+  clearLocalSession,
+  redirectToLogin,
+} from "@/features/auth/utils/session";
+import { refreshAPI } from "@/features/auth/services/authService";
 
 /**
  * RTK Query base query factory that handles:
  * - Token injection into request headers
  * - Automatic token refresh on 401 responses (concurrency-safe)
- * - Full logout + cleanup on refresh failure
+ * - Full logout + cleanup + redirect to /login on refresh failure
  *
  * Usage in any RTK Query createApi:
  * ```ts
@@ -43,25 +46,14 @@ export function createBaseQueryWithReauth(): BaseQueryFn<
   // Concurrency-safe refresh: only one refresh in flight at a time
   let refreshPromise: Promise<boolean> | null = null;
 
-  async function performRefresh(_api: {
-    getState: () => unknown;
-    dispatch: (action: unknown) => unknown;
-  }): Promise<boolean> {
+  async function performRefresh(): Promise<boolean> {
     try {
       // Refresh token comes from the same authoritative cookie storage
       // as the access token injected in prepareHeaders above.
       const refreshToken = tokenStorage.getRefreshToken();
       if (!refreshToken) return false;
 
-      const res = await fetch(`${BASE_URL}/auth/refresh`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ refreshToken }),
-      });
-
-      if (!res.ok) return false;
-
-      const data: RefreshResponse = await res.json();
+      const data = await refreshAPI({ refreshToken });
 
       // Refreshed credentials go to cookies (the auth source of truth);
       // the user profile in Redux is untouched by a refresh.
@@ -83,7 +75,7 @@ export function createBaseQueryWithReauth(): BaseQueryFn<
     if (result.error && result.error.status === 401) {
       if (!refreshPromise) {
         refreshPromise = (async () => {
-          const succeeded = await performRefresh(api);
+          const succeeded = await performRefresh();
           refreshPromise = null;
           return succeeded;
         })();
@@ -93,9 +85,19 @@ export function createBaseQueryWithReauth(): BaseQueryFn<
 
       if (refreshSucceeded) {
         result = await baseQuery(args, api, extraOptions);
+
+        // A refresh can succeed yet the retried request can still be
+        // rejected (for example, the account was suspended). Treat that as
+        // an expired session instead of leaving the UI stuck on errors.
+        if (result.error && result.error.status === 401) {
+          clearLocalSession();
+          api.dispatch(logOutAdmin());
+          redirectToLogin("expired");
+        }
       } else {
         clearLocalSession();
         api.dispatch(logOutAdmin());
+        redirectToLogin("expired");
       }
     }
 

@@ -693,7 +693,8 @@
     "emailPlaceholder": "Bwidọ email miẹghẹ odova miẹ",
     "passwordPlaceholder": "Bwidọ phasi miẹ",
     "forgotPassword": "Faghọ Phasi?",
-    "button": "Bwidọ"
+    "button": "Bwidọ",
+    "sessionExpired": "Oke iyẹnrẹn wọ obaro. Bwidọ ofa."
   },
   "forgotPassword": {
     "title": "Faghọ Phasi?",

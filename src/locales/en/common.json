@@ -912,7 +912,8 @@
     "emailPlaceholder": "Enter your email or username",
     "passwordPlaceholder": "Enter your password",
     "forgotPassword": "Forgot Password?",
-    "button": "Login"
+    "button": "Login",
+    "sessionExpired": "Your session expired. Please log in again."
   },
   "forgotPassword": {
     "title": "Forgot Password?",

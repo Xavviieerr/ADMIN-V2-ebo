@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
@@ -20,6 +20,24 @@ export default function LoginPage() {
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [obscure, setObscure] = useState(true);
+	const [sessionExpired, setSessionExpired] = useState(false);
+
+	useEffect(() => {
+		const params = new URLSearchParams(window.location.search);
+		if (params.get("expired") !== "1") return;
+
+		setSessionExpired(true);
+
+		// Keep the `from` return path but drop the one-shot notice flag so a
+		// refresh does not show the same message again.
+		params.delete("expired");
+		const query = params.toString();
+		window.history.replaceState(
+			null,
+			"",
+			`${window.location.pathname}${query ? `?${query}` : ""}`,
+		);
+	}, []);
 
 	const {
 		register,
@@ -101,6 +119,15 @@ export default function LoginPage() {
 						{t("login.welcome")}
 					</h2>
 					<p className="text-gray-400 mb-8">{t("login.description")}</p>
+
+					{sessionExpired && !error && (
+						<div
+							role="status"
+							className="mb-6 w-full rounded-lg border border-[#ffe6b0]/30 bg-[#ffe6b0]/10 px-4 py-3 text-left text-sm text-[#ffe6b0]"
+						>
+							{t("login.sessionExpired")}
+						</div>
+					)}
 
 					{error && (
 						<ErrorMessage

@@ -29,7 +29,8 @@ export function useLogin() {
 
     const searchParams = new URLSearchParams(window.location.search);
     const from = searchParams.get("from");
-    const destination = from?.startsWith("/") ? decodeURIComponent(from) : "/home";
+    // `URLSearchParams.get()` already decodes the value.
+    const destination = from?.startsWith("/") ? from : "/home";
     router.replace(destination);
 
     toast.success("Login successful", {

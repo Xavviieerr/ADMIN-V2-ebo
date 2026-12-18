@@ -93,7 +93,11 @@ const DonationFormDialog = ({
     if (Object.values(nextErrors).some(Boolean)) return;
 
     const payload = buildDonationPayload(values);
-    if (mode === "edit" && !values.qrCodeUrl.trim()) {
+    if (
+      mode === "edit" &&
+      values.type === "CRYPTO" &&
+      !values.qrCodeUrl.trim()
+    ) {
       payload.qrCodeUrl = null;
     }
 
@@ -358,26 +362,28 @@ const DonationFormDialog = ({
           </div>
         )}
 
-        <div className="flex flex-col gap-2">
-          <label htmlFor={`${fieldId}-qr`} className="text-sm font-medium">
-            {t("donations.fields.qrCodeUrl", "QR code URL (optional)")}
-          </label>
-          <input
-            id={`${fieldId}-qr`}
-            type="url"
-            className="input"
-            value={values.qrCodeUrl}
-            onChange={(event) => update("qrCodeUrl", event.target.value)}
-            placeholder="https://example.com/qr.png"
-            disabled={saving}
-            aria-invalid={Boolean(errors.qrCodeUrl)}
-          />
-          {errors.qrCodeUrl && (
-            <p role="alert" className="text-xs text-red-400">
-              {errorText(errors.qrCodeUrl)}
-            </p>
-          )}
-        </div>
+        {!isBank && (
+          <div className="flex flex-col gap-2">
+            <label htmlFor={`${fieldId}-qr`} className="text-sm font-medium">
+              {t("donations.fields.qrCodeUrl", "QR code URL (optional)")}
+            </label>
+            <input
+              id={`${fieldId}-qr`}
+              type="url"
+              className="input"
+              value={values.qrCodeUrl}
+              onChange={(event) => update("qrCodeUrl", event.target.value)}
+              placeholder="https://example.com/qr.png"
+              disabled={saving}
+              aria-invalid={Boolean(errors.qrCodeUrl)}
+            />
+            {errors.qrCodeUrl && (
+              <p role="alert" className="text-xs text-red-400">
+                {errorText(errors.qrCodeUrl)}
+              </p>
+            )}
+          </div>
+        )}
 
         {submitError && (
           <p

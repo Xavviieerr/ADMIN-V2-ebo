@@ -102,6 +102,7 @@ export async function uploadThemeIcon(
   token: ApiToken,
 ): Promise<string> {
   const variants = await uploadImageVariants(file, token, {
+    endpoint: "/expressions/image/upload",
     preferredFormat: "webp",
     quality: 80,
     fallbackMessage: "Failed to upload theme icon",

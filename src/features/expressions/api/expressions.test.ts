@@ -3,6 +3,7 @@ import { BASE_URL } from "@/utils/constants";
 import {
   addRelatedExpression,
   createExpression,
+  fetchExpressionStats,
   fetchExpressionRegions,
   fetchExpressionsList,
   fetchExpressionsPage,
@@ -23,6 +24,26 @@ function mockResponse(body: unknown, status = 200) {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+describe("fetchExpressionStats", () => {
+  it("loads statistics from the admin expressions stats endpoint", async () => {
+    const stats = {
+      byStatus: { pending: 1, draft: 4, approved: 1 },
+      liveByKind: { proverb: 1 },
+      topThemes: [{ slug: "proverbs", name: "Proverbs", count: 1 }],
+      totalViews: 9,
+      totalPlays: 0,
+      liveWithAudio: 1,
+    };
+    const fetchMock = vi.fn().mockResolvedValue(mockResponse({ data: stats }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(fetchExpressionStats("token-123")).resolves.toEqual(stats);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe(`${BASE_URL}/admin/expressions/stats`);
+    expect(init.method).toBe("GET");
+  });
 });
 
 describe("fetchExpressionsList", () => {

@@ -56,20 +56,29 @@ describe("validateDonationForm", () => {
     });
   });
 
-  it("accepts an empty QR URL and rejects invalid URLs", () => {
+  it("validates QR URLs only for crypto channels", () => {
     expect(validateDonationForm({ ...baseValues, qrCodeUrl: "" })).toEqual({});
     expect(
       validateDonationForm({
         ...baseValues,
+        type: "CRYPTO",
+        walletAddress: "0xabc",
+        network: "TRC20",
         qrCodeUrl: "https://example.com/qr.png",
       }),
     ).toEqual({});
     expect(
-      validateDonationForm({ ...baseValues, qrCodeUrl: "not-a-url" }),
+      validateDonationForm({
+        ...baseValues,
+        type: "CRYPTO",
+        walletAddress: "0xabc",
+        network: "TRC20",
+        qrCodeUrl: "not-a-url",
+      }),
     ).toEqual({ qrCodeUrl: "qrCodeUrlInvalid" });
     expect(
       validateDonationForm({ ...baseValues, qrCodeUrl: "javascript:alert(1)" }),
-    ).toEqual({ qrCodeUrl: "qrCodeUrlInvalid" });
+    ).toEqual({});
   });
 });
 
@@ -89,7 +98,6 @@ describe("buildDonationPayload", () => {
       bankName: "GTBank",
       accountName: "Guono",
       accountNumber: "0123456789",
-      qrCodeUrl: "https://example.com/qr.png",
     });
 
     expect(
@@ -98,6 +106,7 @@ describe("buildDonationPayload", () => {
         type: "CRYPTO",
         walletAddress: " 0xabc ",
         network: " TRC20 ",
+        qrCodeUrl: " https://example.com/qr.png ",
       }),
     ).toEqual({
       type: "CRYPTO",
@@ -105,6 +114,7 @@ describe("buildDonationPayload", () => {
       currency: "NGN",
       walletAddress: "0xabc",
       network: "TRC20",
+      qrCodeUrl: "https://example.com/qr.png",
     });
   });
 });

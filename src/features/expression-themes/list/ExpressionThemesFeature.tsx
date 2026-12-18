@@ -15,6 +15,8 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { usePermissions } from "@/hooks/usePermissions";
 import { EXPRESSION_THEME_PERMISSIONS } from "@/types/permissions";
 import { EXPRESSIONS_LIST_PATH } from "@/features/expressions/model/constants";
+import ExpressionsStatsCards from "@/features/expressions/components/ExpressionsStatsCards";
+import type { ExpressionStats } from "@/features/expressions/model/types";
 import { tokenStorage } from "@/features/auth/utils/tokenStorage";
 import { fetchExpressionThemes } from "../api/themes";
 import type { ExpressionTheme } from "../model/types";
@@ -26,9 +28,13 @@ import ThemeTranslationsDialog from "../components/ThemeTranslationsDialog";
 const ExpressionThemesFeature = ({
   initialThemes,
   loadError,
+  stats,
+  statsError,
 }: {
   initialThemes: ExpressionTheme[] | null;
   loadError?: string;
+  stats: ExpressionStats | null;
+  statsError?: string;
 }) => {
   const router = useRouter();
   const { locale } = useLocale();
@@ -136,6 +142,8 @@ const ExpressionThemesFeature = ({
           </button>
         )}
       </div>
+
+      <ExpressionsStatsCards stats={stats} page="themes" error={statsError} />
 
       {isLoading ? (
         <div

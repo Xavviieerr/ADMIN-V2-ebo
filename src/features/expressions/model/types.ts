@@ -122,6 +122,19 @@ export type ExpressionsPage = {
   hasPrev: boolean;
 };
 
+export type ExpressionStats = {
+  byStatus: Record<string, number>;
+  liveByKind: Record<string, number>;
+  topThemes: Array<{
+    slug: string;
+    name: string;
+    count: number;
+  }>;
+  totalViews: number;
+  totalPlays: number;
+  liveWithAudio: number;
+};
+
 export type ExpressionsListParams = {
   page: number;
   limit: number;

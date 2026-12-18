@@ -10,13 +10,9 @@ import { tokenStorage } from "@/features/auth/utils/tokenStorage";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import { usePermissions } from "@/hooks/usePermissions";
-import {
-  EXPRESSION_PERMISSIONS,
-  EXPRESSION_THEME_PERMISSIONS,
-} from "@/types/permissions";
+import { EXPRESSION_PERMISSIONS } from "@/types/permissions";
 import {
   fetchExpressionDetail,
-  setExpressionThemes,
   updateExpression,
 } from "../api/expressions";
 import { getExpressionsErrorMessage } from "../api/errors";
@@ -24,28 +20,21 @@ import { EXPRESSIONS_LIST_PATH, expressionDetailHref } from "../model/constants"
 import {
   buildUpdateExpressionPayload,
   expressionFormValuesFromDetail,
-  haveSameThemeIds,
   validateExpressionForm,
 } from "../model/form";
 import { scrollToExpressionError } from "../model/scroll-to-error";
 import type { ExpressionDetail, ExpressionRegionOption } from "../model/types";
-import type { ExpressionTheme } from "@/features/expression-themes/model/types";
 import { useExpressionFormState } from "../hooks/useExpressionFormState";
 import { FormSection } from "./form-section";
 import { DetailsFields } from "./fields/details-fields";
 import { OriginFields } from "./fields/origin-fields";
-import { ThemesFields } from "./fields/themes-fields";
 
 const ExpressionForm = ({
   expression,
-  themes,
-  themesLoadError = null,
   regions = [],
   regionsLoadError = null,
 }: {
   expression: ExpressionDetail;
-  themes: ExpressionTheme[];
-  themesLoadError?: string | null;
   regions?: ExpressionRegionOption[];
   regionsLoadError?: string | null;
 }) => {
@@ -54,7 +43,6 @@ const ExpressionForm = ({
   const { t } = useTranslation(locale);
   const { hasPermission } = usePermissions();
   const canEditExpression = hasPermission(EXPRESSION_PERMISSIONS.edit);
-  const canEditThemes = hasPermission(EXPRESSION_THEME_PERMISSIONS.edit);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -84,16 +72,11 @@ const ExpressionForm = ({
     setSubmitError(null);
 
     try {
-      const originalThemeIds = (expression.themes ?? []).map((theme) => theme.id);
-      const themesChanged = !haveSameThemeIds(originalThemeIds, values.themeIds);
       await updateExpression(
         expression.id,
         buildUpdateExpressionPayload(values),
         token,
       );
-      if (themesChanged && canEditThemes) {
-        await setExpressionThemes(expression.id, values.themeIds, token);
-      }
       try {
         await fetchExpressionDetail(expression.id, token);
       } catch {
@@ -172,40 +155,6 @@ const ExpressionForm = ({
               values={values}
               errors={errors}
               updateField={handlers.updateField}
-            />
-          </FormSection>
-
-          <FormSection
-            title={t("expressions.fields.themes", "Themes")}
-            description={
-              !canEditThemes
-                ? t(
-                    "expressions.form.themesNoPermission",
-                    "You don't have permission to change themes.",
-                  )
-                : t(
-                    "expressions.form.themesHint",
-                    "Select the themes this expression belongs to.",
-                  )
-            }
-          >
-            {themesLoadError && (
-              <p
-                role="alert"
-                className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300"
-              >
-                {t(
-                  "expressions.form.themesLoadError",
-                  "Couldn't load expression themes. Reload the page to try again.",
-                )}{" "}
-                <span className="text-gray-300">({themesLoadError})</span>
-              </p>
-            )}
-            <ThemesFields
-              values={values}
-              themes={themes}
-              canEditThemes={canEditThemes}
-              toggleTheme={handlers.toggleTheme}
             />
           </FormSection>
 

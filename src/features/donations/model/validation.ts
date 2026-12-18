@@ -37,7 +37,11 @@ export function validateDonationForm(
   }
 
   const qrCodeUrl = values.qrCodeUrl.trim();
-  if (qrCodeUrl && !isValidHttpUrl(qrCodeUrl)) {
+  if (
+    values.type === "CRYPTO" &&
+    qrCodeUrl &&
+    !isValidHttpUrl(qrCodeUrl)
+  ) {
     errors.qrCodeUrl = "qrCodeUrlInvalid";
   }
 
@@ -63,7 +67,7 @@ export function buildDonationPayload(
   }
 
   const qrCodeUrl = values.qrCodeUrl.trim();
-  if (qrCodeUrl) {
+  if (values.type === "CRYPTO" && qrCodeUrl) {
     payload.qrCodeUrl = qrCodeUrl;
   }
 

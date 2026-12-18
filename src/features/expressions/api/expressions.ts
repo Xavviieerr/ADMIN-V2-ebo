@@ -4,6 +4,7 @@ import type {
   ExpressionDetail,
   ExpressionRegionOption,
   ExpressionRelation,
+  ExpressionStats,
   ExpressionsListParams,
   ExpressionsPage,
   UpdateExpressionInput,
@@ -81,6 +82,16 @@ export async function fetchExpressionsList(
     "Failed to load expressions",
   );
   return normalizePage(raw, params);
+}
+
+export async function fetchExpressionStats(
+  token: ApiToken,
+): Promise<ExpressionStats> {
+  return apiGet<ExpressionStats>(
+    "/admin/expressions/stats",
+    token,
+    "Failed to load expression statistics",
+  );
 }
 
 /**

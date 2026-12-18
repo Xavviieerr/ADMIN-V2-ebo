@@ -146,8 +146,8 @@ const ExpressionsToolbar = () => {
   );
 
   return (
-    <div className="flex flex-col gap-4 w-full mt-8 mb-5">
-      <div className="relative w-full max-w-xl">
+    <div className="mt-8 mb-5 flex w-full flex-col gap-4 lg:flex-row lg:items-start">
+      <div className="relative w-full min-w-0 max-w-xl lg:flex-1">
         <label htmlFor="expressions-search-input" className="sr-only">
           {t("expressions.searchPlaceholder", "Search by text or meaning")}
         </label>
@@ -179,7 +179,7 @@ const ExpressionsToolbar = () => {
         )}
       </div>
 
-      <div className="flex flex-wrap items-start justify-start gap-3">
+      <div className="flex w-full flex-wrap items-start justify-start gap-3 lg:w-auto lg:flex-nowrap lg:shrink-0">
         <ExpressionsFilterDropdown
           id="expressions-kind-filter"
           prefix={t("expressions.fields.kind", "Kind")}

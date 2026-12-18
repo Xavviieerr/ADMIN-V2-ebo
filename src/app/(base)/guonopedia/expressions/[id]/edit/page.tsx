@@ -10,15 +10,12 @@ import {
   ExpressionsApiError,
   getExpressionsErrorMessage,
 } from "@/features/expressions/api/errors";
-import { fetchExpressionThemes } from "@/features/expression-themes/api/themes";
-import { getExpressionThemesErrorMessage } from "@/features/expression-themes/api/errors";
 import { isUuid } from "@/features/expressions/model/list-query";
 import { getServerAccessToken } from "@/features/auth/utils/serverTokenStorage";
 import { NoAccessState, PermissionGate } from "@/features/shared";
 import { EXPRESSION_PERMISSIONS } from "@/types/permissions";
 import type { ExpressionDetail } from "@/features/expressions/model/types";
 import type { ExpressionRegionOption } from "@/features/expressions/model/types";
-import type { ExpressionTheme } from "@/features/expression-themes/model/types";
 
 function isMissingToken(error: unknown): boolean {
   return (
@@ -51,18 +48,6 @@ const EditExpressionPage = async ({
     );
   }
 
-  let themes: ExpressionTheme[] = [];
-  let themesLoadError: string | null = null;
-  try {
-    themes = await fetchExpressionThemes(token);
-  } catch (error) {
-    if (isMissingToken(error)) throw error;
-    themesLoadError = getExpressionThemesErrorMessage(
-      error,
-      "Failed to load expression themes",
-    );
-  }
-
   let regions: ExpressionRegionOption[] = [];
   let regionsLoadError: string | null = null;
   try {
@@ -83,8 +68,6 @@ const EditExpressionPage = async ({
     >
       <ExpressionForm
         expression={expression}
-        themes={themes}
-        themesLoadError={themesLoadError}
         regions={regions}
         regionsLoadError={regionsLoadError}
       />

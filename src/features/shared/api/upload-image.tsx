@@ -23,14 +23,18 @@ function extractUploadError(body: unknown, fallback: string): string {
 }
 
 /**
- * Multipart image upload using the single configured IMAGE_UPLOAD_ENDPOINT.
- * Change IMAGE_UPLOAD_ENDPOINT in src/utils/constants.ts to switch endpoints.
- * Accepts raw variants objects as well as `{ variants: {...} }` responses.
+ * Multipart image upload using the configured endpoint or a resource-specific
+ * endpoint. Accepts raw variants objects and API-wrapped `{ data: ... }` responses.
  */
 export async function uploadImageVariants(
   file: File | Blob,
   token: string | null | undefined,
-  options?: { preferredFormat?: string; quality?: number; fallbackMessage?: string },
+  options?: {
+    endpoint?: string;
+    preferredFormat?: string;
+    quality?: number;
+    fallbackMessage?: string;
+  },
 ): Promise<UploadedImageVariants> {
   const fallback = options?.fallbackMessage ?? "Failed to upload image";
   if (!token) throw new Error("Missing access token: redirect to login");
@@ -44,11 +48,14 @@ export async function uploadImageVariants(
     form.append("quality", String(options.quality));
   }
 
-  const res = await fetch(`${BASE_URL}${IMAGE_UPLOAD_ENDPOINT}`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token}` },
-    body: form,
-  });
+  const res = await fetch(
+    `${BASE_URL}${options?.endpoint ?? IMAGE_UPLOAD_ENDPOINT}`,
+    {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: form,
+    },
+  );
 
   let body: unknown = null;
   try {
@@ -62,7 +69,13 @@ export async function uploadImageVariants(
     throw new Error(extractUploadError(body, fallback));
   }
 
-  const record = body && typeof body === "object" ? body : {};
+  const envelope = body && typeof body === "object" ? body : {};
+  const record =
+    "data" in envelope &&
+    envelope.data &&
+    typeof envelope.data === "object"
+      ? envelope.data
+      : envelope;
   const nested =
     "variants" in record && record.variants && typeof record.variants === "object"
       ? (record as { variants: UploadedImageVariants }).variants

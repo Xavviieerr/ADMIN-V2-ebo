@@ -1,6 +1,11 @@
 import { ExpressionThemesFeature } from "@/features/expression-themes";
 import { fetchExpressionThemes } from "@/features/expression-themes/api/themes";
 import { getExpressionThemesErrorMessage } from "@/features/expression-themes/api/errors";
+import {
+  fetchExpressionStats,
+} from "@/features/expressions/api/expressions";
+import { getExpressionsErrorMessage } from "@/features/expressions/api/errors";
+import type { ExpressionStats } from "@/features/expressions/model/types";
 import { getServerAccessToken } from "@/features/auth/utils/serverTokenStorage";
 import { NoAccessState, PermissionGate } from "@/features/shared";
 import { EXPRESSION_THEME_PERMISSIONS } from "@/types/permissions";
@@ -11,6 +16,8 @@ const ExpressionThemesPage = async () => {
   const token = await getServerAccessToken();
   let themes: ExpressionTheme[] | null = null;
   let loadError: string | undefined;
+  let stats: ExpressionStats | null = null;
+  let statsError: string | undefined;
 
   try {
     themes = await fetchExpressionThemes(token);
@@ -24,6 +31,18 @@ const ExpressionThemesPage = async () => {
     );
   }
 
+  try {
+    stats = await fetchExpressionStats(token);
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("Missing access token")) {
+      throw error;
+    }
+    statsError = getExpressionsErrorMessage(
+      error,
+      "Failed to load expression statistics",
+    );
+  }
+
   return (
     <PermissionGate
       permission={EXPRESSION_THEME_PERMISSIONS.view}
@@ -33,7 +52,12 @@ const ExpressionThemesPage = async () => {
         </div>
       }
     >
-      <ExpressionThemesFeature initialThemes={themes} loadError={loadError} />
+      <ExpressionThemesFeature
+        initialThemes={themes}
+        loadError={loadError}
+        stats={stats}
+        statsError={statsError}
+      />
     </PermissionGate>
   );
 };

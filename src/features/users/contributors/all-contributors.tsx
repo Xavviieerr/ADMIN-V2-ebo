@@ -55,15 +55,15 @@ const AllContributorsFeature = ({
       <GoBackButton link="/users?role=contributor" />
 
       <header className="mb-6 flex flex-col gap-2">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/5">
+        <div className="flex min-w-0 items-start gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/5">
             <UsersRound className="h-5 w-5 text-foreground" />
           </div>
-          <div>
-            <h1 className="text-2xl font-semibold">
+          <div className="min-w-0">
+            <h1 className="break-words text-xl font-semibold sm:text-2xl">
               {t("common.allApplications", "All Applications")}
             </h1>
-            <p className="text-sm text-gray-500">
+            <p className="break-words text-sm text-gray-500">
               {t(
                 "common.allApplicationsDesc",
                 "Every application by users to become contributors with their review status",

@@ -6,6 +6,7 @@ import React, { useState } from "react";
 import { useRejectWordMutation } from "@/slice/requestSlice";
 import { runDictionaryMutation } from "@/features/dictionary/lib/run-dictionary-mutation";
 import ModalLayout from "@/features/shared/modal-layout";
+import { BaseTextArea } from "@/features/shared";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -57,18 +58,14 @@ const RejectWordBtn = ({ data }: { data: SingleWord }) => {
               {t("common.dictionary.confirmRejectWord", "Are you sure you want to reject this word?")}
             </p>
 
-            <div className="mt-5 w-full flex flex-col gap-2">
-              <label htmlFor="reject-reason" className="text-sm text-left w-full">
-                {t("common.dictionary.rejectReasonLabel", "Reason for rejection")}
-              </label>
-              <textarea
-                id="reject-reason"
+            <div className="mt-5 w-full">
+              <BaseTextArea
+                label={t("common.dictionary.rejectReasonLabel", "Reason for rejection")}
                 rows={4}
                 value={rejectionReason}
-                onChange={(e) => setRejectionReason(e.target.value)}
-                className="input resize-none w-full"
+                setValue={setRejectionReason}
                 placeholder={t("common.dictionary.rejectReasonPlaceholder", "Enter reason for rejecting word")}
-              ></textarea>
+              />
             </div>
 
             <div className="flex items-center gap-4 w-full mt-5 font-medium">

@@ -1,11 +1,30 @@
 'use client'
 
 import { useGetAllAdminPermissionsQuery } from '@/slice/requestSlice';
-import { PERMISSION_MAPPING } from '@/types/permissions';
+import { PERMISSION_MAPPING, convertToApiName } from '@/types/permissions';
+import { ADMIN_PERMISSION_CATEGORIES } from '@/features/users/constants';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { Settings } from 'lucide-react';
 import { usePermissions } from '@/hooks/usePermissions';
 import { useRouter } from 'next/navigation';
+
+const CATEGORY_TITLES: Record<string, string> = {
+  user: 'User Management',
+  province: 'Province Management',
+  dictionary: 'Dictionary Management',
+  town: 'Town Management',
+  place: 'Place Management',
+  figure: 'Figure Management',
+  name: 'Name Management',
+  custom: 'Customs & Traditions Management',
+  folktale: 'Folktales Management',
+  community: 'Community Management',
+  expression: 'Expressions Management',
+  expression_theme: 'Expression Themes Management',
+  class: 'Classes Management',
+  donation: 'Donations Management',
+  admin: 'Admin Management',
+};
 
 export default function PermissionsPage() {
   const { data: allPermissions, isLoading } = useGetAllAdminPermissionsQuery();
@@ -18,12 +37,21 @@ export default function PermissionsPage() {
     return null;
   }
 
-  // Helper function to get permissions by category
+  const availableNames = new Set(
+    (allPermissions?.data ?? []).map((permission) => permission.name),
+  );
+
+  // Only surface permissions the backend actually exposes so new mapping
+  // entries appear automatically once the backend adds them.
   const getPermissionsByCategory = (category: string) => {
     if (!allPermissions?.data) return [];
 
     return Object.entries(PERMISSION_MAPPING)
-      .filter(([, mapping]) => mapping.category === category)
+      .filter(
+        ([uiName, mapping]) =>
+          mapping.category === category &&
+          availableNames.has(convertToApiName(uiName)),
+      )
       .map(([uiName, mapping]) => ({
         uiName,
         mapping,
@@ -54,20 +82,10 @@ export default function PermissionsPage() {
       {/* Permissions Section — one card per category. Empty categories
           render nothing so the grid never shows hollow cards. */}
       <div className="space-y-6 sm:space-y-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-        {(
-          [
-            { key: "user", title: "User Management" },
-            { key: "province", title: "Province Management" },
-            { key: "dictionary", title: "Dictionary Management" },
-            { key: "town", title: "Town Management" },
-            { key: "place", title: "Place Management" },
-            { key: "figure", title: "Figure Management" },
-            { key: "name", title: "Name Management" },
-            { key: "custom", title: "Customs & Traditions Management" },
-            { key: "community", title: "Community Management" },
-            { key: "admin", title: "Admin Management" },
-          ] as const
-        ).map((category) => {
+        {ADMIN_PERMISSION_CATEGORIES.map((category) => ({
+          key: category.key,
+          title: CATEGORY_TITLES[category.key] ?? category.key,
+        })).map((category) => {
           const items = getPermissionsByCategory(category.key);
           if (items.length === 0) return null;
           return (

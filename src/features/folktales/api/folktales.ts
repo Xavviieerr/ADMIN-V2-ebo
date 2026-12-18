@@ -75,6 +75,38 @@ export async function fetchFolktalesStats(
   return data ?? null;
 }
 
+export type ListAdminFolktalesParams = {
+  search?: string;
+  page?: number;
+  limit?: number;
+  type?: string;
+  status?: string;
+};
+
+export function buildAdminFolktalesQuery(
+  params: ListAdminFolktalesParams,
+): string {
+  const query = new URLSearchParams();
+  query.set("page", String(params.page ?? 1));
+  query.set("limit", String(params.limit ?? FOLKTALES_LIST_LIMIT));
+  if (params.search) query.set("search", params.search);
+  if (params.type) query.set("type", params.type);
+  if (params.status) query.set("status", params.status);
+  return `/folktales/admin?${query.toString()}`;
+}
+
+/** Admin-only searchable folktale list, used by the expression origin picker. */
+export async function fetchAdminFolktalesList(
+  params: ListAdminFolktalesParams,
+  token: ApiToken,
+): Promise<FolktalesPage> {
+  return apiGet<FolktalesPage>(
+    buildAdminFolktalesQuery(params),
+    token,
+    "Failed to fetch folktales",
+  );
+}
+
 export async function fetchFolktalesList(
   params: ListFolktalesParams,
   token: ApiToken,

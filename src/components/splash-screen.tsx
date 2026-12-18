@@ -37,11 +37,11 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
     >
       <div className="animate-fade-in">
         <Image
-          src="/logo_bright.svg"
-          alt="Guọnọ"
+          src="/guono-load-light.gif"
+          alt="Guono"
           width={200}
-          height={60}
-          className="object-contain"
+          height={200}
+          className="h-44 w-44 object-contain sm:h-52 sm:w-52"
           unoptimized
           priority
         />

@@ -4,7 +4,7 @@ import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import VirtualUrhoboKeyboard from "@/components/virtualUrhoboKeyboard";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
-import { useKeyboard } from "@/features/shared/components/keyboard-context";
+import { useKeyboardField } from "@/features/shared/keyboard";
 import { Keyboard, X, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -40,11 +40,7 @@ const SearchFilter = ({
 }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
-  const { setActiveField } = useKeyboard();
-
-  const valueRef = useRef(searchTerm);
-  const cursorRef = useRef(0);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const { register, bind } = useKeyboardField<HTMLInputElement>();
   const [showOptions, setShowOptions] = useState(false);
   const [showKeyboard, setShowKeyboard] = useState(false);
   const statusRef = useRef<HTMLDivElement>(null);
@@ -58,10 +54,6 @@ const SearchFilter = ({
     value: item.value,
     label: item.labelKey ? t(item.labelKey, item.label) : item.label,
   }));
-
-  useEffect(() => {
-    valueRef.current = searchTerm;
-  }, [searchTerm]);
 
   useEffect(() => {
     if (!showOptions) return;
@@ -83,7 +75,7 @@ const SearchFilter = ({
           {t("common.searchUsers")}
         </label>
         <input
-          ref={inputRef}
+          ref={register}
           id="users-search-input"
           type="text"
           data-keyboard-managed="true"
@@ -92,25 +84,7 @@ const SearchFilter = ({
           onChange={(e) => {
             handleSearchChange(e);
           }}
-          onSelect={(e) => {
-            cursorRef.current = e.currentTarget.selectionStart ?? searchTerm.length;
-          }}
-          onFocus={(e) => {
-            cursorRef.current = e.currentTarget.selectionStart ?? searchTerm.length;
-            setActiveField({
-              getValue: () => valueRef.current,
-              setValue: (val) => {
-                handleSearchText(val);
-              },
-              getCursorPos: () => cursorRef.current,
-              setCursorPos: (pos) => {
-                inputRef.current?.focus();
-                inputRef.current?.setSelectionRange(pos, pos);
-                cursorRef.current = pos;
-              },
-            });
-          }}
-          onBlur={() => setActiveField(null)}
+          onFocus={bind}
           className="w-full rounded-lg bg-gray-txt-100 py-3 pl-10 pr-20 text-gray-200 placeholder-gray-400 outline-none focus:ring-1 focus:ring-foreground-50 text-base"
         />
         <svg

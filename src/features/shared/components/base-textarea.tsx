@@ -1,6 +1,6 @@
 "use client";
-import React, { useEffect, useLayoutEffect, useRef } from "react";
-import { useKeyboard } from "./keyboard-context";
+import React from "react";
+import { useKeyboardField } from "../keyboard";
 
 const BaseTextArea = ({
   label,
@@ -22,30 +22,12 @@ const BaseTextArea = ({
   /** Optional external handle, e.g. to read the caret position. */
   inputRef?: React.RefObject<HTMLTextAreaElement | null>;
 }) => {
-  const valueRef = useRef(value);
-  const cursorRef = useRef(0);
-  const pendingCaretRef = useRef<number | null>(null);
-  const textareaElRef = useRef<HTMLTextAreaElement>(null);
-  const { setActiveField } = useKeyboard();
+  const { register, bind } = useKeyboardField<HTMLTextAreaElement>();
 
   const assignRef = (node: HTMLTextAreaElement | null) => {
-    textareaElRef.current = node;
+    register(node);
     if (inputRef) inputRef.current = node;
   };
-
-  useEffect(() => {
-    valueRef.current = value;
-  }, [value]);
-
-  useLayoutEffect(() => {
-    if (pendingCaretRef.current !== null && textareaElRef.current) {
-      const pos = pendingCaretRef.current;
-      pendingCaretRef.current = null;
-      textareaElRef.current.focus();
-      textareaElRef.current.setSelectionRange(pos, pos);
-      cursorRef.current = pos;
-    }
-  }, [value]);
 
   return (
     <div className={`flex flex-col gap-2 w-full ${styling}`}>
@@ -59,21 +41,7 @@ const BaseTextArea = ({
         value={value}
         maxLength={maxLength}
         onChange={(e) => setValue(e.target.value)}
-        onSelect={(e) => {
-          cursorRef.current = e.currentTarget.selectionStart ?? value.length;
-        }}
-        onFocus={(e) => {
-          cursorRef.current = e.currentTarget.selectionStart ?? value.length;
-            setActiveField({
-              getValue: () => valueRef.current,
-              setValue,
-              getCursorPos: () => cursorRef.current,
-              setCursorPos: (pos) => {
-                pendingCaretRef.current = pos;
-              },
-            });
-        }}
-        // onBlur={() => setActiveField(null)}
+        onFocus={bind}
         className="input"
       />
     </div>

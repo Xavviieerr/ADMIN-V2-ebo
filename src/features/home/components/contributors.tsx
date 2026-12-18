@@ -1,173 +1,230 @@
 "use client";
 
 import Link from "next/link";
-import { UsersRound } from "lucide-react";
+import { ArrowRight, UsersRound } from "lucide-react";
 import { PermissionGate } from "@/features/shared";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocale } from "@/contexts/LocaleContext";
-import { usePermissions } from "@/hooks/usePermissions";
 import { getContributorScopeLabel } from "@/features/users/constants";
-import type { ContributorScope } from "@/features/users/types";
-import type {
-  ContentHealth,
-  ContributorBreakdownEntry,
-  HomeStatsSummary,
-} from "../types";
-import { getHealthRows } from "../utils/dashboard";
+import type { HomeStatsSummary } from "../types";
+import { summarizeContributorApplications } from "../utils/contributors";
+import { STATUS_BAR_COLORS, STATUS_TEXT_COLORS } from "../constants";
 import {
   CardEmptyState,
   DashboardCard,
-  compactActionClass,
+  cardLinkClass,
 } from "./dashboard-card";
 
-const STATUS_COLORS: Record<string, string> = {
-  approved: "bg-green-500/15 text-green-300",
-  pending: "bg-amber-500/15 text-amber-300",
-  rejected: "bg-red-500/15 text-red-300",
-  suspended: "bg-yellow-500/15 text-yellow-300",
+const STATUS_BAR_CLASSES: Record<string, string> = {
+  approved: STATUS_BAR_COLORS.approved,
+  pending: STATUS_BAR_COLORS.pending,
+  rejected: STATUS_BAR_COLORS.rejected,
+  suspended: STATUS_BAR_COLORS.rejected,
 };
 
-type ScopeGroup = {
-  scope: ContributorScope | null;
-  total: number;
-  statuses: { status: string; count: number }[];
+const STATUS_TEXT_CLASSES: Record<string, string> = {
+  approved: STATUS_TEXT_COLORS.approved,
+  pending: STATUS_TEXT_COLORS.pending,
+  rejected: STATUS_TEXT_COLORS.rejected,
+  suspended: STATUS_TEXT_COLORS.rejected,
 };
 
-function groupByScope(breakdown: ContributorBreakdownEntry[]): ScopeGroup[] {
-  const groups = new Map<string, ScopeGroup>();
+const SUMMARY_TILES = [
+  {
+    key: "pending",
+    labelKey: "common.pending",
+    fallback: "Pending",
+    textClass: STATUS_TEXT_COLORS.pending,
+    barClass: STATUS_BAR_COLORS.pending,
+  },
+  {
+    key: "approved",
+    labelKey: "common.approved",
+    fallback: "Approved",
+    textClass: STATUS_TEXT_COLORS.approved,
+    barClass: STATUS_BAR_COLORS.approved,
+  },
+  {
+    key: "rejected",
+    labelKey: "common.rejected",
+    fallback: "Rejected",
+    textClass: STATUS_TEXT_COLORS.rejected,
+    barClass: STATUS_BAR_COLORS.rejected,
+  },
+  {
+    key: "suspended",
+    labelKey: "common.suspended",
+    fallback: "Suspended",
+    textClass: STATUS_TEXT_COLORS.rejected,
+    barClass: STATUS_BAR_COLORS.rejected,
+  },
+] as const;
 
-  breakdown.forEach((entry) => {
-    const key = entry.scope ?? "general";
-    const current = groups.get(key) ?? {
-      scope: entry.scope ?? null,
-      total: 0,
-      statuses: [],
-    };
-    const count = Number(entry.count) || 0;
-
-    current.total += count;
-    const status = current.statuses.find((item) => item.status === entry.status);
-    if (status) {
-      status.count += count;
-    } else {
-      current.statuses.push({ status: entry.status, count });
-    }
-
-    groups.set(key, current);
-  });
-
-  return Array.from(groups.values()).sort((a, b) => b.total - a.total);
+function statusLabel(
+  t: (key: string, fallback?: string) => string,
+  status: string,
+) {
+  const fallback = status
+    ? status.charAt(0).toUpperCase() + status.slice(1)
+    : "Unknown";
+  return t(`common.${status}`, fallback);
 }
 
-const Contributors = ({
-  stats,
-  contentHealth,
-}: {
-  stats: HomeStatsSummary | undefined;
-  contentHealth: ContentHealth | undefined;
-}) => {
+const Contributors = ({ stats }: { stats: HomeStatsSummary | undefined }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
-  const { hasPermission, isSuperAdmin } = usePermissions();
-
   const summary = stats?.contributors;
-  const total = summary?.total ?? 0;
-  const groups = groupByScope(summary?.breakdown ?? []);
-
-  const emptySections = getHealthRows(contentHealth).filter(
-    (row) =>
-      (!row.permission || isSuperAdmin || hasPermission(row.permission)) &&
-      row.section.count === 0,
+  const overview = summarizeContributorApplications(summary);
+  const scopedGroups = overview.groups.filter((group) => Boolean(group.scope));
+  const maxGroupTotal = Math.max(
+    ...scopedGroups.map((group) => group.total),
+    1,
   );
 
   return (
     <DashboardCard
-      title={t("common.contributors", "Contributors")}
-      className="md:p-5"
-      bodyClassName="gap-1"
+      title={
+        <span className="flex min-w-0 flex-col gap-1">
+          <span>{t("home.contributorApplications", "Contributor applications")}</span>
+          <span className="text-xs font-normal text-gray-txt-50/70">
+            {t(
+              "home.contributorsCardDesc",
+              "Contributor applications and approvals.",
+            )}
+          </span>
+        </span>
+      }
+      action={
+        <PermissionGate permission="view_user">
+          <Link href="/users/contributors" className={cardLinkClass}>
+            {t("home.viewAll", "View All")}
+          </Link>
+        </PermissionGate>
+      }
+      bodyClassName="gap-4"
     >
-      {stats ? (
+      {summary ? (
         <>
-          <div className="flex items-end justify-between gap-3">
-            <p className="text-3xl font-semibold tabular-nums text-white">
-              {total.toLocaleString()}
-            </p>
-            <p className="pb-1 text-[11px] text-gray-txt-50/70">
-              {t("home.contributorsInTotal", "Applications in total")}
-            </p>
-          </div>
+          <div className="flex min-w-0 flex-col gap-2.5">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <p className="text-2xl font-semibold leading-none tabular-nums text-white">
+                {overview.total.toLocaleString()}
+              </p>
+              <p className="text-xs text-gray-txt-50/70">
+                {t("home.contributorsInTotal", "Applications in total")}
+              </p>
+            </div>
 
-          {groups.length > 0 ? (
-            <div className="mt-3 max-h-64 space-y-2 overflow-y-auto pr-1 custom-scrollbar">
-              {groups.map((group) => (
-                <div
-                  key={group.scope ?? "general"}
-                  className="rounded-xl border border-white/5 bg-foreground/5 p-3"
+            <div className="flex flex-wrap items-center gap-2">
+              {SUMMARY_TILES.map((tile) => (
+                <span
+                  key={tile.key}
+                  className={`inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-foreground/5 px-2.5 py-1 text-xs font-medium ${tile.textClass}`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="min-w-0 truncate text-sm font-medium text-white">
-                      {getContributorScopeLabel(group.scope, t)}
-                    </p>
-                    <span className="shrink-0 text-xs tabular-nums text-gray-txt-50/70">
-                      {group.total.toLocaleString()}
-                    </span>
-                  </div>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {group.statuses
-                      .filter((item) => item.count > 0)
-                      .map((item) => (
-                        <span
-                          key={item.status}
-                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium capitalize ${
-                            STATUS_COLORS[item.status] ??
-                            "bg-white/10 text-gray-txt-50"
-                          }`}
-                        >
-                          {item.status}
-                          <span className="tabular-nums">{item.count}</span>
-                        </span>
-                      ))}
-                  </div>
-                </div>
+                  <span
+                    className={`h-2 w-2 shrink-0 rounded-full ${tile.barClass}`}
+                  />
+                  <span>{t(tile.labelKey, tile.fallback)}</span>
+                  <span className="font-semibold tabular-nums">
+                    {overview.counts[tile.key].toLocaleString()}
+                  </span>
+                </span>
               ))}
             </div>
-          ) : (
-            <p className="mt-3 text-xs text-gray-txt-50/70">
-              {t("home.noContributorData", "Contributor data is not available yet.")}
-            </p>
-          )}
+
+            {!overview.hasBreakdown && overview.total === 0 && (
+              <p className="text-xs text-gray-txt-50/70">
+                {t(
+                  "home.noContributorData",
+                  "Contributor data is not available yet.",
+                )}
+              </p>
+            )}
+          </div>
+
+          <div className="min-w-0">
+            {scopedGroups.length > 0 ? (
+              <>
+                <h3 className="mb-2 text-[11px] font-medium uppercase tracking-[0.12em] text-gray-txt-50/60">
+                  {t("home.applicationsByScope", "Applications by scope")}
+                </h3>
+
+                <div className="grid max-h-56 grid-cols-1 gap-2.5 overflow-y-auto pr-1 custom-scrollbar sm:grid-cols-2">
+                  {scopedGroups.map((group) => (
+                    <div
+                      key={group.scope}
+                      className="rounded-xl border border-white/10 bg-foreground/5 p-3"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="min-w-0 truncate text-sm font-medium text-white">
+                          {getContributorScopeLabel(group.scope, t)}
+                        </p>
+                        <span className="shrink-0 text-xs font-semibold tabular-nums text-gray-txt-50/80">
+                          {group.total.toLocaleString()}
+                        </span>
+                      </div>
+
+                      <div className="mt-2 flex h-1.5 w-full overflow-hidden rounded-full bg-gray-txt-100/70">
+                        <div
+                          className="flex h-full overflow-hidden rounded-full"
+                          style={{
+                            width: `${Math.max(4, (group.total / maxGroupTotal) * 100)}%`,
+                          }}
+                        >
+                          {group.statuses
+                            .filter((item) => item.count > 0)
+                            .map((item) => (
+                              <span
+                                key={item.status}
+                                className={`${STATUS_BAR_CLASSES[item.status] ?? "bg-foreground/70"} h-full`}
+                                style={{
+                                  width: `${(item.count / Math.max(group.total, 1)) * 100}%`,
+                                }}
+                              />
+                            ))}
+                        </div>
+                      </div>
+
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {group.statuses
+                          .filter((item) => item.count > 0)
+                          .map((item) => (
+                            <span
+                              key={item.status}
+                              className={`inline-flex items-center gap-1 rounded-full border border-white/10 bg-foreground/5 px-2 py-0.5 text-[11px] font-medium ${
+                                STATUS_TEXT_CLASSES[item.status] ??
+                                "text-gray-txt-50"
+                              }`}
+                            >
+                              <span>{statusLabel(t, item.status)}</span>
+                              <span className="tabular-nums">{item.count}</span>
+                            </span>
+                          ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <p className="text-xs text-gray-txt-50/70">
+                {t(
+                  "home.noContributorData",
+                  "Contributor data is not available yet.",
+                )}
+              </p>
+            )}
+          </div>
 
           <PermissionGate permission="view_user">
-            <div className="mt-4 flex flex-col gap-2">
-              <Link
-                href="/users/contributors?status=pending"
-                className={`${compactActionClass} w-full justify-center`}
-              >
-                <UsersRound size={14} />
-                {t("home.reviewApplications", "Review applications")}
-              </Link>
-              <Link
-                href="/users/contributors"
-                className={`${compactActionClass} w-full justify-center`}
-              >
-                {t("common.viewAllContributors", "View all contributors")}
-              </Link>
-            </div>
+            <Link
+              href="/users/contributors?status=pending"
+              className="primary-btn flex w-full items-center justify-center gap-2 !py-2.5 !text-sm sm:w-fit sm:px-5"
+            >
+              <UsersRound size={15} />
+              {t("home.reviewApplications", "Review applications")}
+              <ArrowRight size={15} />
+            </Link>
           </PermissionGate>
-
-          {emptySections.length > 0 ? (
-            <div className="mt-4 border-t border-gray-txt-50/10 pt-3">
-              <p className="text-xs font-medium text-white">
-                {t("home.needsContent", "Needs content")}
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-gray-txt-50/80">
-                {emptySections
-                  .map((row) => t(row.labelKey, row.fallback))
-                  .join(", ")}{" "}
-                {t("home.haveNoEntriesYet", "have no entries yet.")}
-              </p>
-            </div>
-          ) : null}
         </>
       ) : (
         <CardEmptyState

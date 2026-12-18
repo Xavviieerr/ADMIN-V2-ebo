@@ -17,6 +17,10 @@ import { useLocale } from "@/contexts/LocaleContext";
 import Image from "next/image";
 import { navigation } from "../config/navigation";
 
+function isPathActive(pathname: string, href: string) {
+	return href !== "#" && (pathname === href || pathname.startsWith(`${href}/`));
+}
+
 export default function Sidebar() {
 	const pathname = usePathname();
 	const [mobileOpen, setMobileOpen] = useState(false);
@@ -29,8 +33,8 @@ export default function Sidebar() {
 		navigation.forEach((item) => {
 			if (item.children) {
 				const isActive =
-					pathname === item.href ||
-					item.children.some((child) => pathname === child.href);
+					isPathActive(pathname, item.href) ||
+					item.children.some((child) => isPathActive(pathname, child.href));
 				if (isActive) {
 					setExpandedItems((prev) => new Set(prev).add(item.translationKey));
 				}
@@ -58,11 +62,11 @@ export default function Sidebar() {
 
 			<aside
 				className={clsx(
-					"flex flex-col h-full w-64 bg-[#191919] border-r border-[#23232a] p-6 fixed md:static z-50 transform transition-transform duration-300",
-					mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0",
+					"fixed z-50 flex h-full w-64 shrink-0 flex-col border-r border-[#23232a] bg-[#191919] p-6 transition-transform duration-300 md:static md:translate-x-0",
+					mobileOpen ? "translate-x-0" : "-translate-x-full",
 				)}
 			>
-				<div className="flex justify-between items-center mb-8">
+				<div className="mb-4 flex shrink-0 items-center justify-between">
 					<Link href="/home">
 						<Image
 							src="/logo_bright.svg"
@@ -80,22 +84,30 @@ export default function Sidebar() {
 					</button>
 				</div>
 
-				<nav className="flex flex-col gap-2 mb-8 mt-5 h-[calc(100vh-200px)] max-h-[600px] overflow-y-auto overflow-x-hidden pr-2 custom-scrollbar">
+				<nav className="custom-scrollbar mb-4 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden pr-2 pb-4">
 					{navigation.map((item) => {
-						const shouldShow =
-							(item.superAdminOnly ? isSuperAdmin : true) &&
-							(!item.permission ||
+						const canAccess = (navItem: typeof item) =>
+							(navItem.superAdminOnly ? isSuperAdmin : true) &&
+							(!navItem.permission ||
 								isSuperAdmin ||
-								hasPermission(item.permission));
+								hasPermission(navItem.permission));
+
+						const visibleChildren = (item.children ?? []).filter(canAccess);
+						const itemHasChildren = Boolean(item.children?.length);
+						const shouldShow =
+							canAccess(item) &&
+							(!itemHasChildren || visibleChildren.length > 0);
 
 						if (!shouldShow) return null;
 
-						const hasChildren = item.children && item.children.length > 0;
+						const hasChildren = visibleChildren.length > 0;
 						const isExpanded = expandedItems.has(item.translationKey);
 						const isActive =
-							pathname === item.href ||
+							isPathActive(pathname, item.href) ||
 							(hasChildren &&
-								item.children?.some((child) => pathname === child.href));
+								visibleChildren.some((child) =>
+									isPathActive(pathname, child.href),
+								));
 
 						const handleNavClick = (href: string) => {
 							if (typeof window !== "undefined") {
@@ -148,16 +160,10 @@ export default function Sidebar() {
 											<ChevronRightIcon className="h-5 w-5" />
 										)}
 									</button>
-									{isExpanded && item.children && (
+									{isExpanded && visibleChildren.length > 0 && (
 										<div className="ml-4 mt-1 space-y-1">
-											{item.children.map((child) => {
-												const childShouldShow =
-													!child.permission ||
-													isSuperAdmin ||
-													hasPermission(child.permission);
-												if (!childShouldShow) return null;
-
-												const isChildActive = pathname === child.href;
+											{visibleChildren.map((child) => {
+												const isChildActive = isPathActive(pathname, child.href);
 												return (
 													<Link
 														key={child.translationKey}
@@ -198,7 +204,7 @@ export default function Sidebar() {
 								}}
 								className={clsx(
 									"flex items-center gap-3 px-4 py-3 rounded-lg text-base font-medium transition",
-									pathname === item.href
+									isPathActive(pathname, item.href)
 										? "bg-[#ffe6b0] text-black shadow"
 										: "text-[#f5f5f5] hover:bg-[#23232a] hover:text-[#ffe6b0]",
 								)}
@@ -206,7 +212,7 @@ export default function Sidebar() {
 								<item.icon
 									className={clsx(
 										"h-6 w-6",
-										pathname === item.href ? "text-black" : "text-[#ffe6b0]",
+										isPathActive(pathname, item.href) ? "text-black" : "text-[#ffe6b0]",
 									)}
 								/>
 								{t(item.translationKey)}
@@ -215,7 +221,7 @@ export default function Sidebar() {
 					})}
 				</nav>
 
-				<div className="mt-auto space-y-2">
+				<div className="mt-2 shrink-0 space-y-2 border-t border-white/10 pt-4">
 					<Link
 						href="/support"
 						onClick={() => setMobileOpen(false)}

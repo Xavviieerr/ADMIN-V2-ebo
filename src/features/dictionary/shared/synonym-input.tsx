@@ -1,8 +1,8 @@
 "use client";
 
-import { useKeyboard } from "@/features/shared/components/keyboard-context";
+import { useKeyboardField } from "@/features/shared/keyboard";
 import { Plus, X } from "lucide-react";
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 
@@ -28,27 +28,9 @@ const SynonymInput = ({
     egba: "gan",
   });
 
-  const valueRef = useRef(input.ota);
-  const cursorRef = useRef(0);
-  const pendingCaretRef = useRef<number | null>(null);
-  const inputElRef = useRef<HTMLInputElement>(null);
-  const { setActiveField } = useKeyboard();
+  const { register, bind } = useKeyboardField<HTMLInputElement>();
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
-
-  useEffect(() => {
-    valueRef.current = input.ota;
-  }, [input.ota]);
-
-  useLayoutEffect(() => {
-    if (pendingCaretRef.current !== null && inputElRef.current) {
-      const pos = pendingCaretRef.current;
-      pendingCaretRef.current = null;
-      inputElRef.current.focus();
-      inputElRef.current.setSelectionRange(pos, pos);
-      cursorRef.current = pos;
-    }
-  }, [input.ota]);
 
   const handleAdd = () => {
     if (!input.ota.trim() || values.includes(input.ota.trim().toLowerCase()))
@@ -96,7 +78,7 @@ const SynonymInput = ({
         <div className="flex items-end gap-4">
           <div className="flex-1 relative">
             <input
-              ref={inputElRef}
+              ref={register}
               type="text"
               id={label}
               data-keyboard-managed="true"
@@ -109,22 +91,7 @@ const SynonymInput = ({
                   handleAdd();
                 }
               }}
-              onSelect={(e) => {
-                cursorRef.current = e.currentTarget.selectionStart ?? input.ota.length;
-              }}
-              onFocus={(e) => {
-                cursorRef.current = e.currentTarget.selectionStart ?? input.ota.length;
-                setActiveField({
-                  getValue: () => valueRef.current,
-                  setValue: (value: string) =>
-                    setInput((prev) => ({ ...prev, ota: value })),
-                  getCursorPos: () => cursorRef.current,
-                  setCursorPos: (pos) => {
-                    pendingCaretRef.current = pos;
-                  },
-                });
-              }}
-              // onBlur={() => setActiveField(null)}
+              onFocus={bind}
               className="input min-h-[84px] pr-32"
             />
 

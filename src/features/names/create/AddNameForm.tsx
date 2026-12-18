@@ -81,16 +81,16 @@ const AddNameForm = ({
 
   return (
     <div className="dark-box px-4 w-full pb-20">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-white font-medium text-lg">
           {t("names.form.addTitle", "Add a New Name")}
         </h2>
 
-        <div className="flex items-center gap-4">
+        <div className="flex w-full items-center gap-3 sm:w-auto">
           <button
             onClick={handleSubmit}
             disabled={loading}
-            className="primary-btn font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            className="primary-btn font-medium disabled:opacity-50 disabled:cursor-not-allowed max-sm:w-full"
           >
             {loading ? <Loader className="animate-spin" /> : t("common.dictionary.submit", "Submit")}
           </button>
@@ -98,7 +98,7 @@ const AddNameForm = ({
       </div>
 
       <div className="grid md:grid-cols-2 grid-cols-1 w-full gap-6 mt-8">
-        <div className="flex flex-col w-full gap-5">
+        <div className="flex flex-col w-full min-w-0 gap-5">
           <AddNameDetails
             formData={formData}
             setFormData={setFormData}
@@ -108,7 +108,7 @@ const AddNameForm = ({
           <AddNameComposition formData={formData} setFormData={setFormData} />
         </div>
 
-        <div className="flex flex-col w-full gap-5">
+        <div className="flex flex-col w-full min-w-0 gap-5">
           <AddTranslations formData={formData} setFormData={setFormData} />
 
           <AddOtherDetails formData={formData} setFormData={setFormData} />

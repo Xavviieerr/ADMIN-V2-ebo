@@ -20,8 +20,9 @@ export default function SupportTicketTable({ tickets }: SupportTicketTableProps)
   };
 
   return (
-    <div className="hidden lg:block">
-      <table className="w-full min-w-[640px]">
+    <div className="hidden lg:block overflow-hidden rounded-lg border border-white/10 bg-[#1E1E1E]">
+      <div className="overflow-x-auto custom-scrollbar">
+        <table className="w-full min-w-[640px]">
         <caption className="sr-only">{t("supportTickets.title")}</caption>
         <thead className="bg-[#1E1E1E] border-b border-white/10">
           <tr>
@@ -85,6 +86,7 @@ export default function SupportTicketTable({ tickets }: SupportTicketTableProps)
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

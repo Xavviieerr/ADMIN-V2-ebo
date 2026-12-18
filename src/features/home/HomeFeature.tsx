@@ -91,12 +91,9 @@ const HomeFeature = async ({ query }: { query: { page: string } }) => {
         </PermissionGate>
 
         <PermissionGate permission="view_user">
-          <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
             <TopUsers data={stats?.topUsers} />
-            <Contributors
-              stats={stats?.stats}
-              contentHealth={stats?.contentHealth}
-            />
+            <Contributors stats={stats?.stats} />
           </div>
         </PermissionGate>
 

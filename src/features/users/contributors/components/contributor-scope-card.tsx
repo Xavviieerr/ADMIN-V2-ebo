@@ -45,11 +45,11 @@ const ContributorScopeCard = ({
   );
 
   return (
-    <article className="dark-box flex flex-col gap-4 p-5">
+    <article className="dark-box flex min-w-0 flex-col gap-4 p-4 sm:p-5">
       <Link href={contributionsHref} className="group flex flex-col gap-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h3 className="truncate text-base font-semibold text-white transition-colors group-hover:text-foreground">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            <h3 className="break-words text-base font-semibold text-white transition-colors group-hover:text-foreground">
               {getContributorScopeLabel(scope.scope, t)}
             </h3>
             <p className="mt-1 line-clamp-2 text-xs text-gray-500">
@@ -83,10 +83,10 @@ const ContributorScopeCard = ({
             {reviewers.map(({ label, reviewer }) => (
               <p
                 key={label}
-                className="flex items-center justify-between gap-3 text-xs text-gray-500"
+                className="flex flex-wrap items-start justify-between gap-x-3 gap-y-0.5 text-xs text-gray-500"
               >
                 <span>{label}</span>
-                <span className="truncate font-medium text-gray-300">
+                <span className="break-words text-right font-medium text-gray-300">
                   {reviewer.firstName} {reviewer.lastName}
                 </span>
               </p>
@@ -95,10 +95,10 @@ const ContributorScopeCard = ({
         ) : null}
       </Link>
 
-      <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/10 pt-3">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
         <Link
           href={contributionsHref}
-          className="primary-btn inline-flex items-center gap-2 rounded px-4 py-2 text-xs font-medium"
+          className="primary-btn inline-flex items-center gap-2 rounded px-3 py-2 text-xs font-medium sm:px-4"
         >
           <FileText className="h-4 w-4" />
           {t("common.viewContributions", "View contributions")}

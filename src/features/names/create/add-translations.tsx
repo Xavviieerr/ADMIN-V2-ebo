@@ -75,14 +75,14 @@ const AddTranslations = ({
             {formData.translations.map((item, idx) => (
               <div
                 key={idx}
-                className="flex flex-col gap-1 px-5 py-2 w-full border border-gray-txt-50/30 relative rounded-md group "
+                className="flex min-w-0 flex-col gap-1 px-3 py-2 pr-24 w-full border border-gray-txt-50/30 relative rounded-md group md:px-5 md:pr-5 md:group-hover:pr-24"
               >
                 <span className="line-clamp-1 font-medium">
                   {item.translation}
                 </span>
-                <span>{item.notes}</span>
+                <span className="break-words text-sm text-gray-300">{item.notes}</span>
 
-                <div className="flex md:hidden md:group-hover:flex gap-6 items-center bg-secondary-bg px-5 py-2 rounded-full absolute right-0 top-0">
+                <div className="flex absolute right-0 top-0 items-center gap-4 rounded-full bg-secondary-bg px-3 py-1.5 md:hidden md:group-hover:flex md:px-5 md:py-2 md:gap-6">
                   <button
                     onClick={() => handleEditTranslation(item.id)}
                     className="cursor-pointer"
@@ -139,9 +139,9 @@ const AddTranslations = ({
         </div>
 
         {translationForm.id && (
-          <div className="flex w-full gap-4 items-center justify-between mt-3">
+          <div className="flex w-full flex-wrap items-center justify-between gap-3 mt-3">
             <button
-              className="secondary-btn w-fit"
+              className="secondary-btn w-fit max-sm:flex-1"
               onClick={() =>
                 setTranslationForm({ id: "", translation: "", notes: "" })
               }
@@ -149,7 +149,7 @@ const AddTranslations = ({
               {t("common.cancel", "Cancel")}
             </button>
             <button
-              className="secondary-btn w-fit"
+              className="secondary-btn w-fit max-sm:flex-1"
               onClick={handleAddTranslation}
             >
               {" "}

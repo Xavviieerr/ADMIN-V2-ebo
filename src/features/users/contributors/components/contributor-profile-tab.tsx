@@ -27,7 +27,7 @@ const ContributorProfileTab = ({ contributor }: ContributorProfileTabProps) => {
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
-      <section className="dark-box flex flex-col gap-5 p-6">
+      <section className="dark-box flex flex-col gap-5 p-4 sm:p-6">
         <h2 className="text-lg font-semibold text-white">
           {t("common.personalInfo", "Personal Information")}
         </h2>
@@ -66,7 +66,7 @@ const ContributorProfileTab = ({ contributor }: ContributorProfileTabProps) => {
         </div>
       </section>
 
-      <section className="dark-box flex flex-col gap-5 p-6">
+      <section className="dark-box flex flex-col gap-5 p-4 sm:p-6">
         <h2 className="text-lg font-semibold text-white">
           {t("common.contributorDetails", "Contributor Details")}
         </h2>
@@ -106,7 +106,7 @@ const ContributorProfileTab = ({ contributor }: ContributorProfileTabProps) => {
         ) : null}
       </section>
 
-      <section className="dark-box flex flex-col gap-3 p-6 lg:col-span-2">
+      <section className="dark-box flex flex-col gap-3 p-4 sm:p-6 lg:col-span-2">
         <h2 className="text-lg font-semibold text-white">
           {t("common.applicationNote", "Application Note")}
         </h2>

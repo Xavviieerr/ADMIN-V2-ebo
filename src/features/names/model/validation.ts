@@ -45,7 +45,11 @@ export function validateNameForm(formData: NameFormDataType): string[] {
     errors.push("names.validation.compositionRequired");
   }
   for (const item of formData.translations) {
-    if (item.translation.trim().length > 0 && item.translation.trim().length < 2) {
+    if (item.translation.trim() === "") {
+      errors.push("names.validation.draftRequired");
+      break;
+    }
+    if (item.translation.trim().length < 2) {
       errors.push("names.validation.translationsMin");
       break;
     }

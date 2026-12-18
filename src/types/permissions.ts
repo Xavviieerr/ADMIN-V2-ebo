@@ -38,6 +38,35 @@ export interface Permission {
     };
   }
 
+  // Shared permission identifiers for newer admin features. Keep these in one
+  // place so navigation, route guards, actions and the permissions map agree.
+  export const EXPRESSION_PERMISSIONS = {
+    view: "view_expression",
+    create: "create_expression",
+    edit: "edit_expression",
+    delete: "delete_expression",
+    moderate: "moderate_expression",
+  } as const;
+
+  export const EXPRESSION_THEME_PERMISSIONS = {
+    view: "view_expression_theme",
+    create: "create_expression_theme",
+    edit: "edit_expression_theme",
+    delete: "delete_expression_theme",
+  } as const;
+
+  export const CLASS_PERMISSIONS = {
+    view: "view_class",
+    edit: "edit_class",
+  } as const;
+
+  export const DONATION_PERMISSIONS = {
+    view: "view_donation",
+    create: "create_donation",
+    edit: "edit_donation",
+    delete: "delete_donation",
+  } as const;
+
   // Permission mapping configuration
   export const PERMISSION_MAPPING: PermissionMapping = {
     // Dictionary permissions
@@ -294,6 +323,89 @@ export interface Permission {
       description: 'Can review, approve, dismiss, warn, or remove flagged community posts',
       titleKey: 'community.permissions.moderateTitle',
       descriptionKey: 'community.permissions.moderateDescription'
+    },
+
+    // Expressions management permissions
+    'create_expression': {
+      category: 'expression',
+      title: 'Create Expressions',
+      description: 'Can create new proverbs, idioms, sayings and riddles'
+    },
+    'view_expression': {
+      category: 'expression',
+      title: 'View Expressions',
+      description: 'Can view expressions and expression details in the admin dashboard'
+    },
+    'edit_expression': {
+      category: 'expression',
+      title: 'Edit Expressions',
+      description: 'Can update expression details and add or remove related expressions'
+    },
+    'delete_expression': {
+      category: 'expression',
+      title: 'Delete Expressions',
+      description: 'Can permanently remove expressions'
+    },
+    'moderate_expression': {
+      category: 'expression',
+      title: 'Moderate Expressions',
+      description: 'Can approve, reject, archive and restore expressions'
+    },
+
+    // Expression theme management permissions
+    'create_expression_theme': {
+      category: 'expression_theme',
+      title: 'Create Expression Themes',
+      description: 'Can create new themes for grouping expressions'
+    },
+    'view_expression_theme': {
+      category: 'expression_theme',
+      title: 'View Expression Themes',
+      description: 'Can view expression themes and their translations'
+    },
+    'edit_expression_theme': {
+      category: 'expression_theme',
+      title: 'Edit Expression Themes',
+      description: 'Can update themes, assign themes to expressions and manage theme translations'
+    },
+    'delete_expression_theme': {
+      category: 'expression_theme',
+      title: 'Delete Expression Themes',
+      description: 'Can permanently remove expression themes'
+    },
+
+    // Classes management permissions
+    'view_class': {
+      category: 'class',
+      title: 'View Classes',
+      description: 'Can view class applications and their details'
+    },
+    'edit_class': {
+      category: 'class',
+      title: 'Edit Classes',
+      description: 'Can update class application status, assigned coach and internal notes'
+    },
+
+    // Donations management permissions
+    'view_donation': {
+      category: 'donation',
+      title: 'View Donations',
+      description: 'Can view donation channels in Settings'
+    },
+    'create_donation': {
+      category: 'donation',
+      title: 'Create Donations',
+      description: 'Can add new donation channels'
+    },
+    'edit_donation': {
+      category: 'donation',
+      title: 'Edit Donations',
+      description: 'Can update donation channels and activate or deactivate them'
+    },
+    'delete_donation': {
+      category: 'donation',
+      title: 'Delete Donations',
+      description: 'Can permanently remove donation channels'
     }
   };
 

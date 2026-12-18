@@ -1,5 +1,4 @@
 import {
-  Settings,
   Gamepad2,
   Volleyball,
   LanguagesIcon,
@@ -9,6 +8,9 @@ import {
   LayoutDashboardIcon,
   UserIcon,
   BookOpenIcon,
+  GraduationCap,
+  MessagesSquare,
+  MapPin,
 } from "lucide-react";
 import { GlobeAltIcon } from "@heroicons/react/24/outline";
 import { TreePalmIcon } from "lucide-react";
@@ -37,10 +39,16 @@ export const navigation: NavItem[] = [
     permission: "view_user",
   },
   {
+    translationKey: "sidebar.community",
+    href: "/community",
+    icon: MessagesSquare,
+    permission: "view_community",
+  },
+  {
     translationKey: "sidebar.guonopedia",
     href: "#",
     icon: GlobeAltIcon,
-    permission: "view_word",
+    permission: null,
     children: [
       {
         translationKey: "sidebar.dictionary",
@@ -64,13 +72,19 @@ export const navigation: NavItem[] = [
         translationKey: "sidebar.historicalFigures",
         href: "/guonopedia/figures",
         icon: HistoryIcon,
-        permission: null,
+        permission: "view_figure",
       },
       {
-        translationKey: "sidebar.proverbsAndIdioms",
-        href: "#",
+        translationKey: "sidebar.places",
+        href: "/guonopedia/places",
+        icon: MapPin,
+        permission: "view_place",
+      },
+      {
+        translationKey: "sidebar.expressions",
+        href: "/guonopedia/expressions",
         icon: BrainCog,
-        permission: "view_proverb",
+        permission: "view_expression",
       },
       {
         translationKey: "sidebar.traditionalMusic",
@@ -99,16 +113,15 @@ export const navigation: NavItem[] = [
     permission: null,
   },
   {
+    translationKey: "sidebar.classes",
+    href: "/classes",
+    icon: GraduationCap,
+    permission: "view_class",
+  },
+  {
     translationKey: "sidebar.province",
     href: "/province",
     icon: TreePalmIcon,
     permission: "view_province",
-  },
-  {
-    translationKey: "sidebar.permissions",
-    href: "/permissions",
-    icon: Settings,
-    permission: null,
-    superAdminOnly: true,
   },
 ];

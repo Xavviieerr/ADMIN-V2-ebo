@@ -14,6 +14,9 @@ const urhPos = [
   "Odẹ",
   "ẹdiodẹ",
   "Odjephia",
+  "Ọchodẹ",
+  "Ọdjodẹ",
+  "Odjemu",
   "Eruo",
   "Eruodẹ",
   "Eruoga",
@@ -33,6 +36,9 @@ const korPos = [
   "접속사",
   "감탄사",
   "수사",
+  "관형사",
+  "관사",
+  "전치사",
 ];
 
 export const getPOS = (lang: "eng" | "urh" | "kor") => {

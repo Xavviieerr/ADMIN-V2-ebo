@@ -38,7 +38,7 @@ const ModalLayout = ({ size = "2xl", children, onClose }: ModalLayoutProps) => {
       }}
     >
       <div
-        className={`flex flex-col items-center ${sizeOptions[size]} md:w-full w-[90%] max-h-[85vh] overflow-y-auto bg-gray-txt-100 rounded-lg md:p-10 px-4 py-6 gap-2 text-white`}
+        className={`flex flex-col items-center ${sizeOptions[size]} md:w-full w-[90%] max-h-[85vh] overflow-y-auto custom-scrollbar bg-gray-txt-100 rounded-lg md:p-10 px-4 py-6 gap-2 text-white`}
       >
         {children}
       </div>

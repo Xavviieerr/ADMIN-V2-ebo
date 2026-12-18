@@ -1,6 +1,6 @@
 "use client";
 import { Loader, PlayCircle, StopCircle, Trash2, Upload } from "lucide-react";
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { getAccessToken } from "@/features/auth/utils/tokenStorage";
 import { uploadAudio } from "@/features/shared/api";
@@ -8,7 +8,7 @@ import { playAudio } from "@/helpers";
 import MediaPreviewModal from "@/features/shared/components/media-preview-modal";
 import { useStagedMediaFile } from "@/features/shared/hooks/useStagedMediaFile";
 import PermissionGate from "@/features/shared/permission-gate";
-import { useKeyboard } from "./keyboard-context";
+import { useKeyboardField } from "../keyboard";
 
 const AudioInput = ({
   label,
@@ -129,25 +129,7 @@ const AudioInput = ({
     }
   }, [audioUrl]);
 
-  const valueRef = useRef(input);
-  const cursorRef = useRef(0);
-  const pendingCaretRef = useRef<number | null>(null);
-  const inputElRef = useRef<HTMLInputElement>(null);
-  const { setActiveField } = useKeyboard();
-
-  useEffect(() => {
-    valueRef.current = input;
-  }, [input]);
-
-  useLayoutEffect(() => {
-    if (pendingCaretRef.current !== null && inputElRef.current) {
-      const pos = pendingCaretRef.current;
-      pendingCaretRef.current = null;
-      inputElRef.current.focus();
-      inputElRef.current.setSelectionRange(pos, pos);
-      cursorRef.current = pos;
-    }
-  }, [input]);
+  const { register, bind } = useKeyboardField<HTMLInputElement>();
 
   return (
     <div className="flex flex-col w-full gap-2">
@@ -155,29 +137,15 @@ const AudioInput = ({
 
       <div className="flex max-md:flex-col-reverse md:items-center items-end gap-4">
         <input
-          ref={inputElRef}
+          ref={register}
           type="text"
-          id="label"
+          id={label}
           data-keyboard-managed="true"
           disabled={disabled}
           placeholder={placeholder}
           value={input}
           onChange={(e) => setValue(e.target.value)}
-          onSelect={(e) => {
-            cursorRef.current = e.currentTarget.selectionStart ?? input.length;
-          }}
-          onFocus={(e) => {
-            cursorRef.current = e.currentTarget.selectionStart ?? input.length;
-            setActiveField({
-              getValue: () => valueRef.current,
-              setValue,
-              getCursorPos: () => cursorRef.current,
-              setCursorPos: (pos) => {
-                pendingCaretRef.current = pos;
-              },
-            });
-          }}
-          // onBlur={() => setActiveField(null)}
+          onFocus={bind}
           className="input disabled:cursor-not-allowed disabled:opacity-50"
         />
 

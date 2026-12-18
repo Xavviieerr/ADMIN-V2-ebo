@@ -70,9 +70,9 @@ const ScopeContributionsFeature = ({
         </div>
       ) : (
         <>
-          <header className="dark-box mb-6 rounded-xl px-6 py-6 md:px-8">
+          <header className="dark-box mb-6 rounded-xl p-4 py-5 sm:p-6 md:px-8">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex min-w-0 items-center gap-4">
+              <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-4">
                 {contributor ? (
                   <Image
                     src={
@@ -82,20 +82,20 @@ const ScopeContributionsFeature = ({
                     alt={`${contributor.user.firstName} ${contributor.user.lastName}`}
                     width={56}
                     height={56}
-                    className="h-14 w-14 shrink-0 rounded-full object-cover"
+                    className="h-12 w-12 shrink-0 rounded-full object-cover sm:h-14 sm:w-14"
                   />
                 ) : null}
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="text-xs text-gray-500">
                     {t("common.contributor", "Contributor")}
                   </p>
-                  <h1 className="truncate text-xl font-semibold text-white">
+                  <h1 className="break-words text-lg font-semibold text-white sm:text-xl">
                     {contributor
                       ? `${contributor.user.firstName} ${contributor.user.lastName}`.trim() ||
                         contributor.user.username
                       : "—"}
                   </h1>
-                  <p className="truncate text-sm text-gray-400">
+                  <p className="break-words text-sm text-gray-400">
                     {t("common.scope", "Scope")}:{" "}
                     {getContributorScopeLabel(scope.scope, t)}
                   </p>
@@ -120,7 +120,7 @@ const ScopeContributionsFeature = ({
             </div>
           </header>
 
-          <section className="dark-box flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl p-8 text-center">
+          <section className="dark-box flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl p-4 text-center sm:p-8">
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/5">
               <FileText className="h-7 w-7 text-gray-400" />
             </div>

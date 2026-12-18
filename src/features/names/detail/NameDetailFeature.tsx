@@ -20,7 +20,7 @@ function PillList({ titleKey, titleFallback, items }: { titleKey: string; titleF
         {items.map((item) => (
           <span
             key={item}
-            className="px-5 py-3 rounded-full text-sm border w-fit"
+            className="px-5 py-3 rounded-full text-sm border w-fit max-w-full break-words"
           >
             {item}
           </span>

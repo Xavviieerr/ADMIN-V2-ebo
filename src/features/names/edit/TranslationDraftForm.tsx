@@ -4,7 +4,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { TranslationDraft } from "./TranslationList";
 
-// Draft inputs + add/update/cancel actions for one translation.
+// Local draft inputs + add/update/cancel actions for one translation.
 function TranslationDraftForm({
   draft,
   onDraftChange,
@@ -25,39 +25,50 @@ function TranslationDraftForm({
   return (
     <>
       <div className="flex flex-col gap-2 w-full">
-        <label htmlFor="translation">{t("names.form.translationLabel", "Translation")}</label>
+        <label htmlFor="translation">
+          {t("names.form.translationLabel", "Translation")}
+        </label>
         <input
           type="text"
           id="translation"
           maxLength={50}
-          placeholder={t("names.form.translationPlaceholder", "Enter the english translation of the name")}
+          disabled={busy}
+          placeholder={t(
+            "names.form.translationPlaceholder",
+            "Enter the english translation of the name",
+          )}
           value={draft.translation}
           onChange={(e) =>
             onDraftChange({ ...draft, translation: e.target.value })
           }
-          className="input"
+          className="input disabled:cursor-not-allowed disabled:opacity-50"
         />
       </div>
 
       <div className="flex flex-col gap-2 w-full">
-        <label htmlFor="notes">{t("names.form.notesLabel", "Notes (optional)")}</label>
+        <label htmlFor="notes">
+          {t("names.form.notesLabel", "Notes (optional)")}
+        </label>
         <textarea
           rows={3}
           id="notes"
           maxLength={500}
-          placeholder={t("names.form.notesPlaceholder", "Enter any notes about the translation")}
+          disabled={busy}
+          placeholder={t(
+            "names.form.notesPlaceholder",
+            "Enter any notes about the translation",
+          )}
           value={draft.notes}
-          onChange={(e) =>
-            onDraftChange({ ...draft, notes: e.target.value })
-          }
-          className="input"
+          onChange={(e) => onDraftChange({ ...draft, notes: e.target.value })}
+          className="input disabled:cursor-not-allowed disabled:opacity-50"
         />
       </div>
 
       {draft.id ? (
-        <div className="flex w-full gap-4 items-center justify-between">
+        <div className="flex flex-wrap w-full gap-3 items-center justify-between">
           <button
-            className="secondary-btn flex items-center gap-2 w-fit my-3"
+            type="button"
+            className="secondary-btn flex items-center gap-2 w-fit my-3 max-sm:flex-1 max-sm:justify-center"
             onClick={onCancel}
             disabled={busy}
           >
@@ -65,20 +76,30 @@ function TranslationDraftForm({
           </button>
 
           <button
-            className="secondary-btn flex items-center gap-2 w-fit my-3"
+            type="button"
+            className="secondary-btn flex items-center gap-2 w-fit my-3 max-sm:flex-1 max-sm:justify-center"
             onClick={onUpdate}
             disabled={busy}
           >
-            {busy ? <Loader /> : t("common.dictionary.editTranslation", "Update Translation")}
+            {busy ? (
+              <Loader className="animate-spin" />
+            ) : (
+              t("common.dictionary.editTranslation", "Update Translation")
+            )}
           </button>
         </div>
       ) : (
         <button
+          type="button"
           className="secondary-btn flex items-center gap-2 w-fit my-3"
           onClick={onAdd}
           disabled={busy}
         >
-          {busy ? <Loader /> : t("common.addTranslation", "Add Translation")}
+          {busy ? (
+            <Loader className="animate-spin" />
+          ) : (
+            t("common.addTranslation", "Add Translation")
+          )}
         </button>
       )}
     </>

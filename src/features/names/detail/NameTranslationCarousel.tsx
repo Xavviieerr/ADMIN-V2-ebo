@@ -32,12 +32,12 @@ const NameTranslationCarousel = ({ data }: { data: Translation[] }) => {
 
             <div className="flex flex-col gap-2">
                 <p className="font-medium">{t("common.name", "Name")}</p>
-                <p className="text-gray-txt-50 font-normal capitalize">{data[index - 1]?.translatedMeaning}</p>
+                <p className="text-gray-txt-50 font-normal">{data[index - 1]?.translatedMeaning}</p>
             </div>
 
             <div className="flex flex-col gap-2">
                 <p className="font-medium">{t("names.carousel.notesLabel", "Notes")}</p>
-                <p className="text-gray-txt-50 font-normal capitalize">
+                <p className="text-gray-txt-50 font-normal">
                     {data[index - 1]?.notes || "N/A"}
                 </p>
             </div>

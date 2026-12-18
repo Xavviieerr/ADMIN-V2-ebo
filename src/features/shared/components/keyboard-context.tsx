@@ -1,24 +1,15 @@
 "use client";
 
-import {
+import React, {
   createContext,
   SetStateAction,
   useContext,
   useMemo,
   useState,
 } from "react";
+import type { KeyboardFieldAdapter } from "../keyboard";
 
-// type ActiveField = {
-//   value: string;
-//   setValue: (value: string) => void;
-// } | null;
-
-type ActiveField = {
-  getValue: () => string;
-  setValue: (value: string) => void;
-  getCursorPos: () => number;
-  setCursorPos: (pos: number) => void;
-} | null;
+type ActiveField = KeyboardFieldAdapter | null;
 
 type KeyboardContextType = {
   activeField: ActiveField;

@@ -37,11 +37,11 @@ const AllContributorsMobileCards = ({
             key={contributor.id}
             className="w-full space-y-3 rounded-lg border border-white/10 bg-[#1E1E1E] p-4"
           >
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-3">
               <button
                 type="button"
                 onClick={() => onOpen(contributor)}
-                className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                className="flex min-w-0 flex-1 basis-52 items-center gap-3 text-left"
               >
                 <Image
                   src={
@@ -52,7 +52,7 @@ const AllContributorsMobileCards = ({
                   height={44}
                   className="h-11 w-11 shrink-0 rounded-full object-cover"
                 />
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-white">
                     {contributor.user.firstName} {contributor.user.lastName}
                   </p>
@@ -63,7 +63,7 @@ const AllContributorsMobileCards = ({
                 <ChevronRight className="h-4 w-4 shrink-0 text-gray-500" />
               </button>
 
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2 max-sm:ml-auto">
                 <StatusCard status={contributor.status} />
                 <ContributorActionsMenu
                   contributorId={contributor.id}

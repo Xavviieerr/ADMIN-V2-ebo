@@ -73,10 +73,10 @@ const NamesPagination = ({
     }  w-8 h-8 rounded flex justify-center items-center`;
 
   return (
-    <div className="flex max-md:flex-col-reverse gap-4 w-full max-md:text-sm justify-between md:items-center items-end self-center mt-10 font-header pb-20">
+    <div className="flex max-md:flex-col-reverse gap-4 w-full max-md:text-sm justify-between md:items-center items-center self-center mt-10 font-header pb-20">
       <p>{rangeText}</p>
 
-      <div className="flex items-center gap-4 font-bold text-plain-gray-800">
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 font-bold text-plain-gray-800 sm:gap-x-4">
         {currentPage !== 1 ? (
           <button onClick={() => goToPage(currentPage - 1)} aria-label={t("names.pager.prev", "Previous page")}>
             <ChevronLeft />

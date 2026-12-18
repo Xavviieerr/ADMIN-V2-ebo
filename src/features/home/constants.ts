@@ -32,17 +32,17 @@ export const CHART_MARGIN = {
 } as const;
 
 export const STATUS_BAR_COLORS = {
-  approved: "bg-green-500",
-  active: "bg-green-500",
-  pending: "bg-amber-400",
-  rejected: "bg-red-500",
+  approved: "bg-emerald-500/70",
+  active: "bg-emerald-500/70",
+  pending: "bg-amber-400/70",
+  rejected: "bg-rose-500/70",
 } as const;
 
 export const STATUS_TEXT_COLORS = {
-  approved: "text-green-400",
-  active: "text-green-400",
-  pending: "text-amber-300",
-  rejected: "text-red-400",
+  approved: "text-emerald-300",
+  active: "text-emerald-300",
+  pending: "text-amber-200",
+  rejected: "text-rose-300",
 } as const;
 
 export type ModerationTypeConfig = {

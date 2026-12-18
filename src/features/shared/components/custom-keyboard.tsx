@@ -87,36 +87,27 @@ const CustomKeyboard: React.FC<{
   const handleOnPress = (key: string) => {
     if (!activeField) return;
 
-    if (key == "enter" && handleEnter) {
+    if (key === "enter" && handleEnter) {
       handleEnter(activeField.getValue());
       return;
     }
 
-    const value = activeField.getValue();
-    const cursor = activeField.getCursorPos();
     const sortedKey = caps ? key.toUpperCase() : key.toLowerCase();
+    let nextValue: string | null = null;
 
-    let newValue: string;
-    let newCursor: number;
-
-    if (key == "enter") {
-      newValue = value.slice(0, cursor) + "\n" + value.slice(cursor);
-      newCursor = cursor + 1;
-    } else if (key == "space") {
-      newValue = value.slice(0, cursor) + " " + value.slice(cursor);
-      newCursor = cursor + 1;
-    } else if (key == "backspace" || key == "⌫") {
-      if (cursor === 0) return;
-      newValue = value.slice(0, cursor - 1) + value.slice(cursor);
-      newCursor = cursor - 1;
+    if (key === "enter") {
+      nextValue = activeField.insertText("\n");
+    } else if (key === "space") {
+      nextValue = activeField.insertText(" ");
+    } else if (key === "backspace" || key === "⌫") {
+      nextValue = activeField.deleteBackward();
     } else {
-      newValue = value.slice(0, cursor) + sortedKey + value.slice(cursor);
-      newCursor = cursor + sortedKey.length;
+      nextValue = activeField.insertText(sortedKey);
     }
 
-    activeField.setValue(newValue);
-    activeField.setCursorPos(newCursor);
-    handleChange(newValue);
+    if (nextValue !== null) {
+      handleChange(nextValue);
+    }
   };
 
   const handleClose = () => {
@@ -127,7 +118,10 @@ const CustomKeyboard: React.FC<{
 
   if (isMobile)
     return (
-      <div className="flex w-full pb-5 flex-col fixed bottom-0 gap-2 max-w-3xl bg-secondary-bg rounded-lg p-2 z-200 ">
+      <div
+        data-keyboard-widget="true"
+        className="flex w-full max-w-3xl flex-col fixed bottom-0 left-1/2 -translate-x-1/2 gap-2 bg-secondary-bg rounded-lg p-2 pb-5 z-[1000]"
+      >
         <div className="flex w-full justify-between pt-4 pb-3 px-2">
           <p className="font-medium text-gray-500 uppercase"> URH </p>
 
@@ -266,7 +260,8 @@ const CustomKeyboard: React.FC<{
   return (
     <motion.div
       drag
-      className="flex flex-col absolute left-1/2 -translate-x-1/2 top-32 w-full cursor-grab gap-2 max-w-3xl bg-secondary-bg border border-slate-200 rounded-lg p-2 z-200 "
+      data-keyboard-widget="true"
+      className="flex flex-col fixed left-1/2 -translate-x-1/2 top-32 w-full cursor-grab gap-2 max-w-3xl bg-secondary-bg border border-slate-200 rounded-lg p-2 z-[1000]"
     >
       <div className="flex w-full justify-between p-2">
         <p className="font-medium text-white/90 uppercase"> URH </p>

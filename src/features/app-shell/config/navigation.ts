@@ -1,5 +1,4 @@
 import {
-  Settings,
   Gamepad2,
   Volleyball,
   LanguagesIcon,
@@ -11,6 +10,7 @@ import {
   UserIcon,
   BookOpenIcon,
   MessagesSquare,
+  GraduationCap,
 } from "lucide-react";
 import { GlobeAltIcon } from "@heroicons/react/24/outline";
 import { TreePalmIcon } from "lucide-react";
@@ -48,7 +48,7 @@ export const navigation: NavItem[] = [
     translationKey: "sidebar.guonopedia",
     href: "#",
     icon: GlobeAltIcon,
-    permission: "view_word",
+    permission: null,
     children: [
       {
         translationKey: "sidebar.dictionary",
@@ -87,12 +87,19 @@ export const navigation: NavItem[] = [
         permission: "view_custom",
       },
       {
-        translationKey: "sidebar.proverbsAndIdioms",
-        href: "#",
+        translationKey: "sidebar.expressions",
+        href: "/guonopedia/expressions",
         icon: BrainCog,
-        permission: "view_proverb",
+        permission: "view_expression",
       },
     ],
+  },
+  {
+    // Top-level options sit directly below Guonopedia in the sidebar.
+    translationKey: "sidebar.classes",
+    href: "/classes",
+    icon: GraduationCap,
+    permission: "view_class",
   },
   {
     translationKey: "sidebar.sports",
@@ -117,12 +124,5 @@ export const navigation: NavItem[] = [
     href: "/province",
     icon: TreePalmIcon,
     permission: "view_province",
-  },
-  {
-    translationKey: "sidebar.permissions",
-    href: "/permissions",
-    icon: Settings,
-    permission: null,
-    superAdminOnly: true,
   },
 ];

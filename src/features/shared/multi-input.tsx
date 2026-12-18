@@ -1,8 +1,8 @@
 "use client";
 
 import { Plus, X } from "lucide-react";
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useKeyboard } from "./components/keyboard-context";
+import React, { useState } from "react";
+import { useKeyboardField } from "./keyboard";
 
 const MultiInput = ({
   values,
@@ -20,25 +20,7 @@ const MultiInput = ({
   selectedLabel?: string;
 }) => {
   const [input, setInput] = useState("");
-  const valueRef = useRef(input);
-  const cursorRef = useRef(0);
-  const pendingCaretRef = useRef<number | null>(null);
-  const inputElRef = useRef<HTMLInputElement>(null);
-  const { setActiveField } = useKeyboard();
-
-  useEffect(() => {
-    valueRef.current = input;
-  }, [input]);
-
-  useLayoutEffect(() => {
-    if (pendingCaretRef.current !== null && inputElRef.current) {
-      const pos = pendingCaretRef.current;
-      pendingCaretRef.current = null;
-      inputElRef.current.focus();
-      inputElRef.current.setSelectionRange(pos, pos);
-      cursorRef.current = pos;
-    }
-  }, [input]);
+  const { register, bind } = useKeyboardField<HTMLInputElement>();
 
   const handleAdd = () => {
     if (!input.trim() || values.includes(input.trim().toLowerCase()))
@@ -62,20 +44,20 @@ const MultiInput = ({
             </p>
           )}
           <div className="flex max-w-full overflow-x-scroll custom-scrollbar items-center gap-3 text-sm">
-          {values.map((item, index) => (
-            <div
-              key={item + index}
-              onClick={() => handleRemove(item)}
-              className="px-5 py-2 border border-gray-txt-50 rounded-full flex items-center gap-2 group cursor-pointer capitalize"
-            >
-              {item}
-              <X
-                strokeWidth={1}
-                size={16}
-                className="group-hover:text-red-400"
-              />
-            </div>
-          ))}
+            {values.map((item, index) => (
+              <div
+                key={item + index}
+                onClick={() => handleRemove(item)}
+                className="px-5 py-2 border border-gray-txt-50 rounded-full flex items-center gap-2 group cursor-pointer capitalize"
+              >
+                {item}
+                <X
+                  strokeWidth={1}
+                  size={16}
+                  className="group-hover:text-red-400"
+                />
+              </div>
+            ))}
           </div>
         </>
       )}
@@ -85,7 +67,7 @@ const MultiInput = ({
 
         <div className="flex items-end gap-4">
           <input
-            ref={inputElRef}
+            ref={register}
             type="text"
             id={label}
             data-keyboard-managed="true"
@@ -98,21 +80,7 @@ const MultiInput = ({
                 handleAdd();
               }
             }}
-            onSelect={(e) => {
-              cursorRef.current = e.currentTarget.selectionStart ?? input.length;
-            }}
-            onFocus={(e) => {
-              cursorRef.current = e.currentTarget.selectionStart ?? input.length;
-                setActiveField({
-                  getValue: () => valueRef.current,
-                  setValue: setInput,
-                  getCursorPos: () => cursorRef.current,
-                  setCursorPos: (pos) => {
-                    pendingCaretRef.current = pos;
-                  },
-                });
-            }}
-            onBlur={() => setActiveField(null)}
+            onFocus={bind}
             className="input"
           />
 

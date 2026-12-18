@@ -54,7 +54,7 @@ const NamesAnalytics = ({ stats }: { stats: NamesStats | null }) => {
     <div className="flex flex-col gap-4 w-full">
       <div className="flex items-center justify-between max-sm:flex-col max-sm:items-start gap-4 w-full">
         <div className="flex flex-col gap-2 text-base">
-          <h1 className="text-2xl font-semibold">
+          <h1 className="text-xl font-semibold sm:text-2xl">
             <LocaleWrapper item="common.namesOverview" />
           </h1>
           <p className="text-sm text-gray-500">
@@ -65,7 +65,10 @@ const NamesAnalytics = ({ stats }: { stats: NamesStats | null }) => {
           </p>
         </div>
 
-        <Link href="/guonopedia/names/add" className="primary-btn ">
+        <Link
+          href="/guonopedia/names/add"
+          className="primary-btn inline-flex justify-center max-sm:w-full"
+        >
           <LocaleWrapper item={"common.addName"} />
         </Link>
       </div>

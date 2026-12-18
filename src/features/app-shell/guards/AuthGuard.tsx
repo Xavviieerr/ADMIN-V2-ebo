@@ -3,7 +3,7 @@
 import { tokenStorage } from "@/features/auth/utils/tokenStorage";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import GuonoLoader from "@/components/ui/GuonoLoader";
 
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
   // Cookies are the single source of truth for authentication.
@@ -24,8 +24,11 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
   if (hasToken !== true) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#18191f]">
-        <LoadingSpinner size="lg" />
+      <div
+        className="min-h-screen flex items-center justify-center bg-[#18191f]"
+        aria-busy="true"
+      >
+        <GuonoLoader />
       </div>
     );
   }

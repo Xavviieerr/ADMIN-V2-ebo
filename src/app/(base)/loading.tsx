@@ -1,10 +1,18 @@
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import GuonoLoader from "@/components/ui/GuonoLoader";
+import { LocaleWrapper } from "@/features/shared";
 import React from "react";
 
 const Loading = () => {
   return (
-    <div className="flex items-center justify-center h-[70vh]">
-      <LoadingSpinner size="lg" />
+    <div
+      className="flex h-[70vh] items-center justify-center"
+      aria-busy="true"
+    >
+      <GuonoLoader
+        label={
+          <LocaleWrapper item="common.loading" fallback="Loading..." />
+        }
+      />
     </div>
   );
 };

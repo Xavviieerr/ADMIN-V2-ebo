@@ -28,7 +28,7 @@ const ContributorDetailTabs = ({
   ];
 
   return (
-    <div className="my-5 flex w-full items-center md:w-1/2">
+    <div className="my-5 flex w-full items-stretch gap-2 md:w-1/2 md:gap-3">
       {tabs.map((tab) => (
         <button
           key={tab.value}
@@ -38,7 +38,7 @@ const ContributorDetailTabs = ({
             activeTab === tab.value
               ? "primary-btn font-medium"
               : "border border-gray-txt-100 hover:border-gray-txt-50 hover:font-medium transition-all duration-300 ease-in-out"
-          } w-full rounded px-10 py-3`}
+          } min-w-0 flex-1 rounded px-3 py-2.5 text-sm sm:px-6 sm:text-base md:px-10 md:py-3`}
         >
           {tab.label}
         </button>

@@ -55,9 +55,9 @@ describe("fetchClassApplications", () => {
       `${BASE_URL}/classes/applications?page=2&limit=10&status=applied`,
     );
     expect(init.method).toBe("GET");
-    expect(init.headers).toMatchObject({
-      Authorization: "Bearer token-123",
-    });
+    expect(new Headers(init.headers).get("Authorization")).toBe(
+      "Bearer token-123",
+    );
   });
 
   it("omits the status param when no status is selected", async () => {

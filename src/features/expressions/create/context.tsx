@@ -1,28 +1,26 @@
 "use client";
 
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { createContext, useCallback, useContext, useMemo } from "react";
 import { usePermissions } from "@/hooks/usePermissions";
 import { EXPRESSION_THEME_PERMISSIONS } from "@/types/permissions";
+import {
+  useDurableDraft,
+  type DraftStorageError,
+  type PendingDraft,
+} from "@/features/shared/drafts/use-durable-draft";
 import { useExpressionFormState } from "../hooks/useExpressionFormState";
 import { emptyExpressionFormValues, validateExpressionForm } from "../model/form";
 import { scrollToExpressionError } from "../model/scroll-to-error";
 import type {
   ExpressionFormErrors,
+  ExpressionFormValues,
   ExpressionRegionOption,
 } from "../model/types";
 import type { ExpressionTheme } from "@/features/expression-themes/model/types";
 import {
-  clearExpressionDraft,
-  loadExpressionDraft,
-  saveExpressionDraft,
+  EXPRESSION_DRAFT_MODULE,
+  isExpressionDraftEmpty,
+  normalizeExpressionDraft,
 } from "./draft";
 import {
   collectExpressionIssues,
@@ -36,12 +34,15 @@ import type { ExpressionFieldHandlers } from "../components/fields/types";
 
 type CreateExpressionDraftController = {
   hydrated: boolean;
+  pendingDraft: PendingDraft<ExpressionFormValues> | null;
   restoredDraft: boolean;
+  storageError: DraftStorageError | null;
+  lastSavedAt: number | null;
   themes: ExpressionTheme[];
   themesLoadError: string | null;
   regions: ExpressionRegionOption[];
   regionsLoadError: string | null;
-  values: ReturnType<typeof useExpressionFormState>["values"];
+  values: ExpressionFormValues;
   errors: ExpressionFormErrors;
   handlers: ExpressionFieldHandlers;
   issues: ExpressionStageIssue[];
@@ -50,6 +51,10 @@ type CreateExpressionDraftController = {
   validateAll: () => boolean;
   persistDraft: () => void;
   clearDraft: () => void;
+  acceptPendingDraft: () => void;
+  discardPendingDraft: () => void;
+  dismissRestoredDraft: () => void;
+  dismissStorageError: () => void;
 };
 
 const CreateExpressionDraftContext =
@@ -72,20 +77,21 @@ export default function CreateExpressionProvider({
   const canEditThemes = hasPermission(EXPRESSION_THEME_PERMISSIONS.edit);
   const { values, errors, setErrors, replaceValues, handlers } =
     useExpressionFormState();
-  const [hydrated, setHydrated] = useState(false);
-  const [restoredDraft, setRestoredDraft] = useState(false);
-  const skipNextSaveRef = useRef(false);
 
-  useEffect(() => {
-    const draft = loadExpressionDraft();
-    if (draft) {
-      replaceValues(
-        canEditThemes ? draft : { ...draft, themeIds: [] },
-      );
-      setRestoredDraft(true);
-    }
-    setHydrated(true);
-  }, [canEditThemes, replaceValues]);
+  const applyDraft = useCallback(
+    (draft: ExpressionFormValues) => {
+      replaceValues(canEditThemes ? draft : { ...draft, themeIds: [] });
+    },
+    [canEditThemes, replaceValues],
+  );
+
+  const durable = useDurableDraft<ExpressionFormValues>({
+    moduleName: EXPRESSION_DRAFT_MODULE,
+    normalize: normalizeExpressionDraft,
+    values,
+    isEmpty: isExpressionDraftEmpty,
+    applyDraft,
+  });
 
   const guardedHandlers = useMemo<ExpressionFieldHandlers>(
     () => ({
@@ -98,26 +104,11 @@ export default function CreateExpressionProvider({
     [handlers, canEditThemes],
   );
 
-  useEffect(() => {
-    if (!hydrated) return;
-    if (skipNextSaveRef.current) {
-      skipNextSaveRef.current = false;
-      clearExpressionDraft();
-      return;
-    }
-    saveExpressionDraft(values);
-  }, [values, hydrated]);
-
-  const persistDraft = useCallback(() => {
-    saveExpressionDraft(values);
-  }, [values]);
-
+  const clearStoredDraft = durable.clearDraft;
   const clearDraft = useCallback(() => {
-    skipNextSaveRef.current = true;
+    clearStoredDraft();
     replaceValues(emptyExpressionFormValues());
-    clearExpressionDraft();
-    setRestoredDraft(false);
-  }, [replaceValues]);
+  }, [clearStoredDraft, replaceValues]);
 
   const validateStage = useCallback(
     (stage: ExpressionStage) => {
@@ -144,8 +135,11 @@ export default function CreateExpressionProvider({
 
   const controller = useMemo<CreateExpressionDraftController>(
     () => ({
-      hydrated,
-      restoredDraft,
+      hydrated: durable.hydrated,
+      pendingDraft: durable.pendingDraft,
+      restoredDraft: durable.restoredDraft,
+      storageError: durable.storageError,
+      lastSavedAt: durable.lastSavedAt,
       themes,
       themesLoadError,
       regions,
@@ -157,12 +151,24 @@ export default function CreateExpressionProvider({
       issueCounts,
       validateStage,
       validateAll,
-      persistDraft,
+      persistDraft: durable.persistDraft,
       clearDraft,
+      acceptPendingDraft: durable.acceptPendingDraft,
+      discardPendingDraft: durable.discardPendingDraft,
+      dismissRestoredDraft: durable.dismissRestoredDraft,
+      dismissStorageError: durable.dismissStorageError,
     }),
     [
-      hydrated,
-      restoredDraft,
+      durable.hydrated,
+      durable.pendingDraft,
+      durable.restoredDraft,
+      durable.storageError,
+      durable.lastSavedAt,
+      durable.persistDraft,
+      durable.acceptPendingDraft,
+      durable.discardPendingDraft,
+      durable.dismissRestoredDraft,
+      durable.dismissStorageError,
       themes,
       themesLoadError,
       regions,
@@ -174,7 +180,6 @@ export default function CreateExpressionProvider({
       issueCounts,
       validateStage,
       validateAll,
-      persistDraft,
       clearDraft,
     ],
   );

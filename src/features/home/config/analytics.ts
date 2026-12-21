@@ -1,4 +1,12 @@
-import type { HomeStatsSummary } from "../types";
+import type {
+  ClassApplicationStats,
+  HomeStatsSummary,
+  SupportTicketStats,
+} from "../types";
+import {
+  getOpenClassApplications,
+  getOpenSupportTickets,
+} from "../utils/dashboard";
 
 type TFunction = (key: string, defaultValue?: string) => string;
 
@@ -19,6 +27,8 @@ export function getStatCards(
   stats: HomeStatsSummary | undefined,
   t: TFunction,
   pendingReview = 0,
+  classApplication?: ClassApplicationStats | null,
+  supportTicket?: SupportTicketStats | null,
 ): StatCard[] {
   return [
     {
@@ -65,6 +75,27 @@ export function getStatCards(
       label: t("home.flaggedPostsStat", "Flagged posts"),
       value: formatNumber(stats?.flaggedPosts),
       caption: t("home.flaggedPostsDesc", "Community posts flagged for review"),
+    },
+    {
+      key: "openClassApplications",
+      label: t("home.openClassApplicationsStat", "Open class applications"),
+      value: formatNumber(getOpenClassApplications(classApplication)),
+      caption: t(
+        "home.openClassApplicationsDesc",
+        "Applications still in progress",
+      ),
+      href: "/classes",
+      permission: "view_class",
+    },
+    {
+      key: "openSupportTickets",
+      label: t("home.openSupportTicketsStat", "Open support tickets"),
+      value: formatNumber(getOpenSupportTickets(supportTicket)),
+      caption: t(
+        "home.openSupportTicketsDesc",
+        "Tickets waiting to be resolved",
+      ),
+      href: "/support",
     },
   ];
 }

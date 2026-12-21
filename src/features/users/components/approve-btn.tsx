@@ -1,4 +1,5 @@
 "use client";
+import { authorizedFetch } from "@/features/auth/utils/authorizedFetch";
 
 import { LocaleWrapper } from "@/features/shared";
 import { BASE_URL } from "@/utils/constants";
@@ -21,7 +22,7 @@ const ApproveBtn = ({ status }: { status: string }) => {
   const approveAdmin = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${BASE_URL}/admin/approve/${userId}`, {
+      const res = await authorizedFetch(`${BASE_URL}/admin/approve/${userId}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -1,9 +1,11 @@
+import { authorizedFetch } from "@/features/auth/utils/authorizedFetch";
 // Centralized HTTP for the Folktales feature.
 // Server Components pass `await getServerAccessToken()`.
 // Client handlers pass `tokenStorage.getAccessToken()` read INSIDE the handler.
 
 import { BASE_URL } from "@/utils/constants";
 import { FOLKTALE_IMAGE_UPLOAD_PATH } from "../model/constants";
+import { isFolktaleImageTooLarge } from "../model/validation";
 import { FolktalesApiError, readJsonSafe, throwForResponse } from "./errors";
 
 export type ApiToken = string | null | undefined;
@@ -24,7 +26,7 @@ export async function apiGet<T>(
   fallback: string,
 ): Promise<T> {
   if (!token) throw missingTokenError(path);
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const res = await authorizedFetch(`${BASE_URL}${path}`, {
     method: "GET",
     headers: authHeaders(token),
   });
@@ -41,7 +43,7 @@ export async function apiSend<T>(
   fallback: string,
 ): Promise<T> {
   if (!token) throw missingTokenError(path);
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const res = await authorizedFetch(`${BASE_URL}${path}`, {
     method,
     headers: authHeaders(token),
     body: JSON.stringify(payload),
@@ -58,7 +60,7 @@ export async function apiDelete(
   fallback: string,
 ): Promise<void> {
   if (!token) throw missingTokenError(path);
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const res = await authorizedFetch(`${BASE_URL}${path}`, {
     method: "DELETE",
     headers: authHeaders(token),
   });
@@ -85,9 +87,12 @@ export async function apiUploadFolktaleImage(
   token: ApiToken,
 ): Promise<FolktaleImageSizes> {
   if (!token) throw missingTokenError(FOLKTALE_IMAGE_UPLOAD_PATH);
+  if (isFolktaleImageTooLarge(file)) {
+    throw new FolktalesApiError(400, "Image must be 500 KB or smaller");
+  }
   const form = new FormData();
   form.append("imageFile", file);
-  const res = await fetch(`${BASE_URL}${FOLKTALE_IMAGE_UPLOAD_PATH}`, {
+  const res = await authorizedFetch(`${BASE_URL}${FOLKTALE_IMAGE_UPLOAD_PATH}`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
     body: form,

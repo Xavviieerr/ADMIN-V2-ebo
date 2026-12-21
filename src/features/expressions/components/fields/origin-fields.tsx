@@ -379,7 +379,7 @@ export function OriginFields({
           onChange={(event) => updateField("originNote", event.target.value)}
           placeholder={t(
             "expressions.form.originNotePlaceholder",
-            "Optional note about the origin",
+            "This expression is from a traditional folktale",
           )}
           className="input resize-y"
         />

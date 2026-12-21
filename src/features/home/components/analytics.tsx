@@ -2,7 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import type { ContentHealth, HomeStatsSummary } from "../types";
+import type {
+  ClassApplicationStats,
+  ContentHealth,
+  HomeStatsSummary,
+  SupportTicketStats,
+} from "../types";
 import { getStatCards } from "../config/analytics";
 import { getHealthRows } from "../utils/dashboard";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -15,9 +20,13 @@ const cardClassName =
 const HomeAnalytics = ({
   stats,
   contentHealth,
+  classApplication,
+  supportTicket,
 }: {
   stats: HomeStatsSummary | undefined;
   contentHealth: ContentHealth | undefined;
+  classApplication?: ClassApplicationStats;
+  supportTicket?: SupportTicketStats;
 }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
@@ -30,7 +39,13 @@ const HomeAnalytics = ({
         : total,
     0,
   );
-  const statCards = getStatCards(stats, t, pendingReview);
+  const statCards = getStatCards(
+    stats,
+    t,
+    pendingReview,
+    classApplication,
+    supportTicket,
+  );
 
   return (
     <section className="flex w-full min-w-0 flex-col gap-4">
@@ -50,7 +65,7 @@ const HomeAnalytics = ({
       </div>
 
       {!hidden && (
-        <div className="grid min-w-0 grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-6">
+        <div className="grid min-w-0 grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
           {statCards.map((stat) => {
             const canFollow =
               !!stat.href && (!stat.permission || hasPermission(stat.permission));

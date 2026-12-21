@@ -1,3 +1,4 @@
+import { authorizedFetch } from "@/features/auth/utils/authorizedFetch";
 // Centralized HTTP for the Places feature.
 // Uses the app's existing auth source of truth (accessToken cookie) and BASE_URL:
 // - Server Components pass `await getServerAccessToken()` (next/headers cookies).
@@ -22,7 +23,7 @@ function missingTokenError(path: string) {
 
 export async function apiGet<T>(path: string, token: ApiToken, fallback: string): Promise<T> {
   if (!token) throw missingTokenError(path);
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const res = await authorizedFetch(`${BASE_URL}${path}`, {
     method: "GET",
     headers: authHeaders(token),
   });
@@ -39,7 +40,7 @@ export async function apiSend<T>(
   fallback: string,
 ): Promise<T> {
   if (!token) throw missingTokenError(path);
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const res = await authorizedFetch(`${BASE_URL}${path}`, {
     method,
     headers: authHeaders(token),
     body: JSON.stringify(payload),
@@ -52,7 +53,7 @@ export async function apiSend<T>(
 /** DELETE helper: handles 204 empty responses without JSON parsing. */
 export async function apiDelete(path: string, token: ApiToken, fallback: string): Promise<void> {
   if (!token) throw missingTokenError(path);
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const res = await authorizedFetch(`${BASE_URL}${path}`, {
     method: "DELETE",
     headers: authHeaders(token),
   });
@@ -83,7 +84,7 @@ export async function apiUploadPlaceImage(
   if (options?.preferredFormat) form.append("preferredFormat", options.preferredFormat);
   if (options?.quality !== undefined) form.append("quality", String(options.quality));
   const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
-  const res = await fetch(`${BASE_URL}/places/image/upload`, {
+  const res = await authorizedFetch(`${BASE_URL}/places/image/upload`, {
     method: "POST",
     headers,
     body: form,

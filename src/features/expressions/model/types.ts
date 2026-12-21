@@ -4,6 +4,7 @@ import type {
   ExpressionStatus,
   RelationType,
 } from "./constants";
+import type { ProvinceOption } from "@/features/shared/utils/provinces";
 
 export type ExpressionThemeSummary = {
   id: string;
@@ -230,10 +231,7 @@ export type UpdateExpressionInput = {
   originNote: string | null;
 };
 
-export type ExpressionRegionOption = {
-  id: string;
-  name: string;
-};
+export type ExpressionRegionOption = ProvinceOption;
 
 export type ExpressionTranslationFormRow = {
   language: string;

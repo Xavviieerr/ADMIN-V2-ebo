@@ -1,3 +1,4 @@
+import { authorizedFetch } from "@/features/auth/utils/authorizedFetch";
 import { handleFetchError } from "@/features/shared/utils/handle-fetch-error";
 import { BASE_URL } from "@/utils/constants";
 
@@ -11,7 +12,7 @@ export const fetchSingleWord = async ({
   try {
     const url = `${BASE_URL}/word/${id}`;
 
-    const response = await fetch(url, {
+    const response = await authorizedFetch(url, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",

@@ -307,9 +307,9 @@ describe("removeRelatedExpression", () => {
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe(`${BASE_URL}/admin/expressions/expr-1/related/related-1`);
     expect(init.method).toBe("DELETE");
-    expect(init.headers).toMatchObject({
-      Authorization: "Bearer token-123",
-    });
+    expect(new Headers(init.headers).get("Authorization")).toBe(
+      "Bearer token-123",
+    );
   });
 
   it("falls back to the relation row id on a 404", async () => {

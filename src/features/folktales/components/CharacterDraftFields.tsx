@@ -65,7 +65,7 @@ export default function CharacterDraftFields({
             label={t("folktales.form.characterName", "Name *")}
             value={item.name}
             setValue={(value) => patch({ name: String(value) })}
-            placeholder={t("folktales.form.characterNamePlaceholder", "e.g. Tortoise")}
+            placeholder={t("folktales.form.characterNamePlaceholder", "Tortoise")}
           />
           <p className="text-xs text-gray-400">
             {t(
@@ -81,7 +81,7 @@ export default function CharacterDraftFields({
             label={t("folktales.form.characterLocalName", "Local name")}
             value={item.localName}
             setValue={(value) => patch({ localName: String(value) })}
-            placeholder={t("folktales.form.characterLocalNamePlaceholder", "e.g. Ikpan")}
+            placeholder={t("folktales.form.characterLocalNamePlaceholder", "Tortoise")}
           />
           <p className="text-xs text-gray-400">
             {t(
@@ -141,7 +141,7 @@ export default function CharacterDraftFields({
             setValue={(value) => patch({ description: value })}
             placeholder={t(
               "folktales.form.characterDescriptionPlaceholder",
-              "What they want, what they do, and how they change",
+              "A clever, boastful trickster tortoise who loves to eat.",
             )}
             rows={3}
           />

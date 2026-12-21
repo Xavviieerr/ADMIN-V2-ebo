@@ -62,6 +62,11 @@ export function WordsFields({
                     onChange={(event) =>
                       updateWord(index, { word: event.target.value })
                     }
+                    placeholder={
+                      index === 0
+                        ? t("expressions.form.firstWordPlaceholder", "A")
+                        : t("expressions.form.wordPlaceholder", "stitch")
+                    }
                     className="input"
                     aria-invalid={Boolean(errors[`words.${index}.word`])}
                   />

@@ -10,6 +10,7 @@ import {
   DailyActiveUsers,
   HomeAnalytics,
   ModerationQueue,
+  OperationalBreakdowns,
   OverrideWordOfTheDay,
   OverviewHeader,
   RecentUsers,
@@ -54,6 +55,8 @@ const HomeFeature = async ({ query }: { query: { page: string } }) => {
         <HomeAnalytics
           stats={stats?.stats}
           contentHealth={stats?.contentHealth}
+          classApplication={stats?.classApplication}
+          supportTicket={stats?.supportTicket}
         />
 
         <PermissionGate permission="view_word">
@@ -79,21 +82,29 @@ const HomeFeature = async ({ query }: { query: { page: string } }) => {
           </div>
         </PermissionGate>
 
+        {stats ? (
+          <OperationalBreakdowns
+            classApplication={stats.classApplication}
+            supportTicket={stats.supportTicket}
+            registration={stats.registrationByPlatform}
+          />
+        ) : null}
+
         <PermissionGate permission="view_user">
           <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3 lg:gap-6">
             <DailyActiveUsers data={stats?.dailyActiveUsers} />
-            <AccountsOverview
-              stats={userStats}
-              registration={stats?.registrationByPlatform}
-            />
+            <AccountsOverview stats={userStats} />
             <TopContributors data={stats?.topContributors} />
           </div>
         </PermissionGate>
 
         <PermissionGate permission="view_user">
-          <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
-            <TopUsers data={stats?.topUsers} />
-            <Contributors stats={stats?.stats} />
+          <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-4 lg:gap-6">
+            <TopUsers data={stats?.topUsers} className="min-w-0 lg:col-span-3" />
+            <Contributors
+              stats={stats?.stats}
+              className="min-w-0 lg:col-span-1"
+            />
           </div>
         </PermissionGate>
 

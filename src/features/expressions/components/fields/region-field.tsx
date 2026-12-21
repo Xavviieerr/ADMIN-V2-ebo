@@ -59,7 +59,10 @@ export function RegionField({
             type="text"
             value={values.region}
             onChange={(event) => updateField("region", event.target.value)}
-            placeholder={t("expressions.form.regionPlaceholder", "e.g. Agbarho")}
+            placeholder={t(
+              "expressions.form.regionPlaceholder",
+              "United States",
+            )}
             className="input"
             aria-invalid={Boolean(errors.region)}
           />

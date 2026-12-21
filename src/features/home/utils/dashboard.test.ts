@@ -1,14 +1,24 @@
 import { describe, expect, it } from "vitest";
 import {
   getHealthRows,
+  getOpenClassApplications,
+  getOpenSupportTickets,
   getPendingWords,
   getPlatformRows,
   getTopContributorCount,
   getTopContributorName,
+  normalizeClassApplicationStats,
+  normalizeSupportTicketStats,
   pickGrowthPeriod,
   sumGrowth,
 } from "./dashboard";
-import type { ContentHealth, HomeWord, TopContributor } from "../types";
+import type {
+  ClassApplicationStats,
+  ContentHealth,
+  HomeWord,
+  SupportTicketStats,
+  TopContributor,
+} from "../types";
 
 const word = (id: string, status: string, createdAt: string): HomeWord => ({
   id,
@@ -153,5 +163,80 @@ describe("home dashboard helpers", () => {
     expect(getTopContributorCount(contributor)).toBe(12);
     expect(getTopContributorName({ id: "2", email: "a@b.com" })).toBe("a@b.com");
     expect(getTopContributorCount({ id: "2", active_days: "18" })).toBe(18);
+  });
+
+  it("sums only active class application stages into open applications", () => {
+    const classApplication: ClassApplicationStats = {
+      total: 30,
+      applied: 2,
+      matched: 3,
+      placementTestDone: 4,
+      contacted: 5,
+      trailDone: 1,
+      cancelled: 6,
+      declined: 7,
+      enrolled: 8,
+    };
+
+    expect(getOpenClassApplications(classApplication)).toBe(15);
+    expect(getOpenClassApplications(undefined)).toBe(0);
+  });
+
+  it("normalizes class application payloads defensively", () => {
+    const normalized = normalizeClassApplicationStats({
+      applied: "3" as unknown as number,
+      matched: -2,
+      placementTestDone: Number.NaN,
+      contacted: undefined,
+      trailDone: 4,
+    });
+
+    expect(normalized).toEqual({
+      total: 7,
+      applied: 3,
+      matched: 0,
+      placementTestDone: 0,
+      contacted: 0,
+      cancelled: 0,
+      trailDone: 4,
+      enrolled: 0,
+      declined: 0,
+    });
+    expect(normalizeClassApplicationStats({ total: 12, applied: 5 }).total).toBe(
+      12,
+    );
+  });
+
+  it("normalizes support ticket payloads and reports open tickets", () => {
+    const payload: SupportTicketStats = {
+      total: 20,
+      open: 4,
+      inProgress: 6,
+      resolved: 5,
+      closed: 5,
+    };
+
+    expect(getOpenSupportTickets(payload)).toBe(4);
+    expect(getOpenSupportTickets(undefined)).toBe(0);
+    expect(normalizeSupportTicketStats({ open: 2, closed: 3 })).toEqual({
+      total: 5,
+      open: 2,
+      inProgress: 0,
+      resolved: 0,
+      closed: 3,
+    });
+    expect(
+      normalizeSupportTicketStats({
+        open: -1,
+        inProgress: Number.NaN,
+        resolved: 2.5,
+      }),
+    ).toEqual({
+      total: 2.5,
+      open: 0,
+      inProgress: 0,
+      resolved: 2.5,
+      closed: 0,
+    });
   });
 });

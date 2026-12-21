@@ -14,18 +14,22 @@ export async function resolveFolktaleActorName(
   const actorId = id?.trim();
   if (!actorId) return null;
 
-  const [userData, adminData] = await Promise.all([
-    fetchUserData(actorId),
-    fetchAdminData(actorId),
-  ]);
+  try {
+    const [userData, adminData] = await Promise.all([
+      fetchUserData(actorId),
+      fetchAdminData(actorId),
+    ]);
 
-  const user = userData ?? adminData?.user;
-  if (!user) return null;
+    const user = userData ?? adminData?.user;
+    if (!user) return null;
 
-  const fullName = [user.firstName, user.lastName]
-    .filter(Boolean)
-    .join(" ")
-    .trim();
+    const fullName = [user.firstName, user.lastName]
+      .filter(Boolean)
+      .join(" ")
+      .trim();
 
-  return fullName || user.username?.trim() || user.email?.trim() || null;
+    return fullName || user.username?.trim() || user.email?.trim() || null;
+  } catch {
+    return null;
+  }
 }

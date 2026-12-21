@@ -81,16 +81,16 @@ export const navigation: NavItem[] = [
         permission: "view_folktale",
       },
       {
-        translationKey: "sidebar.customs",
-        href: "/guonopedia/customs",
-        icon: LanguagesIcon,
-        permission: "view_custom",
-      },
-      {
         translationKey: "sidebar.expressions",
         href: "/guonopedia/expressions",
         icon: BrainCog,
         permission: "view_expression",
+      },
+      {
+        translationKey: "sidebar.customs",
+        href: "/guonopedia/customs",
+        icon: LanguagesIcon,
+        permission: "view_custom",
       },
     ],
   },

@@ -45,7 +45,7 @@ export default function GlossaryDraftFields({
             label={t("folktales.form.glossaryTerm", "Term *")}
             value={item.term}
             setValue={(value) => patch({ term: String(value) })}
-            placeholder={t("folktales.form.glossaryTermPlaceholder", "e.g. Ogbanje")}
+            placeholder={t("folktales.form.glossaryTermPlaceholder", "Anansi")}
           />
           <p className="text-xs text-gray-400">
             {t(
@@ -62,7 +62,7 @@ export default function GlossaryDraftFields({
             setValue={(value) => patch({ pronunciation: String(value) })}
             placeholder={t(
               "folktales.form.glossaryPronunciationPlaceholder",
-              "e.g. oh-gbahn-jay",
+              "Anansi",
             )}
           />
           <p className="text-xs text-gray-400">

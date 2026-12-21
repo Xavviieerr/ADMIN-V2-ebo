@@ -1,11 +1,37 @@
 import { describe, expect, it } from "vitest";
 import {
+  MAX_THEME_ICON_BYTES,
   nextThemeOrder,
   slugifyThemeName,
   themeDisplayName,
   validateThemeForm,
+  validateThemeIconFile,
   validateTranslationForm,
 } from "./validation";
+
+describe("validateThemeIconFile", () => {
+  it("accepts images up to 500KB", () => {
+    expect(MAX_THEME_ICON_BYTES).toBe(500 * 1024);
+    expect(
+      validateThemeIconFile({ type: "image/png", size: MAX_THEME_ICON_BYTES }),
+    ).toBeNull();
+  });
+
+  it("rejects images larger than 500KB", () => {
+    expect(
+      validateThemeIconFile({
+        type: "image/png",
+        size: MAX_THEME_ICON_BYTES + 1,
+      }),
+    ).toBe("iconSize");
+  });
+
+  it("rejects non-image files", () => {
+    expect(validateThemeIconFile({ type: "application/pdf", size: 10 })).toBe(
+      "iconType",
+    );
+  });
+});
 
 describe("slugifyThemeName", () => {
   it("normalizes names into URL-safe slugs", () => {

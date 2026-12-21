@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { ContributorsSummary } from "../types";
-import { summarizeContributorApplications } from "./contributors";
+import {
+  getContributorPieSegments,
+  summarizeContributorApplications,
+} from "./contributors";
 
 describe("summarizeContributorApplications", () => {
   it("returns zeros and no groups when summary is missing", () => {
@@ -93,6 +96,43 @@ describe("summarizeContributorApplications", () => {
       { status: "pending", count: 2 },
       { status: "approved", count: 0 },
       { status: "flagged", count: 1 },
+    ]);
+  });
+
+  it("builds pie segments with counts and percentages summing to 100", () => {
+    const overview = summarizeContributorApplications({
+      total: 17,
+      breakdown: [
+        { scope: "dictionary", status: "pending", count: 5 },
+        { scope: "dictionary", status: "approved", count: 3 },
+        { scope: "customs", status: "rejected", count: 1 },
+        { scope: "customs", status: "suspended", count: 1 },
+      ],
+    });
+
+    const segments = getContributorPieSegments(overview);
+
+    expect(segments).toEqual([
+      { status: "pending", count: 5, percentage: 50 },
+      { status: "approved", count: 3, percentage: 30 },
+      { status: "rejected", count: 1, percentage: 10 },
+      { status: "suspended", count: 1, percentage: 10 },
+    ]);
+    expect(
+      segments.reduce((sum, segment) => sum + segment.percentage, 0),
+    ).toBeCloseTo(100);
+  });
+
+  it("returns zeroed pie segments when there are no applications", () => {
+    const segments = getContributorPieSegments(
+      summarizeContributorApplications(undefined),
+    );
+
+    expect(segments).toEqual([
+      { status: "pending", count: 0, percentage: 0 },
+      { status: "approved", count: 0, percentage: 0 },
+      { status: "rejected", count: 0, percentage: 0 },
+      { status: "suspended", count: 0, percentage: 0 },
     ]);
   });
 });

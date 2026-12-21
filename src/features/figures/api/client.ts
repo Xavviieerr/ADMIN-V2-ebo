@@ -1,3 +1,4 @@
+import { authorizedFetch } from "@/features/auth/utils/authorizedFetch";
 // Centralized HTTP for the Figures feature.
 // Server Components pass `await getServerAccessToken()`.
 // Client handlers pass `tokenStorage.getAccessToken()` read INSIDE the handler.
@@ -19,7 +20,7 @@ function missingTokenError(path: string) {
 
 export async function apiGet<T>(path: string, token: ApiToken, fallback: string): Promise<T> {
   if (!token) throw missingTokenError(path);
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const res = await authorizedFetch(`${BASE_URL}${path}`, {
     method: "GET",
     headers: authHeaders(token),
   });
@@ -36,7 +37,7 @@ export async function apiSend<T>(
   fallback: string,
 ): Promise<T> {
   if (!token) throw missingTokenError(path);
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const res = await authorizedFetch(`${BASE_URL}${path}`, {
     method,
     headers: authHeaders(token),
     body: JSON.stringify(payload),
@@ -49,7 +50,7 @@ export async function apiSend<T>(
 /** DELETE helper: handles 204 empty responses without JSON parsing. */
 export async function apiDelete(path: string, token: ApiToken, fallback: string): Promise<void> {
   if (!token) throw missingTokenError(path);
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const res = await authorizedFetch(`${BASE_URL}${path}`, {
     method: "DELETE",
     headers: authHeaders(token),
   });
@@ -79,7 +80,7 @@ export async function apiUploadFigureImage(
   if (options?.preferredFormat) form.append("preferredFormat", options.preferredFormat);
   if (options?.quality !== undefined) form.append("quality", String(options.quality));
   const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
-  const res = await fetch(`${BASE_URL}/figures/image/upload`, {
+  const res = await authorizedFetch(`${BASE_URL}/figures/image/upload`, {
     method: "POST",
     headers,
     body: form,

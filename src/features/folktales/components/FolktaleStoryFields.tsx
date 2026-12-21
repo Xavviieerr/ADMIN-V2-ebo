@@ -25,11 +25,13 @@ const FolktaleStoryFields = ({
   error,
   patch,
   illustrations = [],
+  hideHeader = false,
 }: {
   core: FolktaleCoreDraft;
   error?: string;
   patch: (values: Partial<FolktaleCoreDraft>) => void;
   illustrations?: IllustrationDraft[];
+  hideHeader?: boolean;
 }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
@@ -56,17 +58,19 @@ const FolktaleStoryFields = ({
 
   return (
     <section className="bg-secondary-bg rounded-lg p-4 sm:p-6">
-      <div className="mb-6">
-        <h3 className="font-medium text-lg">
-          {t("folktales.form.storySection", "The story")}
-        </h3>
-        <p className="text-sm text-gray-400 mt-1">
-          {t(
-            "folktales.form.storyIntro",
-            "Write the tale in full. Keep paragraphs short so the reader can follow the action on a phone.",
-          )}
-        </p>
-      </div>
+      {!hideHeader && (
+        <div className="mb-6">
+          <h3 className="font-medium text-lg">
+            {t("folktales.form.storySection", "The story")}
+          </h3>
+          <p className="text-sm text-gray-400 mt-1">
+            {t(
+              "folktales.form.storyIntro",
+              "Write the tale in full. Keep paragraphs short so the reader can follow the action on a phone.",
+            )}
+          </p>
+        </div>
+      )}
 
       <div className="flex flex-col gap-2">
         <BaseTextArea
@@ -76,7 +80,7 @@ const FolktaleStoryFields = ({
           setValue={(value) => patch({ body: value })}
           placeholder={t(
             "folktales.form.bodyPlaceholder",
-            "Once, when the rains had not come for two seasons…",
+            "Once upon a time, in a village by the river…\n\n{{scene-1}}\n\nThe next morning…\n\n{{scene-2}}\n\nAnd that is why the story ends…",
           )}
           rows={16}
         />
@@ -198,7 +202,7 @@ const FolktaleStoryFields = ({
           setValue={(value) => patch({ moral: value })}
           placeholder={t(
             "folktales.form.moralPlaceholder",
-            "e.g. Cleverness without kindness eventually turns on its owner.",
+            "Cleverness without honesty eventually costs you your friends.",
           )}
           rows={3}
         />

@@ -2,6 +2,7 @@ import { BASE_URL } from "@/utils/constants";
 import { getServerAccessToken } from "@/features/auth/utils/serverTokenStorage";
 import { HOME_API } from "../constants";
 import type { HomeStats } from "../types";
+import { normalizeHomeStatsPayload } from "../utils/normalizeHomeStatsPayload";
 
 type HomeStatsResponse = {
   data?: HomeStats;
@@ -28,9 +29,7 @@ export async function getHomeStats(): Promise<HomeStatsResponse> {
     }
 
     const json = await res.json();
-    const payload =
-      json && typeof json === "object" && "data" in json ? json.data : json;
-    const data = (payload ?? undefined) as HomeStats | undefined;
+    const data = normalizeHomeStatsPayload(json);
 
     return { data };
   } catch {

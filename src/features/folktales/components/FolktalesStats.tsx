@@ -12,8 +12,7 @@ function statusCount(stats: FolktalesStats | null, key: string): number {
 
 /**
  * Every headline metric uses the same card so the row reads as one grid.
- * Views, plays and "live with audio" used to be icon tiles; they are ordinary
- * counters like the status cards, so they belong in the same list.
+ * The total views card was removed from the overview row.
  */
 const CARDS = [
   {
@@ -52,13 +51,6 @@ const CARDS = [
     value: (stats: FolktalesStats | null) => formatNumber(statusCount(stats, "rejected")),
     captionKey: "folktales.stats.rejectedCaption",
     captionFallback: "Rejected folktales that can be revised and resubmitted",
-  },
-  {
-    key: "folktales.stats.totalViews",
-    fallback: "Total views",
-    value: (stats: FolktalesStats | null) => formatNumber(stats?.totalViews),
-    captionKey: "folktales.stats.totalViewsCaption",
-    captionFallback: "Times readers have opened a folktale",
   },
   /*
   {

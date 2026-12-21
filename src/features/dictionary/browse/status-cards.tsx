@@ -3,7 +3,7 @@
 import React from "react";
 import { LocaleWrapper, PermissionGate } from "@/features/shared";
 import Link from "next/link";
-import { FileText, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { WordPagination } from "../lib";
 import { useSearchParams } from "next/navigation";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -73,15 +73,6 @@ const DictionaryAnalytics = ({
               </p>
             </Link>
           </PermissionGate>
-          <Link
-            href="/guidelines"
-            className="secondary-btn flex items-center gap-3"
-          >
-            <FileText />
-            <p className="max-md:hidden">
-              {t("common.readGuidelines", "Read guidelines")}
-            </p>
-          </Link>
         </div>
       </div>
 

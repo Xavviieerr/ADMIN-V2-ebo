@@ -4,10 +4,7 @@ import { redirect } from "next/navigation";
 import { LocaleWrapper, PermissionGate } from "@/features/shared";
 import { EXPRESSION_THEME_PERMISSIONS } from "@/types/permissions";
 import { getServerAccessToken } from "@/features/auth/utils/serverTokenStorage";
-import {
-  fetchExpressionStats,
-  fetchExpressionsPage,
-} from "../api/expressions";
+import { fetchExpressionsPage } from "../api/expressions";
 import { getExpressionsErrorMessage } from "../api/errors";
 import {
   EXPRESSIONS_LIST_LIMIT,
@@ -18,12 +15,10 @@ import {
   parseExpressionsListQuery,
 } from "../model/list-query";
 import type {
-  ExpressionStats,
   ExpressionsPage,
   ExpressionsSearchParams,
 } from "../model/types";
 import ExpressionsToolbar from "../components/ExpressionsToolbar";
-import ExpressionsStatsCards from "../components/ExpressionsStatsCards";
 import ExpressionAddButton from "../components/ExpressionAddButton";
 import ExpressionsTable from "../components/ExpressionsTable";
 import ExpressionsPagination from "../components/ExpressionsPagination";
@@ -36,20 +31,6 @@ const ExpressionsListFeature = async ({
 }) => {
   const query = parseExpressionsListQuery(searchParams);
   const token = await getServerAccessToken();
-
-  let stats: ExpressionStats | null = null;
-  let statsLoadError: string | undefined;
-  try {
-    stats = await fetchExpressionStats(token);
-  } catch (error) {
-    if (error instanceof Error && error.message.startsWith("Missing access token")) {
-      throw error;
-    }
-    statsLoadError = getExpressionsErrorMessage(
-      error,
-      "Failed to load expression statistics",
-    );
-  }
 
   let data: ExpressionsPage | null = null;
   let loadError: unknown = null;
@@ -117,12 +98,6 @@ const ExpressionsListFeature = async ({
           <ExpressionAddButton />
         </div>
       </div>
-
-      <ExpressionsStatsCards
-        stats={stats}
-        page="expressions"
-        error={statsLoadError}
-      />
 
       <ExpressionsToolbar />
 

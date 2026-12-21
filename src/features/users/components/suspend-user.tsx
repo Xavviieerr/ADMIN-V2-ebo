@@ -1,4 +1,5 @@
 "use client";
+import { authorizedFetch } from "@/features/auth/utils/authorizedFetch";
 
 import ModalLayout from "@/features/shared/modal-layout";
 import { BASE_URL } from "@/utils/constants";
@@ -32,7 +33,7 @@ const SuspendUser = ({
     }
     setLoading(true);
     try {
-      const res = await fetch(`${BASE_URL}/admin/users/restrict/${userId}`, {
+      const res = await authorizedFetch(`${BASE_URL}/admin/users/restrict/${userId}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

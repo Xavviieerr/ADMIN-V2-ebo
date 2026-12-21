@@ -1,9 +1,11 @@
 import type {
+  ClassApplicationStats,
   ContentHealth,
   GrowthPoint,
   HealthSection,
   HomeWord,
   PlatformRegistration,
+  SupportTicketStats,
   TopContributor,
 } from "../types";
 
@@ -16,6 +18,101 @@ export function pickGrowthPeriod(
   monthly?: GrowthPoint[],
 ): "weekly" | "monthly" {
   return sumGrowth(weekly) === 0 && sumGrowth(monthly) > 0 ? "monthly" : "weekly";
+}
+
+export type NormalizedClassApplicationStats = {
+  total: number;
+  applied: number;
+  matched: number;
+  placementTestDone: number;
+  contacted: number;
+  cancelled: number;
+  trailDone: number;
+  enrolled: number;
+  declined: number;
+};
+
+export type NormalizedSupportTicketStats = {
+  total: number;
+  open: number;
+  inProgress: number;
+  resolved: number;
+  closed: number;
+};
+
+function toNonNegativeNumber(value: unknown): number {
+  const numeric = Number(value);
+  return Number.isFinite(numeric) && numeric > 0 ? numeric : 0;
+}
+
+function resolveTotal(value: unknown, fallback: number): number {
+  if (value === undefined || value === null || value === "") {
+    return fallback;
+  }
+  return toNonNegativeNumber(value);
+}
+
+export function normalizeClassApplicationStats(
+  data?: ClassApplicationStats | null,
+): NormalizedClassApplicationStats {
+  const normalized = {
+    applied: toNonNegativeNumber(data?.applied),
+    matched: toNonNegativeNumber(data?.matched),
+    placementTestDone: toNonNegativeNumber(data?.placementTestDone),
+    contacted: toNonNegativeNumber(data?.contacted),
+    cancelled: toNonNegativeNumber(data?.cancelled),
+    trailDone: toNonNegativeNumber(data?.trailDone),
+    enrolled: toNonNegativeNumber(data?.enrolled),
+    declined: toNonNegativeNumber(data?.declined),
+  };
+  const stageTotal = Object.values(normalized).reduce(
+    (sum, count) => sum + count,
+    0,
+  );
+
+  return {
+    total: resolveTotal(data?.total, stageTotal),
+    ...normalized,
+  };
+}
+
+export function getOpenClassApplications(
+  data?: ClassApplicationStats | null,
+): number {
+  const normalized = normalizeClassApplicationStats(data);
+  return (
+    normalized.applied +
+    normalized.matched +
+    normalized.placementTestDone +
+    normalized.contacted +
+    normalized.trailDone
+  );
+}
+
+export function normalizeSupportTicketStats(
+  data?: SupportTicketStats | null,
+): NormalizedSupportTicketStats {
+  const normalized = {
+    open: toNonNegativeNumber(data?.open),
+    inProgress: toNonNegativeNumber(data?.inProgress),
+    resolved: toNonNegativeNumber(data?.resolved),
+    closed: toNonNegativeNumber(data?.closed),
+  };
+  const stageTotal = Object.values(normalized).reduce(
+    (sum, count) => sum + count,
+    0,
+  );
+
+  return {
+    total: resolveTotal(data?.total, stageTotal),
+    ...normalized,
+  };
+}
+
+export function getOpenSupportTickets(
+  data?: SupportTicketStats | null,
+): number {
+  return normalizeSupportTicketStats(data).open;
 }
 
 export function getPendingWords(words?: HomeWord[]): HomeWord[] {

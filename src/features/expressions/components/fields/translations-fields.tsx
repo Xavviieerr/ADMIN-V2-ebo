@@ -106,6 +106,10 @@ export function TranslationsFields({
                           meaning: event.target.value,
                         })
                       }
+                      placeholder={t(
+                        "expressions.form.translationMeaningPlaceholder",
+                        "An early start saves time",
+                      )}
                       className="input"
                     />
                     <FieldError
@@ -132,6 +136,10 @@ export function TranslationsFields({
                           literalTranslation: event.target.value,
                         })
                       }
+                      placeholder={t(
+                        "expressions.form.translationLiteralPlaceholder",
+                        "An early start saves time",
+                      )}
                       className="input"
                     />
                     <FieldError
@@ -157,6 +165,10 @@ export function TranslationsFields({
                             answer: event.target.value,
                           })
                         }
+                        placeholder={t(
+                          "expressions.form.translationAnswerPlaceholder",
+                          "A stitch in time saves nine",
+                        )}
                         className="input"
                       />
                     </div>

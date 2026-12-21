@@ -50,7 +50,7 @@ export function DetailsFields({
           onChange={(event) => updateField("text", event.target.value)}
           placeholder={t(
             "expressions.form.textPlaceholder",
-            "e.g. A stitch in time saves nine",
+            "A stitch in time saves nine",
           )}
           className="input resize-y"
           aria-invalid={Boolean(errors.text)}
@@ -103,7 +103,7 @@ export function DetailsFields({
           onChange={(event) => updateField("meaning", event.target.value)}
           placeholder={t(
             "expressions.form.meaningPlaceholder",
-            "Explain what the expression means",
+            "An early start saves time",
           )}
           className="input resize-y"
           aria-invalid={Boolean(errors.meaning)}
@@ -123,7 +123,7 @@ export function DetailsFields({
             onChange={(event) => updateField("answer", event.target.value)}
             placeholder={t(
               "expressions.form.answerPlaceholder",
-              "Answer to the riddle",
+              "A stitch in time saves nine",
             )}
             className="input"
             aria-invalid={Boolean(errors.answer)}

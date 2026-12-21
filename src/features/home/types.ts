@@ -25,6 +25,26 @@ export type HomeStatsSummary = {
   flaggedPosts: number;
 };
 
+export type ClassApplicationStats = {
+  total?: number;
+  applied?: number;
+  matched?: number;
+  placementTestDone?: number;
+  contacted?: number;
+  cancelled?: number;
+  trailDone?: number;
+  enrolled?: number;
+  declined?: number;
+};
+
+export type SupportTicketStats = {
+  total?: number;
+  open?: number;
+  inProgress?: number;
+  resolved?: number;
+  closed?: number;
+};
+
 export type WordOfTheDay = {
   ota: string;
   metadata?: {
@@ -202,6 +222,8 @@ export type ContentHealth = {
 
 export type HomeStats = {
   stats?: HomeStatsSummary;
+  classApplication?: ClassApplicationStats;
+  supportTicket?: SupportTicketStats;
   wordOfTheDay?: WordOfTheDay | null;
   recentUsers?: HomeUser[];
   recentWords?: HomeWord[];

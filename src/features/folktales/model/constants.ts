@@ -121,7 +121,7 @@ export type FilterOption = {
 };
 
 export const FOLKTALE_TYPE_OPTIONS: FilterOption[] = [
-  { value: "", labelKey: "folktales.filters.allTypes", label: "All types" },
+  { value: "", labelKey: "common.all", label: "All" },
   {
     value: "trickster",
     labelKey: "folktales.types.trickster",

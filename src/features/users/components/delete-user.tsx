@@ -1,4 +1,5 @@
 "use client";
+import { authorizedFetch } from "@/features/auth/utils/authorizedFetch";
 
 import ModalLayout from "@/features/shared/modal-layout";
 import { BASE_URL } from "@/utils/constants";
@@ -25,7 +26,7 @@ const DeleteUser = ({
   const deleteUser = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${BASE_URL}/admin/users/${userId}`, {
+      const res = await authorizedFetch(`${BASE_URL}/admin/users/${userId}`, {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",

@@ -48,7 +48,7 @@ export function VariantsField({
                 onChange={(event) => updateVariant(index, event.target.value)}
                 placeholder={t(
                   "expressions.form.variantPlaceholder",
-                  "Alternative wording",
+                  "A stitch in time saves nine",
                 )}
                 className="input min-w-0 flex-1"
               />

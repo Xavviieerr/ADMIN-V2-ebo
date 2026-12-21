@@ -21,35 +21,39 @@ function Helper({ children }: { children: React.ReactNode }) {
 const FolktaleMediaFields = ({
   core,
   patch,
+  hideHeader = false,
 }: {
   core: FolktaleCoreDraft;
   /** Kept for the hidden audio fields, which are restored with them. */
   errors?: FolktaleCoreErrors;
   patch: (values: Partial<FolktaleCoreDraft>) => void;
+  hideHeader?: boolean;
 }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
 
   return (
     <section className="bg-secondary-bg rounded-lg p-4 sm:p-6 flex flex-col gap-8">
-      <div>
-        <h3 className="font-medium text-lg">
-          {t("folktales.form.mediaSection", "Media & credits")}
-        </h3>
-        <p className="text-sm text-gray-400 mt-1">
-          {t(
-            "folktales.form.mediaHint",
-            "All fields on this screen are optional. Add at least a cover image if the story is going to the public reader.",
-          )}
-        </p>
-      </div>
+      {!hideHeader && (
+        <div>
+          <h3 className="font-medium text-lg">
+            {t("folktales.form.mediaSection", "Media & credits")}
+          </h3>
+          <p className="text-sm text-gray-400 mt-1">
+            {t(
+              "folktales.form.mediaHint",
+              "All fields on this screen are optional. Add at least a cover image if the story is going to the public reader.",
+            )}
+          </p>
+        </div>
+      )}
 
       <div className="grid md:grid-cols-2 grid-cols-1 gap-6">
         <FolktaleImageField
           label={t("folktales.form.coverImage", "Cover image")}
           hint={t(
             "folktales.form.coverImageHint",
-            "Landscape artwork works best. JPG or PNG, up to 3 MB. The image is previewed before it is uploaded.",
+            "Landscape artwork works best. JPG or PNG, up to 500 KB. The image is previewed before it is uploaded.",
           )}
           value={core.coverImage}
           onChange={(url) => patch({ coverImage: url })}
@@ -65,7 +69,7 @@ const FolktaleMediaFields = ({
             }
             placeholder={t(
               "folktales.form.tagsPlaceholder",
-              "Type a tag and press Enter, e.g. ottah, festival",
+              "Type a tag and press Enter, e.g. animal, magic",
             )}
             selectedLabel={t("folktales.form.selectedTags", "Selected tags")}
           />
@@ -134,7 +138,7 @@ const FolktaleMediaFields = ({
               label={t("folktales.form.storytellerName", "Storyteller name")}
               value={core.storytellerName}
               setValue={(value) => patch({ storytellerName: String(value) })}
-              placeholder={t("folktales.form.storytellerNamePlaceholder", "e.g. Madam Ejiro Oviri")}
+              placeholder={t("folktales.form.storytellerNamePlaceholder", "Chief Example")}
             />
           </div>
           <div className="flex flex-col gap-2 md:col-span-2">
@@ -144,7 +148,7 @@ const FolktaleMediaFields = ({
               setValue={(value) => patch({ storytellerBio: value })}
               placeholder={t(
                 "folktales.form.storytellerBioPlaceholder",
-                "Where they are from, how they learned the story, why they tell it",
+                "John Doe is a storyteller.",
               )}
               rows={3}
             />
@@ -169,7 +173,7 @@ const FolktaleMediaFields = ({
               label={t("folktales.form.narratorName", "Narrator name")}
               value={core.narratorName}
               setValue={(value) => patch({ narratorName: String(value) })}
-              placeholder={t("folktales.form.narratorNamePlaceholder", "e.g. Oghenekaro Omo")}
+              placeholder={t("folktales.form.narratorNamePlaceholder", "John Doe")}
             />
           </div>
           <div className="flex flex-col gap-2 md:col-span-2">
@@ -177,6 +181,10 @@ const FolktaleMediaFields = ({
               label={t("folktales.form.narratorBio", "About the narrator")}
               value={core.narratorBio}
               setValue={(value) => patch({ narratorBio: value })}
+              placeholder={t(
+                "folktales.form.narratorBioPlaceholder",
+                "John Doe is a narrator.",
+              )}
               rows={3}
             />
           </div>

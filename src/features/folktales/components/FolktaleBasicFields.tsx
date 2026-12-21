@@ -11,7 +11,9 @@ import {
 } from "../model/constants";
 import type { FolktaleCoreDraft } from "../model/payload";
 import type { FolktaleCoreErrors } from "../model/validation";
+import type { ProvinceOption } from "@/features/shared/utils/provinces";
 import FormFieldError from "./FormFieldError";
+import FolktaleRegionField from "./FolktaleRegionField";
 
 function Helper({ children }: { children: React.ReactNode }) {
   return <p className="text-xs text-gray-400 leading-relaxed">{children}</p>;
@@ -25,10 +27,16 @@ const FolktaleBasicFields = ({
   core,
   errors,
   patch,
+  regions = [],
+  regionsLoadError = null,
+  hideHeader = false,
 }: {
   core: FolktaleCoreDraft;
   errors: FolktaleCoreErrors;
   patch: (values: Partial<FolktaleCoreDraft>) => void;
+  regions?: ProvinceOption[];
+  regionsLoadError?: string | null;
+  hideHeader?: boolean;
 }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
@@ -36,17 +44,19 @@ const FolktaleBasicFields = ({
 
   return (
     <section className="bg-secondary-bg rounded-lg p-4 sm:p-6">
-      <div className="mb-6">
-        <h3 className="font-medium text-lg">
-          {t("folktales.form.detailsSection", "Story identity")}
-        </h3>
-        <p className="text-sm text-gray-400 mt-1">
-          {t(
-            "folktales.form.detailsHint",
-            "These details appear in the folktale list and help readers decide what to open. Required fields are marked with an asterisk.",
-          )}
-        </p>
-      </div>
+      {!hideHeader && (
+        <div className="mb-6">
+          <h3 className="font-medium text-lg">
+            {t("folktales.form.detailsSection", "Story identity")}
+          </h3>
+          <p className="text-sm text-gray-400 mt-1">
+            {t(
+              "folktales.form.detailsHint",
+              "These details appear in the folktale list and help readers decide what to open. Required fields are marked with an asterisk.",
+            )}
+          </p>
+        </div>
+      )}
 
       <div className="grid md:grid-cols-2 grid-cols-1 gap-6">
         <div className="flex flex-col gap-2">
@@ -56,7 +66,7 @@ const FolktaleBasicFields = ({
             setValue={(value) => patch({ title: String(value) })}
             placeholder={t(
               "folktales.form.titlePlaceholder",
-              "e.g. The Clever Rabbit and the Lion",
+              "The Tortoise and the Feast",
             )}
           />
           <Helper>
@@ -75,7 +85,7 @@ const FolktaleBasicFields = ({
             setValue={(value) => patch({ localTitle: String(value) })}
             placeholder={t(
               "folktales.form.localTitlePlaceholder",
-              "Title in Urhobo, if there is one",
+              "The Tortoise and the Feast",
             )}
           />
           <Helper>
@@ -128,7 +138,7 @@ const FolktaleBasicFields = ({
             setValue={(value) => patch({ summary: value })}
             placeholder={t(
               "folktales.form.summaryPlaceholder",
-              "A short, spoiler-light description of the story (10–500 characters)",
+              "A clever tortoise tricks the animals of the village at a great feast.",
             )}
             rows={4}
             maxLength={FOLKTALE_SUMMARY_MAX}
@@ -154,19 +164,16 @@ const FolktaleBasicFields = ({
         </div>
 
         <div className="flex flex-col gap-2">
-          <BaseInput
-            label={t("folktales.form.region", "Region or community")}
+          <FolktaleRegionField
             value={core.region}
-            setValue={(value) => patch({ region: String(value) })}
-            placeholder={t(
-              "folktales.form.regionPlaceholder",
-              "e.g. Agbarha-Otor, Ughelli South",
-            )}
+            onChange={(value) => patch({ region: value })}
+            regions={regions}
+            regionsLoadError={regionsLoadError}
           />
           <Helper>
             {t(
               "folktales.form.regionHint",
-              "Optional. Where the story is told or was collected. Helps readers find tales from their area.",
+              "Optional. Where the story is told or collected. Helps readers find tales from their area.",
             )}
           </Helper>
         </div>
@@ -176,7 +183,7 @@ const FolktaleBasicFields = ({
             label={t("folktales.form.collectedYear", "Year collected")}
             value={core.collectedYear}
             setValue={(value) => patch({ collectedYear: String(value) })}
-            placeholder={t("folktales.form.collectedYearPlaceholder", "e.g. 2023")}
+            placeholder={t("folktales.form.collectedYearPlaceholder", "2022")}
           />
           <Helper>
             {t(
@@ -194,7 +201,7 @@ const FolktaleBasicFields = ({
             setValue={(value) => patch({ sourceNote: value })}
             placeholder={t(
               "folktales.form.sourceNotePlaceholder",
-              "e.g. Told by Madam Ejiro Oviri in Orogun, recorded by the field team",
+              "Collected from an elder in Abraka, Nigeria.",
             )}
             rows={3}
           />

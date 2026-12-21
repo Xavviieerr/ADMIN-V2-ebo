@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { tokenStorage } from "@/features/auth/utils/tokenStorage";
+import { useDurableDraft } from "@/features/shared/drafts/use-durable-draft";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import { createFolktale, updateFolktale } from "../api/folktales";
@@ -43,6 +44,12 @@ import {
   collectStageIssues,
   type IssueStage,
 } from "../create/stage-status";
+import {
+  FOLKTALE_DRAFT_MODULE,
+  isFolktaleDraftEmpty,
+  normalizeFolktaleDraft,
+  type FolktaleDraftData,
+} from "../create/draft";
 
 function firstAnchorIssueKey(issues: AnchorIssues): string | undefined {
   if (issues.invalid.length > 0) return "folktales.validation.anchorInvalid";
@@ -198,6 +205,29 @@ export function useCreateFolktaleForm() {
   const [formErrorStage, setFormErrorStage] = useState<IssueStage | null>(null);
   const [saving, setSaving] = useState(false);
 
+  const draftValues = useMemo<FolktaleDraftData>(
+    () => ({ core, illustrations, characters, glossary }),
+    [core, illustrations, characters, glossary],
+  );
+
+  const applyDraft = useCallback((draft: FolktaleDraftData) => {
+    setCore(draft.core);
+    setIllustrations(draft.illustrations);
+    setCharacters(draft.characters);
+    setGlossary(draft.glossary);
+    setErrors(EMPTY_ERRORS);
+    setFormError("");
+    setFormErrorStage(null);
+  }, []);
+
+  const durable = useDurableDraft<FolktaleDraftData>({
+    moduleName: FOLKTALE_DRAFT_MODULE,
+    normalize: normalizeFolktaleDraft,
+    values: draftValues,
+    isEmpty: isFolktaleDraftEmpty,
+    applyDraft,
+  });
+
   const translate = (key: string) => t(key, FOLKTALE_VALIDATION_EN[key] ?? key);
 
   const patchCore = (patch: Partial<FolktaleCoreDraft>) => {
@@ -292,6 +322,7 @@ export function useCreateFolktaleForm() {
   };
 
   const resetDraft = () => {
+    durable.clearDraft();
     setCore(emptyCoreDraft());
     setIllustrations([]);
     setCharacters([]);
@@ -364,6 +395,7 @@ export function useCreateFolktaleForm() {
         tokenStorage.getAccessToken(),
       );
       setFormErrorStage(null);
+      durable.clearDraft();
       toast.success(
         t("folktales.form.createdSuccess", "Folktale created as a draft"),
       );
@@ -384,6 +416,16 @@ export function useCreateFolktaleForm() {
   };
 
   return {
+    hydrated: durable.hydrated,
+    pendingDraft: durable.pendingDraft,
+    restoredDraft: durable.restoredDraft,
+    storageError: durable.storageError,
+    lastSavedAt: durable.lastSavedAt,
+    persistDraft: durable.persistDraft,
+    acceptPendingDraft: durable.acceptPendingDraft,
+    discardPendingDraft: durable.discardPendingDraft,
+    dismissRestoredDraft: durable.dismissRestoredDraft,
+    dismissStorageError: durable.dismissStorageError,
     core,
     illustrations,
     characters,
@@ -398,6 +440,7 @@ export function useCreateFolktaleForm() {
     validateContent,
     validateMedia,
     resetDraft,
+    clearDraft: resetDraft,
     addIllustration,
     patchIllustration,
     removeIllustration,

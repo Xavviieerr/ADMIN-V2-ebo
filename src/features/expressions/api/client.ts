@@ -1,3 +1,4 @@
+import { authorizedFetch } from "@/features/auth/utils/authorizedFetch";
 import { BASE_URL } from "@/utils/constants";
 import { ExpressionsApiError, readJsonSafe, throwForResponse } from "./errors";
 
@@ -19,7 +20,7 @@ export async function apiGet<T>(
   fallback: string,
 ): Promise<T> {
   if (!token) throw missingTokenError(path);
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const res = await authorizedFetch(`${BASE_URL}${path}`, {
     method: "GET",
     headers: authHeaders(token),
   });
@@ -36,7 +37,7 @@ export async function apiSend<T>(
   fallback: string,
 ): Promise<T> {
   if (!token) throw missingTokenError(path);
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const res = await authorizedFetch(`${BASE_URL}${path}`, {
     method,
     headers: authHeaders(token),
     body: JSON.stringify(payload),
@@ -55,7 +56,7 @@ export async function apiDelete(
   fallback: string,
 ): Promise<void> {
   if (!token) throw missingTokenError(path);
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const res = await authorizedFetch(`${BASE_URL}${path}`, {
     method: "DELETE",
     headers: authHeaders(token),
   });

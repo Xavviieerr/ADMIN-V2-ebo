@@ -24,6 +24,14 @@ export const CHART_COLORS = {
   GREEN: "#22C55E",
 } as const;
 
+export const BREAKDOWN_CHART_COLORS = [
+  "#39BCCB",
+  "#E0A83B",
+  "#A78BFA",
+  "#22C55E",
+  "#F472B6",
+] as const;
+
 export const CHART_MARGIN = {
   top: 20,
   right: 0,
@@ -36,6 +44,7 @@ export const STATUS_BAR_COLORS = {
   active: "bg-emerald-500/70",
   pending: "bg-amber-400/70",
   rejected: "bg-rose-500/70",
+  suspended: "bg-slate-400/70",
 } as const;
 
 export const STATUS_TEXT_COLORS = {
@@ -43,6 +52,16 @@ export const STATUS_TEXT_COLORS = {
   active: "text-emerald-300",
   pending: "text-amber-200",
   rejected: "text-rose-300",
+  suspended: "text-slate-300",
+} as const;
+
+/** Ring/stroke shades that match the Accounts by status bar colors. */
+export const STATUS_RING_COLORS = {
+  approved: "text-emerald-500/70",
+  active: "text-emerald-500/70",
+  pending: "text-amber-400/70",
+  rejected: "text-rose-500/70",
+  suspended: "text-slate-400/70",
 } as const;
 
 export type ModerationTypeConfig = {

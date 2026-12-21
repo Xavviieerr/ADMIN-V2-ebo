@@ -80,7 +80,7 @@ export default function IllustrationDraftFields({
               setValue={(value) => patch({ altText: String(value) })}
               placeholder={t(
                 "folktales.form.illustrationAltPlaceholder",
-                "Describe the image for screen readers",
+                "Tortoise arriving at the feast",
               )}
             />
             <p className="text-xs text-gray-400">
@@ -99,7 +99,7 @@ export default function IllustrationDraftFields({
               setValue={(value) => patch({ caption: String(value) })}
               placeholder={t(
                 "folktales.form.illustrationCaptionPlaceholder",
-                "e.g. The rabbit waits by the well",
+                "This is a caption for the illustration.",
               )}
             />
           </div>
@@ -110,7 +110,7 @@ export default function IllustrationDraftFields({
             label={t("folktales.form.illustrator", "Illustrator credit")}
             value={item.illustrator}
             setValue={(value) => patch({ illustrator: String(value) })}
-            placeholder={t("folktales.form.illustratorPlaceholder", "Name of the artist")}
+            placeholder={t("folktales.form.illustratorPlaceholder", "John Doe")}
           />
         </div>
       </div>

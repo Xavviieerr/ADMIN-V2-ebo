@@ -24,9 +24,8 @@ import {
   nextThemeOrder,
   slugifyThemeName,
   validateThemeForm,
+  validateThemeIconFile,
 } from "../model/validation";
-
-const MAX_ICON_BYTES = 3 * 1024 * 1024;
 
 const emptyValues: ThemeFormValues = {
   name: "",
@@ -94,7 +93,8 @@ const ThemeFormDialog = ({
 
   const handleIconPicked = (file: File | undefined) => {
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
+    const validationError = validateThemeIconFile(file);
+    if (validationError === "iconType") {
       const message = t(
         "expressionThemes.form.iconTypeError",
         "Please select an image file.",
@@ -103,10 +103,10 @@ const ThemeFormDialog = ({
       toast.error(message);
       return;
     }
-    if (file.size > MAX_ICON_BYTES) {
+    if (validationError === "iconSize") {
       const message = t(
-        "expressionThemes.form.iconSizeError",
-        "Image must be under 3MB.",
+        "expressionThemes.form.iconSizeError500Kb",
+        "Image must be 500KB or smaller.",
       );
       setIconError(message);
       toast.error(message);
@@ -350,8 +350,8 @@ const ThemeFormDialog = ({
           </div>
           <p className="text-xs text-gray-400">
             {t(
-              "expressionThemes.form.iconHint",
-              "PNG, JPG, WEBP, HEIC or HEIF up to 3MB.",
+              "expressionThemes.form.iconHint500Kb",
+              "PNG, JPG, WEBP, HEIC or HEIF up to 500KB.",
             )}
           </p>
           {iconError && (

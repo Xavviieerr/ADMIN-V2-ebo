@@ -86,3 +86,80 @@ export function sectionsStageState(sections: CustomSectionDraft[]): StageState {
 
   return valid && validSections > 0 ? "complete" : "inProgress";
 }
+
+export type CustomIssueStage = "basicDetails" | "media" | "sections";
+
+export type CustomIssue = {
+  stage: CustomIssueStage;
+  field: string;
+  messageKey: string;
+};
+
+export function collectCustomIssues(
+  core: CustomCoreDraft,
+  sections: CustomSectionDraft[],
+): CustomIssue[] {
+  const issues: CustomIssue[] = [];
+
+  Object.entries(validateCustomCore(core)).forEach(([field, key]) => {
+    if (key) issues.push({ stage: "basicDetails", field, messageKey: key });
+  });
+
+  if (sections.length === 0) {
+    issues.push({
+      stage: "sections",
+      field: "sections",
+      messageKey: "customs.validation.sectionRequired",
+    });
+  }
+
+  sections.forEach((section) => {
+    const titleKey = validateSectionTitle(section.title);
+    if (titleKey) {
+      issues.push({
+        stage: "sections",
+        field: `${section.key}.title`,
+        messageKey: titleKey,
+      });
+    }
+    section.entries.forEach((entry) => {
+      if (!entry.title.trim() && !entry.content.trim()) return;
+      const entryKey = validateEntry(entry.title, entry.content);
+      if (entryKey) {
+        issues.push({
+          stage: "sections",
+          field: `${section.key}.entries.${entry.key}`,
+          messageKey: entryKey,
+        });
+      }
+    });
+  });
+
+  return issues;
+}
+
+export function customIssuesByStage(
+  issues: CustomIssue[],
+): Record<CustomIssueStage, number> {
+  const counts: Record<CustomIssueStage, number> = {
+    basicDetails: 0,
+    media: 0,
+    sections: 0,
+  };
+  issues.forEach((issue) => {
+    counts[issue.stage] += 1;
+  });
+  return counts;
+}
+
+export function previewStageState(
+  core: CustomCoreDraft,
+  sections: CustomSectionDraft[],
+): StageState {
+  if (collectCustomIssues(core, sections).length === 0) return "complete";
+  const hasAny =
+    basicStageState(core) !== "notStarted" ||
+    mediaStageState(core) !== "notStarted" ||
+    sectionsStageState(sections) !== "notStarted";
+  return hasAny ? "inProgress" : "notStarted";
+}

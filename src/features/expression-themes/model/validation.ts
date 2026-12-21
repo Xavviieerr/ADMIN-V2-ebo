@@ -5,6 +5,19 @@ import type {
   TranslationFormFieldErrors,
 } from "./types";
 
+export const MAX_THEME_ICON_BYTES = 500 * 1024;
+
+export type ThemeIconValidationError = "iconType" | "iconSize";
+
+export function validateThemeIconFile(file: {
+  type: string;
+  size: number;
+}): ThemeIconValidationError | null {
+  if (!file.type.startsWith("image/")) return "iconType";
+  if (file.size > MAX_THEME_ICON_BYTES) return "iconSize";
+  return null;
+}
+
 export function slugifyThemeName(value: string): string {
   return value
     .normalize("NFKD")

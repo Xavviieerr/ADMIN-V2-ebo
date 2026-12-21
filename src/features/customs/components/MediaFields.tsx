@@ -11,18 +11,22 @@ import { CustomsCoverField, CustomsGalleryField } from "./CustomsMedia";
 const MediaFields = ({
   core,
   patch,
+  hideHeader = false,
 }: {
   core: CustomCoreDraft;
   patch: (values: Partial<CustomCoreDraft>) => void;
+  hideHeader?: boolean;
 }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
 
   return (
     <section className="bg-secondary-bg rounded-lg p-4 sm:p-6 flex flex-col gap-6">
-      <h3 className="font-medium text-lg">
-        {t("customs.form.mediaSection", "Media & Metadata")}
-      </h3>
+      {!hideHeader && (
+        <h3 className="font-medium text-lg">
+          {t("customs.form.mediaSection", "Media & Metadata")}
+        </h3>
+      )}
 
       <div className="grid md:grid-cols-2 grid-cols-1 gap-6">
         <CustomsCoverField
@@ -41,7 +45,7 @@ const MediaFields = ({
             }
             placeholder={t(
               "customs.form.tagsPlaceholder",
-              "Add a tag and press Enter",
+              "Add a tag and press Enter, e.g. harvest, community",
             )}
             selectedLabel={t("customs.form.selectedTags", "Selected tags")}
           />

@@ -3,6 +3,7 @@ import type {
   ExpressionTheme,
   ThemeTranslation,
 } from "../model/types";
+import { MAX_THEME_ICON_BYTES } from "../model/validation";
 import { apiDelete, apiGet, apiSend, type ApiToken } from "./client";
 
 export type ThemeCreateInput = {
@@ -101,6 +102,9 @@ export async function uploadThemeIcon(
   file: File,
   token: ApiToken,
 ): Promise<string> {
+  if (file.size > MAX_THEME_ICON_BYTES) {
+    throw new Error("Image must be 500KB or smaller.");
+  }
   const variants = await uploadImageVariants(file, token, {
     endpoint: "/expressions/image/upload",
     preferredFormat: "webp",

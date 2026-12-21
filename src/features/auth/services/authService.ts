@@ -1,3 +1,4 @@
+import { authorizedFetch } from "@/features/auth/utils/authorizedFetch";
 import { BASE_URL } from "@/utils/constants";
 import {
   LoginRequest,
@@ -149,7 +150,7 @@ export async function changePasswordAPI(
   request: ChangePasswordRequest,
   token: string,
 ): Promise<ApiMessageResponse> {
-  const res = await fetch(`${BASE_URL}/auth/change-password`, {
+  const res = await authorizedFetch(`${BASE_URL}/auth/change-password`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -171,7 +172,7 @@ export async function changeEmailAPI(
   request: ChangeEmailRequest,
   token: string,
 ): Promise<ApiMessageResponse> {
-  const res = await fetch(`${BASE_URL}/auth/change-email`, {
+  const res = await authorizedFetch(`${BASE_URL}/auth/change-email`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -193,7 +194,7 @@ export async function verifyChangeEmailAPI(
   request: VerifyChangeEmailRequest,
   token: string,
 ): Promise<ApiMessageResponse> {
-  const res = await fetch(`${BASE_URL}/auth/change-email/verify`, {
+  const res = await authorizedFetch(`${BASE_URL}/auth/change-email/verify`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

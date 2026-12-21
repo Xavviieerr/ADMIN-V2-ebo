@@ -58,6 +58,43 @@ function sortStatusTotals(
   });
 }
 
+export type ContributorPieStatus =
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "suspended";
+
+export type ContributorPieSegment = {
+  status: ContributorPieStatus;
+  count: number;
+  percentage: number;
+};
+
+const PIE_STATUS_ORDER: readonly ContributorPieStatus[] = [
+  "pending",
+  "approved",
+  "rejected",
+  "suspended",
+];
+
+export function getContributorPieSegments(
+  overview: ContributorApplicationsOverview,
+): ContributorPieSegment[] {
+  const pieTotal = PIE_STATUS_ORDER.reduce(
+    (sum, status) => sum + (overview.counts[status] ?? 0),
+    0,
+  );
+
+  return PIE_STATUS_ORDER.map((status) => {
+    const count = overview.counts[status] ?? 0;
+    return {
+      status,
+      count,
+      percentage: pieTotal > 0 ? (count / pieTotal) * 100 : 0,
+    };
+  });
+}
+
 export function summarizeContributorApplications(
   summary: ContributorsSummary | undefined,
 ): ContributorApplicationsOverview {

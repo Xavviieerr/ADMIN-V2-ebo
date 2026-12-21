@@ -22,8 +22,10 @@ function activeDays(user: TopUser): number {
 
 const TopUsers = ({
   data,
+  className,
 }: {
   data: TopUser[] | undefined;
+  className?: string;
 }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
@@ -33,6 +35,7 @@ const TopUsers = ({
   return (
     <DashboardCard
       title={t("home.topUsers", "Top users")}
+      className={className}
       action={
         <PermissionGate permission="view_user">
           <Link href="/users?view=users" className={cardLinkClass}>

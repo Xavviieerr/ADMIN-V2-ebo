@@ -11,18 +11,7 @@ import type {
   ExpressionWordFormRow,
 } from "../model/types";
 
-export const EXPRESSION_CREATE_DRAFT_KEY =
-  "guono-admin:expression-create-draft:v1";
-
-export type DraftStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
-
-export function defaultDraftStorage(): DraftStorage | null {
-  try {
-    return typeof window !== "undefined" ? window.sessionStorage : null;
-  } catch {
-    return null;
-  }
-}
+export const EXPRESSION_DRAFT_MODULE = "expressions";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -72,7 +61,9 @@ function normalizeExamples(value: unknown): ExpressionExampleFormRow[] {
   }));
 }
 
-export function normalizeExpressionDraft(raw: unknown): ExpressionFormValues | null {
+export function normalizeExpressionDraft(
+  raw: unknown,
+): ExpressionFormValues | null {
   if (!isRecord(raw)) return null;
   const base = emptyExpressionFormValues();
   const variants = Array.isArray(raw.variants)
@@ -99,38 +90,18 @@ export function normalizeExpressionDraft(raw: unknown): ExpressionFormValues | n
   };
 }
 
-export function loadExpressionDraft(
-  storage: DraftStorage | null = defaultDraftStorage(),
-): ExpressionFormValues | null {
-  if (!storage) return null;
-  try {
-    const raw = storage.getItem(EXPRESSION_CREATE_DRAFT_KEY);
-    if (!raw) return null;
-    return normalizeExpressionDraft(JSON.parse(raw));
-  } catch {
-    return null;
-  }
-}
-
-export function saveExpressionDraft(
-  values: ExpressionFormValues,
-  storage: DraftStorage | null = defaultDraftStorage(),
-): void {
-  if (!storage) return;
-  try {
-    storage.setItem(EXPRESSION_CREATE_DRAFT_KEY, JSON.stringify(values));
-  } catch {
-    // Draft persistence is best effort; the form still works without storage.
-  }
-}
-
-export function clearExpressionDraft(
-  storage: DraftStorage | null = defaultDraftStorage(),
-): void {
-  if (!storage) return;
-  try {
-    storage.removeItem(EXPRESSION_CREATE_DRAFT_KEY);
-  } catch {
-    // Ignore storage failures.
-  }
+export function isExpressionDraftEmpty(values: ExpressionFormValues): boolean {
+  return (
+    values.text.trim() === "" &&
+    values.meaning.trim() === "" &&
+    values.answer.trim() === "" &&
+    values.region.trim() === "" &&
+    values.originFolktaleId.trim() === "" &&
+    values.originNote.trim() === "" &&
+    values.variants.every((variant) => variant.trim() === "") &&
+    values.themeIds.length === 0 &&
+    values.translations.length === 0 &&
+    values.words.length === 0 &&
+    values.examples.length === 0
+  );
 }

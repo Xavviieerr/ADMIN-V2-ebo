@@ -26,6 +26,7 @@ const SectionsEditor = ({
   onAddEntry,
   onPatchEntry,
   onRemoveEntry,
+  hideHeader = false,
 }: {
   sections: CustomSectionDraft[];
   errors: Record<string, CustomSectionErrors>;
@@ -39,6 +40,7 @@ const SectionsEditor = ({
     patch: Partial<CustomEntryDraft>,
   ) => void;
   onRemoveEntry: (sectionKey: string, entryKey: string) => void;
+  hideHeader?: boolean;
 }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
@@ -46,21 +48,23 @@ const SectionsEditor = ({
   return (
     <section className="bg-secondary-bg rounded-lg p-4 sm:p-6 flex flex-col gap-6">
       <div className="flex items-center justify-between gap-4">
-        <div>
-          <h3 className="font-medium text-lg">
-            {t("customs.form.sections", "Sections")}
-          </h3>
-          <p className="text-sm text-gray-400">
-            {t(
-              "customs.form.sectionsHint",
-              "Break this custom into clear sections. Each section needs a title and overview; entries are optional and can include photos.",
-            )}
-          </p>
-        </div>
+        {!hideHeader && (
+          <div>
+            <h3 className="font-medium text-lg">
+              {t("customs.form.sections", "Sections")}
+            </h3>
+            <p className="text-sm text-gray-400">
+              {t(
+                "customs.form.sectionsHint",
+                "Break this custom into clear sections. Each section needs a title and overview; entries are optional and can include photos.",
+              )}
+            </p>
+          </div>
+        )}
         <button
           type="button"
           onClick={onAddSection}
-          className="secondary-btn flex items-center gap-2 shrink-0"
+          className="secondary-btn ml-auto flex items-center gap-2 shrink-0"
         >
           <Plus size={16} /> {t("customs.form.addSection", "Add section")}
         </button>
@@ -108,7 +112,7 @@ const SectionsEditor = ({
                   }
                   placeholder={t(
                     "customs.form.sectionTitlePlaceholder",
-                    "e.g. How It Is Performed",
+                    "How It Is Performed",
                   )}
                 />
                 <FormFieldError message={sectionError?.title} />
@@ -125,7 +129,7 @@ const SectionsEditor = ({
                   }
                   placeholder={t(
                     "customs.form.sectionOverviewPlaceholder",
-                    "Describe how this section is performed, who takes part, and what it means.",
+                    "Elders gather at the village square to offer prayers of thanks before the feast begins.",
                   )}
                   rows={4}
                 />
@@ -166,7 +170,7 @@ const SectionsEditor = ({
                         }
                         placeholder={t(
                           "customs.form.entryTitlePlaceholder",
-                          "e.g. The Opening Ceremony",
+                          "The Opening Ceremony",
                         )}
                       />
                     </div>
@@ -183,7 +187,7 @@ const SectionsEditor = ({
                         }
                         placeholder={t(
                           "customs.form.entryContentPlaceholder",
-                          "e.g. The festival begins with the eldest man...",
+                          "The festival begins with the eldest man offering prayers and pouring libation to the ancestors...",
                         )}
                         rows={8}
                       />

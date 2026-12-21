@@ -11,6 +11,7 @@ import type {
 } from "./types";
 import { EXPRESSION_KINDS, type ExpressionKind } from "./constants";
 import { isUuid } from "./list-query";
+import { normalizeProvinceNames } from "@/features/shared/utils/provinces";
 
 export const DEFAULT_EXPRESSION_TRANSLATION: ExpressionTranslationFormRow = {
   language: "english",
@@ -237,23 +238,13 @@ export function haveSameThemeIds(a: string[], b: string[]): boolean {
 }
 
 /**
- * /provinces/all returns some names with trailing whitespace and occasional
- * duplicates. Trim, drop blanks and de-duplicate case-insensitively while
- * keeping the first display casing.
+ * Region field options use the shared province normalizer so expressions and
+ * folktales clean and de-duplicate `/provinces/all` names identically.
  */
 export function normalizeExpressionRegionNames(
   options: ExpressionRegionOption[],
 ): string[] {
-  const seen = new Set<string>();
-  const names: string[] = [];
-  options.forEach((option) => {
-    const name = option.name.trim();
-    const key = name.toLowerCase();
-    if (!name || seen.has(key)) return;
-    seen.add(key);
-    names.push(name);
-  });
-  return names;
+  return normalizeProvinceNames(options);
 }
 
 /** Maps a validation error key to the DOM id of the field that owns it. */

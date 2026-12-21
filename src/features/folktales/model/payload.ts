@@ -89,7 +89,15 @@ let draftSeed = 0;
 
 function nextDraftKey(prefix: string): string {
   draftSeed += 1;
-  return `${prefix}-${draftSeed}`;
+  const randomPart =
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID().slice(0, 8)
+      : Math.random().toString(36).slice(2, 10);
+  const timestamp = Date.now().toString(36);
+  return `${prefix}-${timestamp}-${draftSeed}-${randomPart}`
+    .toLowerCase()
+    .replace(/[^a-z0-9-]/g, "");
 }
 
 export function emptyIllustrationDraft(): IllustrationDraft {

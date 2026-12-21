@@ -1,67 +1,38 @@
 import { describe, expect, it } from "vitest";
 import { emptyExpressionFormValues } from "../model/form";
 import {
-  EXPRESSION_CREATE_DRAFT_KEY,
-  clearExpressionDraft,
-  loadExpressionDraft,
+  isExpressionDraftEmpty,
   normalizeExpressionDraft,
-  saveExpressionDraft,
-  type DraftStorage,
 } from "./draft";
 
-function memoryStorage(initial: Record<string, string> = {}): DraftStorage {
-  const data = new Map(Object.entries(initial));
-  return {
-    getItem: (key) => data.get(key) ?? null,
-    setItem: (key, value) => {
-      data.set(key, value);
-    },
-    removeItem: (key) => {
-      data.delete(key);
-    },
-  };
-}
-
-describe("expression draft storage", () => {
-  it("saves, loads, and clears a draft", () => {
-    const storage = memoryStorage();
-    const values = {
-      ...emptyExpressionFormValues(),
-      text: "Draft text",
-      themeIds: ["theme-1"],
-      translations: [
-        {
-          language: "urhobo",
-          meaning: "Meaning",
-          literalTranslation: "Literal",
-          answer: "",
-        },
-      ],
-    };
-
-    saveExpressionDraft(values, storage);
-    expect(loadExpressionDraft(storage)).toEqual(values);
-
-    clearExpressionDraft(storage);
-    expect(loadExpressionDraft(storage)).toBeNull();
+describe("isExpressionDraftEmpty", () => {
+  it("treats a fresh form as empty", () => {
+    expect(isExpressionDraftEmpty(emptyExpressionFormValues())).toBe(true);
   });
 
-  it("returns null for missing or malformed storage values", () => {
-    expect(loadExpressionDraft(memoryStorage())).toBeNull();
+  it("treats any entered value as a real draft", () => {
     expect(
-      loadExpressionDraft(
-        memoryStorage({ [EXPRESSION_CREATE_DRAFT_KEY]: "not-json" }),
-      ),
-    ).toBeNull();
+      isExpressionDraftEmpty({
+        ...emptyExpressionFormValues(),
+        text: "A stitch in time saves nine",
+      }),
+    ).toBe(false);
     expect(
-      loadExpressionDraft(
-        memoryStorage({ [EXPRESSION_CREATE_DRAFT_KEY]: JSON.stringify([]) }),
-      ),
-    ).toBeNull();
+      isExpressionDraftEmpty({
+        ...emptyExpressionFormValues(),
+        themeIds: ["theme-1"],
+      }),
+    ).toBe(false);
   });
 });
 
 describe("normalizeExpressionDraft", () => {
+  it("returns null for non-object values", () => {
+    expect(normalizeExpressionDraft(null)).toBeNull();
+    expect(normalizeExpressionDraft([])).toBeNull();
+    expect(normalizeExpressionDraft("draft")).toBeNull();
+  });
+
   it("sanitizes invalid shapes and nested rows", () => {
     const normalized = normalizeExpressionDraft({
       text: 123,

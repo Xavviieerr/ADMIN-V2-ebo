@@ -1,3 +1,4 @@
+import { authorizedFetch } from "@/features/auth/utils/authorizedFetch";
 import { BASE_URL, IMAGE_UPLOAD_ENDPOINT } from "@/utils/constants";
 import { toast } from "sonner";
 import { handleFetchError } from "../utils/handle-fetch-error";
@@ -48,7 +49,7 @@ export async function uploadImageVariants(
     form.append("quality", String(options.quality));
   }
 
-  const res = await fetch(
+  const res = await authorizedFetch(
     `${BASE_URL}${options?.endpoint ?? IMAGE_UPLOAD_ENDPOINT}`,
     {
       method: "POST",
@@ -93,7 +94,7 @@ export const uploadImage = async ({
   type?: "word" | "figures";
 }) => {
   try {
-    const response = await fetch(`${BASE_URL}/${type}/image/upload`, {
+    const response = await authorizedFetch(`${BASE_URL}/${type}/image/upload`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,

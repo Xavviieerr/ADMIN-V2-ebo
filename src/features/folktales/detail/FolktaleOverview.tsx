@@ -11,6 +11,17 @@ import {
   formatNumber,
   formatReadingTime,
 } from "../model/format";
+import { resolveCoverImageUrl } from "./coverImage";
+
+function actorDisplayName(
+  name: string | null | undefined,
+  id: string | null | undefined,
+): string {
+  const resolvedName = name?.trim();
+  if (resolvedName) return resolvedName;
+  const rawId = id?.trim();
+  return rawId || "—";
+}
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -40,6 +51,7 @@ const FolktaleOverview = ({
     typeOption && typeOption.value
       ? t(typeOption.labelKey ?? typeOption.value, typeOption.label)
       : t("folktales.detail.notSpecified", "Not specified");
+  const coverImageUrl = resolveCoverImageUrl(data.coverImage);
 
   return (
     <div className="grid md:grid-cols-5 grid-cols-1 gap-6">
@@ -120,18 +132,20 @@ const FolktaleOverview = ({
 
       <div className="flex flex-col gap-6 md:col-span-2">
         <div className="flex flex-col px-4 py-6 gap-3 bg-gray-txt-100 rounded-md w-full">
-          <h2 className="font-medium">{t("folktales.detail.media", "Media")}</h2>
+          <h2 className="font-medium">
+            {t("folktales.detail.coverImage", "Cover image")}
+          </h2>
 
-          {data.coverImage ? (
+          {coverImageUrl ? (
             <a
-              href={data.coverImage}
+              href={coverImageUrl}
               target="_blank"
               rel="noreferrer"
               className="block w-full cursor-zoom-in rounded-md bg-secondary-bg/40"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={data.coverImage}
+                src={coverImageUrl}
                 alt={data.title}
                 className="mx-auto w-full max-h-[30rem] rounded-md object-contain"
               />
@@ -175,13 +189,13 @@ const FolktaleOverview = ({
         <div className="bg-secondary-bg p-4 rounded-md text-sm flex flex-col gap-2">
           <Row
             label={t("folktales.detail.submittedBy", "Submitted by")}
-            value={submittedByName || data.submittedById || "—"}
+            value={actorDisplayName(submittedByName, data.submittedById)}
           />
           {data.status === "approved" && (
             <>
               <Row
                 label={t("folktales.detail.approvedBy", "Approved by")}
-                value={approvedByName || data.approvedById || "—"}
+                value={actorDisplayName(approvedByName, data.approvedById)}
               />
               <Row
                 label={t("folktales.detail.approvedAt", "Approved on")}
@@ -192,7 +206,7 @@ const FolktaleOverview = ({
           {data.status === "rejected" && (
             <Row
               label={t("folktales.detail.rejectedBy", "Rejected by")}
-              value={rejectedByName || data.rejectedById || "—"}
+              value={actorDisplayName(rejectedByName, data.rejectedById)}
             />
           )}
           <Row

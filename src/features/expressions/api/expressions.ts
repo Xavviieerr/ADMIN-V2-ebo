@@ -11,6 +11,7 @@ import type {
 } from "../model/types";
 import { apiDelete, apiGet, apiSend, type ApiToken } from "./client";
 import { ExpressionsApiError } from "./errors";
+import { fetchProvinces } from "@/features/shared/api/fetch-provinces";
 import {
   filterExpressionsLocally,
   paginateExpressionItems,
@@ -235,27 +236,7 @@ export async function setExpressionThemes(
 export async function fetchExpressionRegions(
   token: ApiToken,
 ): Promise<ExpressionRegionOption[]> {
-  const raw = await apiGet<unknown>(
-    "/provinces/all?page=1&limit=100",
-    token,
-    "Failed to load regions",
-  );
-  const candidates = Array.isArray(raw)
-    ? raw
-    : raw && typeof raw === "object" && Array.isArray((raw as { items?: unknown }).items)
-      ? ((raw as { items: unknown[] }).items)
-      : [];
-  return candidates
-    .map((item) => {
-      if (!item || typeof item !== "object") return null;
-      const record = item as { id?: unknown; name?: unknown };
-      if (typeof record.name !== "string" || !record.name.trim()) return null;
-      return {
-        id: typeof record.id === "string" ? record.id : record.name,
-        name: record.name,
-      };
-    })
-    .filter((item): item is ExpressionRegionOption => item !== null);
+  return fetchProvinces(token);
 }
 
 export async function approveExpression(

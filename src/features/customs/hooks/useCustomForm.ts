@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { tokenStorage } from "@/features/auth/utils/tokenStorage";
+import { useDurableDraft } from "@/features/shared/drafts/use-durable-draft";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import { createCustom, updateCustom } from "../api/customs";
@@ -29,6 +30,12 @@ import {
   validateSectionTitle,
   type CustomCoreErrors,
 } from "../model/validation";
+import {
+  CUSTOM_DRAFT_MODULE,
+  isCustomDraftEmpty,
+  normalizeCustomDraft,
+  type CustomDraftData,
+} from "../create/draft";
 
 export type CustomSectionErrors = {
   title?: string;
@@ -40,6 +47,10 @@ export type CustomFormErrors = {
   sections: Record<string, CustomSectionErrors>;
   form: string;
 };
+
+function emptyFormErrors(): CustomFormErrors {
+  return { core: {}, sections: {}, form: "" };
+}
 
 function validateDraft(
   core: CustomCoreDraft,
@@ -103,13 +114,29 @@ export function useCreateCustomForm() {
   const [sections, setSections] = useState<CustomSectionDraft[]>([
     emptySectionDraft(),
   ]);
-  const [errors, setErrors] = useState<CustomFormErrors>({
-    core: {},
-    sections: {},
-    form: "",
-  });
+  const [errors, setErrors] = useState<CustomFormErrors>(emptyFormErrors);
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
+
+  const draftValues = useMemo<CustomDraftData>(
+    () => ({ core, sections }),
+    [core, sections],
+  );
+
+  const applyDraft = useCallback((draft: CustomDraftData) => {
+    setCore(draft.core);
+    setSections(draft.sections);
+    setErrors(emptyFormErrors());
+    setFormError("");
+  }, []);
+
+  const durable = useDurableDraft<CustomDraftData>({
+    moduleName: CUSTOM_DRAFT_MODULE,
+    normalize: normalizeCustomDraft,
+    values: draftValues,
+    isEmpty: isCustomDraftEmpty,
+    applyDraft,
+  });
 
   const translate = (key: string) => t(key, CUSTOM_VALIDATION_EN[key] ?? key);
 
@@ -160,9 +187,10 @@ export function useCreateCustomForm() {
   };
 
   const resetDraft = () => {
+    durable.clearDraft();
     setCore(emptyCoreDraft());
     setSections([emptySectionDraft()]);
-    setErrors({ core: {}, sections: {}, form: "" });
+    setErrors(emptyFormErrors());
     setFormError("");
   };
 
@@ -241,6 +269,7 @@ export function useCreateCustomForm() {
         buildCustomCreatePayload(core, sections),
         tokenStorage.getAccessToken(),
       );
+      durable.clearDraft();
       toast.success(t("customs.form.createdSuccess", "Custom created successfully"));
       router.push(customDetailHref(created.id));
       return created;
@@ -267,6 +296,16 @@ export function useCreateCustomForm() {
   };
 
   return {
+    hydrated: durable.hydrated,
+    pendingDraft: durable.pendingDraft,
+    restoredDraft: durable.restoredDraft,
+    storageError: durable.storageError,
+    lastSavedAt: durable.lastSavedAt,
+    persistDraft: durable.persistDraft,
+    acceptPendingDraft: durable.acceptPendingDraft,
+    discardPendingDraft: durable.discardPendingDraft,
+    dismissRestoredDraft: durable.dismissRestoredDraft,
+    dismissStorageError: durable.dismissStorageError,
     core,
     sections,
     errors,
@@ -276,6 +315,7 @@ export function useCreateCustomForm() {
     validateBasic,
     validateSections,
     resetDraft,
+    clearDraft: resetDraft,
     addSection,
     removeSection,
     patchSection,

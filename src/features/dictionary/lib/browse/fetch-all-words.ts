@@ -1,3 +1,4 @@
+import { authorizedFetch } from "@/features/auth/utils/authorizedFetch";
 import { handleFetchError } from "@/features/shared/utils/handle-fetch-error";
 import { BASE_URL } from "@/utils/constants";
 import { DICTIONARY_LIST_LIMIT } from "../../browse/constants";
@@ -50,7 +51,7 @@ export const fetchWords = async ({
 			url += "&hasImage=false";
 		}
 
-		const response = await fetch(url, {
+		const response = await authorizedFetch(url, {
 			method: "GET",
 			headers: {
 				"Content-Type": "application/json",

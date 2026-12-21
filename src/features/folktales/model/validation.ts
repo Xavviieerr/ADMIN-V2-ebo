@@ -19,6 +19,12 @@ import {
   type FolktaleType,
 } from "./constants";
 
+export const FOLKTALE_IMAGE_MAX_BYTES = 500 * 1024;
+
+export function isFolktaleImageTooLarge(file: { size: number }): boolean {
+  return file.size > FOLKTALE_IMAGE_MAX_BYTES;
+}
+
 export const FOLKTALE_VALIDATION_EN: Record<string, string> = {
   "folktales.validation.titleRequired": "Title is required",
   "folktales.validation.titleMin": "Title must be at least 2 characters",
@@ -57,7 +63,7 @@ export const FOLKTALE_VALIDATION_EN: Record<string, string> = {
     "Collected year must be a four-digit year (for example 2022)",
   "folktales.validation.imageUploadFailed": "Failed to upload image",
   "folktales.validation.invalidImage": "Please select an image file",
-  "folktales.validation.fileTooLarge": "Images must be 3 MB or smaller",
+  "folktales.validation.fileTooLarge": "Images must be 500 KB or smaller",
   "folktales.validation.imageRequired": "Add an image first",
 };
 

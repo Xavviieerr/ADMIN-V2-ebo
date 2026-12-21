@@ -97,7 +97,7 @@ export default function GlossaryWordPicker({
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t(
               "folktales.form.glossaryWordPlaceholder",
-              "Search the dictionary, e.g. Ogbanje",
+              "Search the dictionary, e.g. Anansi",
             )}
             aria-invalid={Boolean(error)}
             className="input pr-10"

@@ -6,8 +6,10 @@ import {
   hasAnchorIssues,
   insertIllustrationAnchor,
   isFolktaleUuid,
+  isFolktaleImageTooLarge,
   isValidHttpUrl,
   removeIllustrationAnchor,
+  FOLKTALE_IMAGE_MAX_BYTES,
   validateAnchorKey,
   validateAudioDuration,
   validateAudioUrl,
@@ -24,6 +26,18 @@ import {
 
 const VALID_BODY =
   "Once upon a time a rabbit met a hungry lion by the well and made a bargain.";
+
+describe("isFolktaleImageTooLarge", () => {
+  it("accepts images up to 500KB and rejects anything larger", () => {
+    expect(FOLKTALE_IMAGE_MAX_BYTES).toBe(500 * 1024);
+    expect(isFolktaleImageTooLarge({ size: FOLKTALE_IMAGE_MAX_BYTES })).toBe(
+      false,
+    );
+    expect(
+      isFolktaleImageTooLarge({ size: FOLKTALE_IMAGE_MAX_BYTES + 1 }),
+    ).toBe(true);
+  });
+});
 
 describe("validateFolktaleCore", () => {
   it("accepts a complete core", () => {

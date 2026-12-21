@@ -10,8 +10,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import { uploadFolktaleImage } from "../api/folktales";
 import { getFolktalesErrorMessage } from "../api/errors";
-
-const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
+import { isFolktaleImageTooLarge } from "../model/validation";
 
 function useFolktaleImagePicker(onUploaded: (url: string) => void) {
   const { locale } = useLocale();
@@ -33,9 +32,9 @@ function useFolktaleImagePicker(onUploaded: (url: string) => void) {
       );
       return;
     }
-    if (file.size > MAX_IMAGE_BYTES) {
+    if (isFolktaleImageTooLarge(file)) {
       toast.error(
-        t("folktales.validation.fileTooLarge", "Images must be 3 MB or smaller"),
+        t("folktales.validation.fileTooLarge", "Images must be 500 KB or smaller"),
       );
       return;
     }
@@ -45,6 +44,13 @@ function useFolktaleImagePicker(onUploaded: (url: string) => void) {
 
   const approve = async () => {
     if (!staged) return;
+    if (isFolktaleImageTooLarge(staged.file)) {
+      toast.error(
+        t("folktales.validation.fileTooLarge", "Images must be 500 KB or smaller"),
+      );
+      clear();
+      return;
+    }
     setUploading(true);
     try {
       const sizes = await uploadFolktaleImage(

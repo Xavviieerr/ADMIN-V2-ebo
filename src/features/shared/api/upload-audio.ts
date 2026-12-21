@@ -1,3 +1,4 @@
+import { authorizedFetch } from "@/features/auth/utils/authorizedFetch";
 import { BASE_URL } from "@/utils/constants";
 import { toast } from "sonner";
 
@@ -9,7 +10,7 @@ export const uploadAudio = async ({
   formData: FormData;
 }) => {
   try {
-    const response = await fetch(`${BASE_URL}/word/audio/upload`, {
+    const response = await authorizedFetch(`${BASE_URL}/word/audio/upload`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,

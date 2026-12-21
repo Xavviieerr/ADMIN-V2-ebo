@@ -15,15 +15,20 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { usePermissions } from "@/hooks/usePermissions";
 import { EXPRESSION_THEME_PERMISSIONS } from "@/types/permissions";
 import { EXPRESSIONS_LIST_PATH } from "@/features/expressions/model/constants";
-import ExpressionsStatsCards from "@/features/expressions/components/ExpressionsStatsCards";
 import type { ExpressionStats } from "@/features/expressions/model/types";
 import { tokenStorage } from "@/features/auth/utils/tokenStorage";
 import { fetchExpressionThemes } from "../api/themes";
 import type { ExpressionTheme } from "../model/types";
+import { buildThemeUsageCounts, themeUsageCount } from "../model/usage";
 import { themeDisplayName } from "../model/validation";
 import ThemeFormDialog from "../components/ThemeFormDialog";
 import ThemeDeleteDialog from "../components/ThemeDeleteDialog";
 import ThemeTranslationsDialog from "../components/ThemeTranslationsDialog";
+
+function expressionsForThemeHref(themeId: string): string {
+  const params = new URLSearchParams({ theme: themeId });
+  return `${EXPRESSIONS_LIST_PATH}?${params.toString()}`;
+}
 
 const ExpressionThemesFeature = ({
   initialThemes,
@@ -107,6 +112,7 @@ const ExpressionThemesFeature = ({
   const sortedThemes = [...themes].sort(
     (a, b) => (a.order ?? 0) - (b.order ?? 0),
   );
+  const usageCounts = buildThemeUsageCounts(stats, statsError);
 
   return (
     <div className="h-full min-h-0 w-full overflow-y-auto bg-[#18191f] p-3 pb-20 font-plus-sans text-white custom-scrollbar sm:p-4 md:p-6 lg:p-8">
@@ -143,8 +149,6 @@ const ExpressionThemesFeature = ({
         )}
       </div>
 
-      <ExpressionsStatsCards stats={stats} page="themes" error={statsError} />
-
       {isLoading ? (
         <div
           role="alert"
@@ -174,7 +178,7 @@ const ExpressionThemesFeature = ({
         <>
           <div className="mt-8 hidden overflow-hidden rounded bg-[#1E1E1E] lg:block">
             <div className="overflow-x-auto custom-scrollbar">
-              <table className="w-full min-w-[820px]">
+              <table className="w-full min-w-[900px]">
                 <thead className="border-b border-white/10 bg-gray-txt-100 text-sm font-medium">
                   <tr>
                     <th scope="col" className="p-5 text-left font-medium text-white">
@@ -185,6 +189,9 @@ const ExpressionThemesFeature = ({
                     </th>
                     <th scope="col" className="p-5 text-left font-medium text-white">
                       {t("expressionThemes.table.description", "Description")}
+                    </th>
+                    <th scope="col" className="p-5 text-left font-medium text-white">
+                      {t("expressionThemes.table.expressions", "Times Used")}
                     </th>
                     <th scope="col" className="p-5 text-left font-medium text-white">
                       {t("expressionThemes.table.translations", "Translations")}
@@ -198,6 +205,7 @@ const ExpressionThemesFeature = ({
                   {sortedThemes.map((theme) => {
                     const name = themeDisplayName(theme);
                     const translationsCount = (theme.translations ?? []).length;
+                    const usageCount = themeUsageCount(theme, usageCounts);
                     return (
                       <tr key={theme.id} className="hover:bg-[#2a2a2a]/40">
                         <td className="px-4 py-4 text-sm font-medium text-white xl:px-6">
@@ -233,6 +241,22 @@ const ExpressionThemesFeature = ({
                           <span className="line-clamp-2">
                             {theme.description || "—"}
                           </span>
+                        </td>
+                        <td className="px-4 py-4 text-sm text-gray-300 xl:px-6">
+                          {usageCount === null ? (
+                            "—"
+                          ) : (
+                            <Link
+                              href={expressionsForThemeHref(theme.id)}
+                              className="font-medium text-foreground-50 hover:underline"
+                              aria-label={t(
+                                "expressionThemes.table.viewExpressionsForTheme",
+                                "View expressions in {name}",
+                              ).replace("{name}", name)}
+                            >
+                              {usageCount.toLocaleString()}
+                            </Link>
+                          )}
                         </td>
                         <td className="px-4 py-4 text-sm text-gray-300 xl:px-6">
                           <button
@@ -286,6 +310,7 @@ const ExpressionThemesFeature = ({
             {sortedThemes.map((theme) => {
               const name = themeDisplayName(theme);
               const translationsCount = (theme.translations ?? []).length;
+              const usageCount = themeUsageCount(theme, usageCounts);
               return (
                 <div
                   key={theme.id}
@@ -315,7 +340,24 @@ const ExpressionThemesFeature = ({
                       {theme.description}
                     </p>
                   )}
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-gray-400">
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-gray-400">
+                    <span>
+                      {t("expressionThemes.table.expressions", "Times Used")}:{" "}
+                      {usageCount === null ? (
+                        "—"
+                      ) : (
+                        <Link
+                          href={expressionsForThemeHref(theme.id)}
+                          className="font-medium text-foreground-50 hover:underline"
+                          aria-label={t(
+                            "expressionThemes.table.viewExpressionsForTheme",
+                            "View expressions in {name}",
+                          ).replace("{name}", name)}
+                        >
+                          {usageCount.toLocaleString()}
+                        </Link>
+                      )}
+                    </span>
                     <span>
                       {t("expressionThemes.table.translations", "Translations")}:{" "}
                       {translationsCount}

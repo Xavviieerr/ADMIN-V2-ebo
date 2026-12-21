@@ -17,10 +17,12 @@ const BasicFields = ({
   core,
   errors,
   patch,
+  hideHeader = false,
 }: {
   core: CustomCoreDraft;
   errors: CustomCoreErrors;
   patch: (values: Partial<CustomCoreDraft>) => void;
+  hideHeader?: boolean;
 }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
@@ -43,9 +45,11 @@ const BasicFields = ({
 
   return (
     <section className="bg-secondary-bg rounded-lg p-4 sm:p-6">
-      <h3 className="font-medium text-lg mb-6">
-        {t("customs.form.coreSection", "Core details")}
-      </h3>
+      {!hideHeader && (
+        <h3 className="font-medium text-lg mb-6">
+          {t("customs.form.coreSection", "Core details")}
+        </h3>
+      )}
 
       <div className="grid md:grid-cols-2 grid-cols-1 gap-6">
         <div className="flex flex-col gap-2">
@@ -53,7 +57,10 @@ const BasicFields = ({
             label={t("customs.form.title", "Title")}
             value={core.title}
             setValue={(value) => patch({ title: String(value) })}
-            placeholder={t("customs.form.titlePlaceholder", "e.g. New Yam Festival")}
+            placeholder={t(
+              "customs.form.titlePlaceholder",
+              "New Yam Festival",
+            )}
           />
           <FormFieldError message={errors.title} />
         </div>
@@ -63,7 +70,7 @@ const BasicFields = ({
             label={t("customs.form.localTitle", "Local title")}
             value={core.localTitle}
             setValue={(value) => patch({ localTitle: String(value) })}
-            placeholder={t("customs.form.localTitlePlaceholder", "Title in Urhobo")}
+            placeholder={t("customs.form.localTitlePlaceholder", "Iri Ji")}
           />
         </div>
 
@@ -74,7 +81,7 @@ const BasicFields = ({
             setValue={(value) => patch({ shortDescription: value })}
             placeholder={t(
               "customs.form.shortDescriptionPlaceholder",
-              "A one-paragraph summary (at least 10 characters)",
+              "An annual harvest celebration where the community gives thanks for a good crop.",
             )}
             rows={3}
           />
@@ -135,7 +142,7 @@ const BasicFields = ({
             setValue={(value) => patch({ introDescription: value })}
             placeholder={t(
               "customs.form.introPlaceholder",
-              "A longer introduction to this custom",
+              "The New Yam Festival is an annual celebration marking the end of the harvest season, brought to life through food, music and dance.",
             )}
             rows={5}
           />
@@ -146,6 +153,10 @@ const BasicFields = ({
             label={t("customs.form.region", "Region")}
             value={core.region}
             setValue={(value) => patch({ region: String(value) })}
+            placeholder={t(
+              "customs.form.regionPlaceholder",
+              "Delta State, Nigeria",
+            )}
           />
         </div>
 
@@ -154,6 +165,10 @@ const BasicFields = ({
             label={t("customs.form.season", "Season")}
             value={core.season}
             setValue={(value) => patch({ season: String(value) })}
+            placeholder={t(
+              "customs.form.seasonPlaceholder",
+              "Harvest season",
+            )}
           />
         </div>
 
@@ -162,6 +177,7 @@ const BasicFields = ({
             label={t("customs.form.period", "Period")}
             value={core.period}
             setValue={(value) => patch({ period: String(value) })}
+            placeholder={t("customs.form.periodPlaceholder", "October")}
           />
         </div>
 
@@ -170,6 +186,10 @@ const BasicFields = ({
             label={t("customs.form.historicalOrigin", "Historical origin")}
             value={core.historicalOrigin}
             setValue={(value) => patch({ historicalOrigin: String(value) })}
+            placeholder={t(
+              "customs.form.historicalOriginPlaceholder",
+              "A long-standing harvest tradition passed down through generations.",
+            )}
           />
         </div>
 

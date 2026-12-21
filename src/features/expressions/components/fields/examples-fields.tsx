@@ -90,6 +90,10 @@ export function ExamplesFields({
                         content: event.target.value,
                       })
                     }
+                    placeholder={t(
+                      "expressions.form.exampleContentPlaceholder",
+                      "An early start saves time",
+                    )}
                     className="input resize-y"
                     aria-invalid={Boolean(errors[`examples.${index}.content`])}
                   />

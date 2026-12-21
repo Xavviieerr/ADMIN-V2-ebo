@@ -16,10 +16,13 @@ import FolktaleStoryFields from "../components/FolktaleStoryFields";
 import FolktaleMediaFields from "../components/FolktaleMediaFields";
 import { illustrationDraftFrom } from "../model/payload";
 import { useEditFolktaleForm } from "../hooks/useFolktaleForm";
+import type { ProvinceOption } from "@/features/shared/utils/provinces";
 
-const EditFolktaleFeature: React.FC<{ initial: FolktaleDetail }> = ({
-  initial,
-}) => {
+const EditFolktaleFeature: React.FC<{
+  initial: FolktaleDetail;
+  regions?: ProvinceOption[];
+  regionsLoadError?: string | null;
+}> = ({ initial, regions = [], regionsLoadError = null }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
   const coreController = useEditFolktaleForm(initial);
@@ -101,6 +104,8 @@ const EditFolktaleFeature: React.FC<{ initial: FolktaleDetail }> = ({
             core={coreController.core}
             errors={coreController.errors}
             patch={coreController.patchCore}
+            regions={regions}
+            regionsLoadError={regionsLoadError}
           />
 
           <FolktaleStoryFields

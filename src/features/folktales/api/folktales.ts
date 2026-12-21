@@ -16,6 +16,8 @@
 //   fail on the backend (see hooks/useFolktaleSections.ts).
 
 import { FOLKTALES_LIST_LIMIT } from "../model/constants";
+import { fetchProvinces } from "@/features/shared/api/fetch-provinces";
+import type { ProvinceOption } from "@/features/shared/utils/provinces";
 import type {
   FolktaleCharacter,
   FolktaleCharacterInput,
@@ -381,6 +383,12 @@ export async function deleteFolktaleGlossaryTerm(
     token,
     "Failed to delete glossary term",
   );
+}
+
+export async function fetchFolktaleRegions(
+  token: ApiToken,
+): Promise<ProvinceOption[]> {
+  return fetchProvinces(token);
 }
 
 export async function uploadFolktaleImage(

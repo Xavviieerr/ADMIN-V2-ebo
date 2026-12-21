@@ -1,4 +1,5 @@
 "use client";
+import { authorizedFetch } from "@/features/auth/utils/authorizedFetch";
 import { BASE_URL } from "@/utils/constants";
 import { Loader } from "lucide-react";
 import React, { useState } from "react";
@@ -23,7 +24,7 @@ const InviteAdmin = ({
   const inviteAdmin = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${BASE_URL}/admin/invite`, {
+      const res = await authorizedFetch(`${BASE_URL}/admin/invite`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

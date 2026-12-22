@@ -1,6 +1,7 @@
 "use client";
 
-import React, { ReactNode, useEffect } from "react";
+import React, { ReactNode, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 type ModalLayoutProps = {
   size: "xl" | "2xl" | "3xl" | "4xl";
@@ -11,12 +12,17 @@ type ModalLayoutProps = {
 };
 
 const ModalLayout = ({ size = "2xl", children, onClose }: ModalLayoutProps) => {
+  const [mounted, setMounted] = useState(false);
   const sizeOptions: Record<"xl" | "2xl" | "3xl" | "4xl", string> = {
     "xl": "max-w-xl",
     "2xl": "max-w-2xl",
     "3xl": "max-w-3xl",
     "4xl": "max-w-4xl",
   };
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!onClose) return;
@@ -27,10 +33,13 @@ const ModalLayout = ({ size = "2xl", children, onClose }: ModalLayoutProps) => {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
-  return (
-    <dialog
-      className="flex justify-center items-center backdrop-blur-sm z-200 overflow-auto no-scrollbar fixed top-0 left-0 w-screen h-screen bg-black/20 p-4"
+  if (!mounted) return null;
+
+  return createPortal(
+    <div
+      role="dialog"
       aria-modal="true"
+      className="fixed inset-0 z-[200] flex justify-center items-center backdrop-blur-sm overflow-auto no-scrollbar bg-black/20 p-4"
       onClick={(event) => {
         // Only a click on the backdrop itself closes — clicks inside the panel
         // bubble up to the dialog and must not dismiss it.
@@ -42,7 +51,8 @@ const ModalLayout = ({ size = "2xl", children, onClose }: ModalLayoutProps) => {
       >
         {children}
       </div>
-    </dialog>
+    </div>,
+    document.body,
   );
 };
 

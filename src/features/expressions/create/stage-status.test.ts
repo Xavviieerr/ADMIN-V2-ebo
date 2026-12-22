@@ -79,13 +79,13 @@ describe("expression stage status", () => {
   it("reports per-stage state for empty and complete forms", () => {
     const empty = emptyExpressionFormValues();
     expect(stageState("details", empty)).toBe("notStarted");
-    expect(stageState("themes", empty)).toBe("notStarted");
-    expect(stageState("translations", empty)).toBe("notStarted");
+    expect(stageState("themes", empty)).toBe("complete");
+    expect(stageState("translations", empty)).toBe("complete");
 
     const valid = validValues({ themeIds: ["theme-1"] });
     expect(stageState("details", valid)).toBe("complete");
     expect(stageState("themes", valid)).toBe("complete");
-    expect(stageState("translations", valid)).toBe("notStarted");
+    expect(stageState("translations", valid)).toBe("complete");
     expect(stageState("preview", valid)).toBe("complete");
   });
 

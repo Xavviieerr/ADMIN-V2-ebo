@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, UsersRound } from "lucide-react";
+import { UsersRound } from "lucide-react";
 import { PermissionGate } from "@/features/shared";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -19,7 +19,6 @@ import {
 import {
   CardEmptyState,
   DashboardCard,
-  cardLinkClass,
 } from "./dashboard-card";
 
 const DONUT_SIZE = 120;
@@ -95,41 +94,16 @@ const Contributors = ({
 
   return (
     <DashboardCard
-      title={
-        <span className="flex min-w-0 flex-col gap-1">
-          <span>{t("home.contributorApplications", "Contributor applications")}</span>
-          <span className="text-xs font-normal text-gray-txt-50/70">
-            {t(
-              "home.contributorsCardDesc",
-              "Contributor applications and approvals.",
-            )}
-          </span>
-        </span>
-      }
-      action={
-        <PermissionGate permission="view_user">
-          <Link href="/users/contributors" className={cardLinkClass}>
-            {t("home.viewAll", "View All")}
-          </Link>
-        </PermissionGate>
-      }
+      title={t("home.contributorApplications", "Contributor applications")}
       className={className}
       bodyClassName="gap-4"
     >
       {summary ? (
         <>
           <div className="flex min-w-0 flex-col gap-3">
-            <div className="flex min-w-0 flex-col gap-1">
-              <p className="text-3xl font-semibold leading-none tabular-nums text-white">
-                {overview.total.toLocaleString()}
-              </p>
-              <p className="text-xs text-gray-txt-50/70">
-                {t("home.contributorsInTotal", "Applications in total")}
-              </p>
-            </div>
-
             {donutTotal > 0 ? (
               <div className="flex min-w-0 flex-col items-center gap-4">
+                <div className="flex flex-col items-center gap-2">
                 <div className="relative h-36 w-36 shrink-0">
                   <svg
                     viewBox={`0 0 ${DONUT_SIZE} ${DONUT_SIZE}`}
@@ -164,6 +138,21 @@ const Contributors = ({
                       ))}
                     </g>
                   </svg>
+                  <div
+                    className="pointer-events-none absolute inset-0 flex items-center justify-center"
+                    aria-label={`${overview.total.toLocaleString()} ${t(
+                      "home.contributorsInTotal",
+                      "Applications in total",
+                    )}`}
+                  >
+                    <span className="text-2xl font-semibold leading-none tabular-nums text-white">
+                      {overview.total.toLocaleString()}
+                    </span>
+                  </div>
+                </div>
+                <p className="text-xs text-gray-txt-50/70">
+                  {t("home.contributorsInTotal", "Applications in total")}
+                </p>
                 </div>
 
                 <ul className="flex w-full min-w-0 flex-col gap-2">
@@ -242,11 +231,10 @@ const Contributors = ({
           <PermissionGate permission="view_user">
             <Link
               href="/users/contributors?status=pending"
-              className="primary-btn flex w-full items-center justify-center gap-2 !py-2.5 !text-sm"
+              className="flex w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-transparent px-4 py-2.5 text-sm font-medium text-gray-txt-50 transition-colors hover:border-white/30 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             >
               <UsersRound size={15} />
               {t("home.reviewApplications", "Review applications")}
-              <ArrowRight size={15} />
             </Link>
           </PermissionGate>
         </>

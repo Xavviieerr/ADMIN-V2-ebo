@@ -10,7 +10,8 @@ type BreakdownCardProps = {
   breakdown: {
     total: number;
   } | null;
-  totalCaption: string;
+  totalCaption?: string;
+  showTotal?: boolean;
   emptyMessage: string;
   emptyIcon?: ReactNode;
   children?: ReactNode;
@@ -21,6 +22,7 @@ export function BreakdownCard({
   action,
   breakdown,
   totalCaption,
+  showTotal = true,
   emptyMessage,
   emptyIcon,
   children,
@@ -29,12 +31,14 @@ export function BreakdownCard({
     <DashboardCard title={title} action={action} className="h-full">
       {breakdown ? (
         <>
-          <div className="mb-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span className="text-3xl font-semibold leading-none tabular-nums text-white">
-              {breakdown.total.toLocaleString()}
-            </span>
-            <span className="text-xs text-gray-txt-50/75">{totalCaption}</span>
-          </div>
+          {showTotal && totalCaption ? (
+            <div className="mb-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <span className="text-3xl font-semibold leading-none tabular-nums text-white">
+                {breakdown.total.toLocaleString()}
+              </span>
+              <span className="text-xs text-gray-txt-50/75">{totalCaption}</span>
+            </div>
+          ) : null}
           {children}
         </>
       ) : (

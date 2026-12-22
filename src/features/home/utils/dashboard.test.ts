@@ -36,6 +36,14 @@ const health: ContentHealth = {
     lastAdded: "2026-10-21T00:00:00.000Z",
     lastAddedLabel: "Oct 21",
   },
+  expressionHealth: {
+    count: 6,
+    approved: 3,
+    pending: 2,
+    rejected: 1,
+    lastAdded: "2026-10-27T00:00:00.000Z",
+    lastAddedLabel: "Oct 27",
+  },
   customHealth: {
     count: 2,
     approved: 1,
@@ -117,6 +125,7 @@ describe("home dashboard helpers", () => {
 
     expect(rows.map((row) => row.key)).toEqual([
       "dictionaryHealth",
+      "expressionHealth",
       "customHealth",
       "placeHealth",
       "nameHealth",
@@ -125,8 +134,11 @@ describe("home dashboard helpers", () => {
     ]);
     expect(rows[0].section.pending).toBe(4);
     expect(rows[0].permission).toBe("view_word");
-    expect(rows[5].permission).toBe("view_folktale");
-    expect(rows[5].href).toBe("/guonopedia/folktales");
+    expect(rows[1].section.pending).toBe(2);
+    expect(rows[1].permission).toBe("view_expression");
+    expect(rows[1].href).toBe("/guonopedia/expressions");
+    expect(rows[6].permission).toBe("view_folktale");
+    expect(rows[6].href).toBe("/guonopedia/folktales");
   });
 
   it("returns no health rows without payload", () => {
@@ -149,6 +161,26 @@ describe("home dashboard helpers", () => {
 
     expect(row.section.count).toBe(8);
     expect(row.section.approved).toBe(3);
+  });
+
+  it("reads alternate expression health keys", () => {
+    const alternate = {
+      expressions: {
+        total: 7,
+        approved: 4,
+        pending: 2,
+        rejected: 1,
+        lastAdded: null,
+        lastAddedLabel: null,
+      },
+    } as unknown as ContentHealth;
+
+    const row = getHealthRows(alternate).find(
+      (item) => item.key === "expressionHealth",
+    );
+
+    expect(row?.section.count).toBe(7);
+    expect(row?.section.pending).toBe(2);
   });
 
   it("reads contributor names and counts defensively", () => {

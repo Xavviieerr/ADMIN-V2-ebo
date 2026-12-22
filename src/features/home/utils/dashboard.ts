@@ -156,6 +156,16 @@ export function getHealthRows(health?: ContentHealth): HealthRow[] {
       ),
     },
     {
+      key: "expressionHealth",
+      labelKey: "sidebar.expressions",
+      fallback: "Expressions",
+      href: "/guonopedia/expressions",
+      permission: "view_expression",
+      section: normalizeSection(
+        health.expressionHealth ?? health.expressionsHealth ?? health.expressions,
+      ),
+    },
+    {
       key: "customHealth",
       labelKey: "sidebar.customs",
       fallback: "Customs & Traditions",

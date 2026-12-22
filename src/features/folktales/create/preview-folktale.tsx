@@ -6,7 +6,12 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import { folktaleTypeOption } from "../model/constants";
 import { FOLKTALE_VALIDATION_EN } from "../model/validation";
-import { collectStageIssues } from "./stage-status";
+import {
+  collectStageIssues,
+  isCharacterDraftTouched,
+  isGlossaryDraftTouched,
+  isIllustrationDraftTouched,
+} from "./stage-status";
 import { useAddFolktaleDraft } from "./context";
 import { folktaleStageHref, type FolktaleStage } from "./stage-nav";
 
@@ -39,6 +44,9 @@ export default function PreviewFolktale({ stage }: { stage: FolktaleStage }) {
     characters,
     glossary,
   );
+  const visibleIllustrations = illustrations.filter(isIllustrationDraftTouched);
+  const visibleCharacters = characters.filter(isCharacterDraftTouched);
+  const visibleGlossary = glossary.filter(isGlossaryDraftTouched);
 
   return (
     <div className="flex flex-col gap-6">
@@ -182,15 +190,15 @@ export default function PreviewFolktale({ stage }: { stage: FolktaleStage }) {
       <section className="bg-secondary-bg rounded-lg p-4 sm:p-6">
         <h3 className="font-medium text-lg mb-4">
           {t("folktales.stages.illustrations", "Illustrations")} (
-          {illustrations.length})
+          {visibleIllustrations.length})
         </h3>
-        {illustrations.length === 0 ? (
+        {visibleIllustrations.length === 0 ? (
           <p className="text-sm text-gray-400">
             {t("folktales.form.noIllustrations", "No illustrations added.")}
           </p>
         ) : (
           <div className="flex flex-wrap gap-3">
-            {illustrations.map((item, index) => (
+            {visibleIllustrations.map((item, index) => (
               <div
                 key={item.key}
                 className="w-36 rounded-md border border-white/10 overflow-hidden bg-black/20"
@@ -221,15 +229,15 @@ export default function PreviewFolktale({ stage }: { stage: FolktaleStage }) {
         <section className="bg-secondary-bg rounded-lg p-4 sm:p-6">
           <h3 className="font-medium text-lg mb-4">
             {t("folktales.stages.characters", "Characters")} (
-            {characters.length})
+            {visibleCharacters.length})
           </h3>
-          {characters.length === 0 ? (
+          {visibleCharacters.length === 0 ? (
             <p className="text-sm text-gray-400">
               {t("folktales.form.noCharacters", "No characters added.")}
             </p>
           ) : (
             <ul className="flex flex-col gap-2 text-sm">
-              {characters.map((item) => (
+              {visibleCharacters.map((item) => (
                 <li key={item.key} className="flex justify-between gap-3">
                   <span>{item.name || "—"}</span>
                   <span className="text-gray-400">{item.role || "—"}</span>
@@ -241,15 +249,15 @@ export default function PreviewFolktale({ stage }: { stage: FolktaleStage }) {
 
         <section className="bg-secondary-bg rounded-lg p-4 sm:p-6">
           <h3 className="font-medium text-lg mb-4">
-            {t("folktales.stages.glossary", "Glossary")} ({glossary.length})
+            {t("folktales.stages.glossary", "Glossary")} ({visibleGlossary.length})
           </h3>
-          {glossary.length === 0 ? (
+          {visibleGlossary.length === 0 ? (
             <p className="text-sm text-gray-400">
               {t("folktales.form.noGlossary", "No glossary terms added.")}
             </p>
           ) : (
             <ul className="flex flex-col gap-2 text-sm">
-              {glossary.map((item) => (
+              {visibleGlossary.map((item) => (
                 <li key={item.key}>
                   <span className="font-medium">{item.term || "—"}</span>
                   {item.linkedWordLabel && (

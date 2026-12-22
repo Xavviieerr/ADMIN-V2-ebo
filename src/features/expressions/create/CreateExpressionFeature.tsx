@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -10,6 +10,9 @@ import { tokenStorage } from "@/features/auth/utils/tokenStorage";
 import {
   CreateWizard,
   DraftSaveStatus,
+  getSequentialStageAccess,
+  getStagePresentationState,
+  useSequentialStageProgress,
   type DraftRecoveryProps,
   type WizardClearDraftConfig,
   type WizardStep,
@@ -38,12 +41,27 @@ import {
   type ExpressionStage,
 } from "./stage-nav";
 import { stageHintKey, stageLabel, stageRowHintKey } from "./stage-meta";
-import { stageState, type IssueStage } from "./stage-status";
+import {
+  hasStageInput,
+  isStageReady,
+  type IssueStage,
+} from "./stage-status";
+import { EXPRESSION_DRAFT_MODULE } from "./draft";
 import { useStageNavigation } from "./useStageNavigation";
 
-const EXPRESSION_WIZARD_STAGES = EXPRESSION_STAGE_ORDER.filter(
-  (item) => item !== "overview",
-);
+type ExpressionWizardStage = Exclude<ExpressionStage, "overview">;
+
+const EXPRESSION_WIZARD_STAGES: ExpressionWizardStage[] =
+  EXPRESSION_STAGE_ORDER.filter(
+    (item): item is ExpressionWizardStage => item !== "overview",
+  );
+
+const OPTIONAL_EXPRESSION_STAGES: ReadonlySet<ExpressionWizardStage> = new Set([
+  "themes",
+  "translations",
+  "words",
+  "examples",
+]);
 
 function CreateExpressionInner({ stage }: { stage?: string }) {
   const router = useRouter();
@@ -53,7 +71,7 @@ function CreateExpressionInner({ stage }: { stage?: string }) {
   const canEditThemes = hasPermission(EXPRESSION_THEME_PERMISSIONS.edit);
 
   const requestedStage = toExpressionStage(stage);
-  const activeStage: ExpressionStage =
+  const requestedWizardStage: ExpressionWizardStage =
     requestedStage === "overview" ? "details" : requestedStage;
 
   const {
@@ -73,21 +91,68 @@ function CreateExpressionInner({ stage }: { stage?: string }) {
     dismissStorageError,
     validateAll,
   } = useCreateExpressionDraft();
-  const goNext = useStageNavigation(activeStage);
+
+  const isStageValid = useCallback(
+    (item: ExpressionWizardStage) => isStageReady(item, values),
+    [values],
+  );
+  const {
+    passedStages,
+    attemptedStages,
+    progressHydrated,
+    markStagePassed,
+    markStageFailed,
+    reloadProgress,
+    resetProgress,
+  } = useSequentialStageProgress({
+    stages: EXPRESSION_WIZARD_STAGES,
+    moduleName: EXPRESSION_DRAFT_MODULE,
+    hydrated,
+    hasPendingDraft: Boolean(pendingDraft),
+  });
+  const wizardHydrated = hydrated && progressHydrated;
+  const isStageComplete = useCallback(
+    (item: ExpressionWizardStage) =>
+      passedStages.has(item) && isStageValid(item),
+    [isStageValid, passedStages],
+  );
+  const stageAccess = getSequentialStageAccess(
+    EXPRESSION_WIZARD_STAGES,
+    isStageComplete,
+  );
+  const activeStage = wizardHydrated
+    ? stageAccess.resolve(requestedWizardStage)
+    : requestedWizardStage;
+  const goNext = useStageNavigation(activeStage, {
+    onStagePassed: markStagePassed,
+    onStageFailed: markStageFailed,
+  });
 
   const [saving, setSaving] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const steps: WizardStep<ExpressionStage>[] = EXPRESSION_WIZARD_STAGES.map(
-    (item) => ({
+  useEffect(() => {
+    if (!wizardHydrated || activeStage === requestedWizardStage) return;
+    router.replace(expressionStageHref(activeStage));
+  }, [activeStage, requestedWizardStage, router, wizardHydrated]);
+
+  const steps: WizardStep<ExpressionWizardStage>[] =
+    EXPRESSION_WIZARD_STAGES.map((item) => ({
       stage: item,
       label: stageLabel(t, item),
       description: t(stageRowHintKey(item), t(stageHintKey(item), "")),
-      state: stageState(item, values),
+      state: getStagePresentationState({
+        valid: isStageValid(item),
+        passed: passedStages.has(item),
+        hasInput: hasStageInput(item, values),
+        active: item === activeStage,
+        attempted: attemptedStages.has(item),
+        preview: item === "preview",
+      }),
       issueCount:
         item === "preview" ? issues.length : issueCounts[item as IssueStage],
-    }),
-  );
+      locked: wizardHydrated && stageAccess.isLocked(item),
+    }));
 
   const activeIndex = EXPRESSION_WIZARD_STAGES.indexOf(activeStage);
   const backHref =
@@ -102,12 +167,14 @@ function CreateExpressionInner({ stage }: { stage?: string }) {
 
   const handleClear = () => {
     clearDraft();
+    resetProgress();
     toast.success(t("expressions.stages.cleared", "Draft cleared"));
     router.replace(expressionStageHref("overview"));
   };
 
   const handleSubmit = async () => {
     if (!validateAll()) {
+      markStageFailed("preview");
       const message = t(
         "expressions.form.fixErrors",
         "Please fix the highlighted fields.",
@@ -132,6 +199,7 @@ function CreateExpressionInner({ stage }: { stage?: string }) {
       );
       toast.success(t("expressions.form.createSuccess", "Expression created."));
       clearDraft();
+      resetProgress();
       router.push(
         created?.id ? expressionDetailHref(created.id) : EXPRESSIONS_LIST_PATH,
       );
@@ -157,8 +225,14 @@ function CreateExpressionInner({ stage }: { stage?: string }) {
     pendingUpdatedAt: pendingDraft?.updatedAt ?? null,
     restoredDraft,
     storageError,
-    onRestore: acceptPendingDraft,
-    onDiscard: discardPendingDraft,
+    onRestore: () => {
+      reloadProgress();
+      acceptPendingDraft();
+    },
+    onDiscard: () => {
+      if (pendingDraft?.source === "saved") resetProgress();
+      discardPendingDraft();
+    },
     onDismissRestored: dismissRestoredDraft,
     onDismissStorageError: dismissStorageError,
   };
@@ -176,6 +250,7 @@ function CreateExpressionInner({ stage }: { stage?: string }) {
   };
 
   const isPreview = activeStage === "preview";
+  const isOptionalStage = OPTIONAL_EXPRESSION_STAGES.has(activeStage);
   const primaryLabel = isPreview
     ? saving
       ? t("common.saving", "Saving...")
@@ -192,6 +267,7 @@ function CreateExpressionInner({ stage }: { stage?: string }) {
         "Create expression sections",
       )}
       heading={stageLabel(t, activeStage)}
+      optional={isOptionalStage}
       hint={t(stageHintKey(activeStage), "")}
       errorMessage={submitError}
       onDismissError={() => setSubmitError(null)}
@@ -199,10 +275,12 @@ function CreateExpressionInner({ stage }: { stage?: string }) {
       clearDraft={clearDraftConfig}
       onBack={handleBack}
       backLabel={t("common.back", "Back")}
+      onSkip={isOptionalStage ? goNext : undefined}
+      skipLabel={t("common.wizard.skip", "Skip")}
       onPrimary={isPreview ? handleSubmit : goNext}
       primaryLabel={primaryLabel}
       primaryBusy={saving}
-      hydrated={hydrated}
+      hydrated={wizardHydrated}
       saveStatus={
         <DraftSaveStatus hydrated={hydrated} lastSavedAt={lastSavedAt} />
       }

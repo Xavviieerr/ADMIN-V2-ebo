@@ -20,6 +20,7 @@ export type CreateWizardProps<TStage extends string> = {
   navLabel: string;
   banner?: WizardBannerContent;
   heading: string;
+  optional?: boolean;
   hint?: string;
   errorMessage?: string | null;
   onDismissError?: () => void;
@@ -27,6 +28,8 @@ export type CreateWizardProps<TStage extends string> = {
   clearDraft?: WizardClearDraftConfig;
   onBack?: () => void;
   backLabel: string;
+  onSkip?: () => void;
+  skipLabel?: string;
   onPrimary: () => void;
   primaryLabel: string;
   primaryBusy?: boolean;
@@ -43,6 +46,7 @@ export default function CreateWizard<TStage extends string>({
   navLabel,
   banner,
   heading,
+  optional = false,
   hint,
   errorMessage,
   onDismissError,
@@ -50,6 +54,8 @@ export default function CreateWizard<TStage extends string>({
   clearDraft,
   onBack,
   backLabel,
+  onSkip,
+  skipLabel,
   onPrimary,
   primaryLabel,
   primaryBusy = false,
@@ -73,14 +79,22 @@ export default function CreateWizard<TStage extends string>({
               activeStage={activeStage}
               stepHref={stepHref}
               ariaLabel={navLabel}
+              hydrated={hydrated}
             />
           </aside>
 
           <section className="flex min-w-0 flex-1 flex-col gap-4">
             <header className="min-w-0">
-              <h1 className="break-words text-xl font-semibold text-white md:text-2xl">
-                {heading}
-              </h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="break-words text-xl font-semibold text-white md:text-2xl">
+                  {heading}
+                </h1>
+                {optional && (
+                  <span className="rounded-full border border-white/15 bg-white/[0.06] px-2 py-0.5 text-xs font-medium text-gray-300">
+                    {t("common.wizard.optional", "Optional")}
+                  </span>
+                )}
+              </div>
               {hint && (
                 <p className="mt-1 break-words text-sm text-gray-400">{hint}</p>
               )}
@@ -121,6 +135,9 @@ export default function CreateWizard<TStage extends string>({
               backLabel={backLabel}
               clearDraft={clearDraft}
               actionsDisabled={!hydrated || primaryBusy}
+              onSkip={onSkip}
+              skipLabel={skipLabel}
+              skipDisabled={primaryDisabled}
               primaryLabel={primaryLabel}
               onPrimary={onPrimary}
               primaryBusy={primaryBusy}

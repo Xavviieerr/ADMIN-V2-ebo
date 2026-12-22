@@ -2,6 +2,7 @@ import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   act,
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -50,6 +51,7 @@ describe("FloatingKeyboardWidget with a controlled textarea in a modal", () => {
   });
 
   afterEach(() => {
+    cleanup();
     document.body.innerHTML = "";
   });
 

@@ -7,13 +7,14 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useGetAdminUsersQuery } from "@/slice/requestSlice";
 import type { UserStats } from "@/features/users/types";
-import { STATUS_BAR_COLORS, STATUS_TEXT_COLORS } from "../constants";
+import { STATUS_CHART_COLORS } from "../constants";
 import { deriveAccountStatusCounts } from "../utils/dashboard";
 import {
   CardEmptyState,
   DashboardCard,
   cardLinkClass,
 } from "./dashboard-card";
+import { BreakdownPieChart } from "./breakdowns/breakdown-pie-chart";
 
 const AccountsOverview = ({ stats }: { stats: UserStats | null }) => {
   const { locale } = useLocale();
@@ -33,26 +34,27 @@ const AccountsOverview = ({ stats }: { stats: UserStats | null }) => {
           key: "pending",
           label: t("common.pending", "Pending"),
           value: counts.pending,
-          bar: STATUS_BAR_COLORS.pending,
-          text: STATUS_TEXT_COLORS.pending,
+          color: STATUS_CHART_COLORS.pending,
         },
         {
           key: "active",
           label: t("common.active", "Active"),
           value: counts.active,
-          bar: STATUS_BAR_COLORS.active,
-          text: STATUS_TEXT_COLORS.active,
+          color: STATUS_CHART_COLORS.active,
         },
         {
           key: "rejected",
           label: t("common.rejected", "Rejected"),
           value: counts.rejected,
-          bar: STATUS_BAR_COLORS.rejected,
-          text: STATUS_TEXT_COLORS.rejected,
+          color: STATUS_CHART_COLORS.rejected,
         },
       ]
     : [];
   const hasData = !!stats || !!counts;
+  const emptyLabel = t(
+    "home.noAccountData",
+    "Account breakdown data is not available yet.",
+  );
 
   return (
     <DashboardCard
@@ -71,51 +73,17 @@ const AccountsOverview = ({ stats }: { stats: UserStats | null }) => {
             {t("common.loading", "Loading...")}
           </p>
         ) : statusRows.length > 0 ? (
-          <ul className="space-y-3">
-            {statusRows.map((row) => {
-              const width = statusTotal
-                ? Math.max(
-                    row.value > 0 ? 4 : 0,
-                    (row.value / statusTotal) * 100,
-                  )
-                : 0;
-
-              return (
-                <li key={row.key} className="min-w-0">
-                  <div className="flex items-center justify-between gap-3 text-xs">
-                    <span className="truncate text-gray-txt-50">
-                      {row.label}
-                    </span>
-                    <span className={`shrink-0 tabular-nums ${row.text}`}>
-                      {row.value.toLocaleString()}
-                    </span>
-                  </div>
-                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-gray-txt-100/70">
-                    <div
-                      className={`h-full rounded-full ${row.bar}`}
-                      style={{ width: `${width}%` }}
-                    />
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          <BreakdownPieChart
+            slices={statusRows}
+            total={statusTotal}
+            totalCaption={t("home.accountsByStatusTotalCaption", "accounts")}
+            emptyLabel={emptyLabel}
+          />
         ) : (
-          <p className="text-xs text-gray-txt-50/70">
-            {t(
-              "home.noAccountData",
-              "Account breakdown data is not available yet.",
-            )}
-          </p>
+          <p className="text-xs text-gray-txt-50/70">{emptyLabel}</p>
         )
       ) : (
-        <CardEmptyState
-          message={t(
-            "home.noAccountData",
-            "Account breakdown data is not available yet.",
-          )}
-          icon={<Users size={28} />}
-        />
+        <CardEmptyState message={emptyLabel} icon={<Users size={28} />} />
       )}
     </DashboardCard>
   );

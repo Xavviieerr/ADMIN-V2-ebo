@@ -64,6 +64,15 @@ export const STATUS_RING_COLORS = {
   suspended: "text-slate-400/70",
 } as const;
 
+/** Chart fills matching the status bar colors, including their 70% alpha. */
+export const STATUS_CHART_COLORS = {
+  approved: "#10b981b3",
+  active: "#10b981b3",
+  pending: "#fbbf24b3",
+  rejected: "#f43f5eb3",
+  suspended: "#94a3b8b3",
+} as const;
+
 export type ModerationTypeConfig = {
   key: ModerationType;
   labelKey: string;

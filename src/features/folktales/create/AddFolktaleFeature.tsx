@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -8,6 +8,9 @@ import { useTranslation } from "@/hooks/useTranslation";
 import {
   CreateWizard,
   DraftSaveStatus,
+  getSequentialStageAccess,
+  getStagePresentationState,
+  useSequentialStageProgress,
   type DraftRecoveryProps,
   type WizardClearDraftConfig,
   type WizardStep,
@@ -15,6 +18,7 @@ import {
 import { FOLKTALES_LIST_PATH } from "../model/constants";
 import type { ProvinceOption } from "@/features/shared/utils/provinces";
 import AddFolktaleProvider, { useAddFolktaleDraft } from "./context";
+import { FOLKTALE_DRAFT_MODULE } from "./draft";
 import DetailsStage from "./details-stage";
 import StoryStage from "./story-stage";
 import MediaStage from "./media-stage";
@@ -29,17 +33,11 @@ import {
   type FolktaleStage,
 } from "./stage-nav";
 import {
-  charactersStageState,
   collectStageIssues,
-  detailsStageState,
-  glossaryStageState,
-  illustrationsStageState,
+  hasStageInput,
+  isStageReady,
   issuesByStage,
-  mediaStageState,
-  storyStageState,
-  type StageState,
 } from "./stage-status";
-import { isFolktaleDraftEmpty } from "./draft";
 
 const FOLKTALE_WIZARD_STAGES = FOLKTALE_STAGE_ORDER.filter(
   (item): item is Exclude<FolktaleStage, "overview"> => item !== "overview",
@@ -47,6 +45,13 @@ const FOLKTALE_WIZARD_STAGES = FOLKTALE_STAGE_ORDER.filter(
 
 type FolktaleWizardStage = Exclude<FolktaleStage, "overview">;
 type FolktaleIssueStage = Exclude<FolktaleStage, "overview" | "preview">;
+
+const OPTIONAL_FOLKTALE_STAGES: ReadonlySet<FolktaleWizardStage> = new Set([
+  "illustrations",
+  "media",
+  "characters",
+  "glossary",
+]);
 
 const STAGE_LABEL_FALLBACKS: Record<FolktaleWizardStage, string> = {
   details: "Story identity",
@@ -106,7 +111,7 @@ function CreateFolktaleWizard({
   const { t } = useTranslation(locale);
 
   const requested = toFolktaleStage(stage);
-  const activeStage: FolktaleWizardStage =
+  const requestedWizardStage: FolktaleWizardStage =
     requested === "overview" ? "details" : requested;
 
   const {
@@ -130,8 +135,10 @@ function CreateFolktaleWizard({
     dismissStorageError,
     validateDetails,
     validateStory,
-    validateContent,
     validateMedia,
+    validateIllustrations,
+    validateCharacters,
+    validateGlossary,
     submit,
     clearFormError,
   } = useAddFolktaleDraft();
@@ -143,19 +150,43 @@ function CreateFolktaleWizard({
     glossary,
   );
   const counts = issuesByStage(issues);
+  const isStageValid = useCallback(
+    (item: FolktaleWizardStage) =>
+      isStageReady(item, core, illustrations, characters, glossary),
+    [characters, core, glossary, illustrations],
+  );
+  const {
+    passedStages,
+    attemptedStages,
+    progressHydrated,
+    markStagePassed,
+    markStageFailed,
+    reloadProgress,
+    resetProgress,
+  } = useSequentialStageProgress({
+    stages: FOLKTALE_WIZARD_STAGES,
+    moduleName: FOLKTALE_DRAFT_MODULE,
+    hydrated,
+    hasPendingDraft: Boolean(pendingDraft),
+  });
+  const wizardHydrated = hydrated && progressHydrated;
+  const isStageComplete = useCallback(
+    (item: FolktaleWizardStage) =>
+      passedStages.has(item) && isStageValid(item),
+    [isStageValid, passedStages],
+  );
+  const stageAccess = getSequentialStageAccess(
+    FOLKTALE_WIZARD_STAGES,
+    isStageComplete,
+  );
+  const activeStage = wizardHydrated
+    ? stageAccess.resolve(requestedWizardStage)
+    : requestedWizardStage;
 
-  const stateFor = (item: FolktaleWizardStage): StageState => {
-    if (item === "details") return detailsStageState(core);
-    if (item === "illustrations") return illustrationsStageState(illustrations);
-    if (item === "story") return storyStageState(core, illustrations);
-    if (item === "media") return mediaStageState(core);
-    if (item === "characters") return charactersStageState(characters);
-    if (item === "glossary") return glossaryStageState(glossary);
-    if (issues.length === 0) return "complete";
-    return isFolktaleDraftEmpty({ core, illustrations, characters, glossary })
-      ? "notStarted"
-      : "inProgress";
-  };
+  useEffect(() => {
+    if (!wizardHydrated || activeStage === requestedWizardStage) return;
+    router.replace(folktaleStageHref(activeStage));
+  }, [activeStage, requestedWizardStage, router, wizardHydrated]);
 
   const steps: WizardStep<FolktaleWizardStage>[] = FOLKTALE_WIZARD_STAGES.map(
     (item) => ({
@@ -165,11 +196,25 @@ function CreateFolktaleWizard({
         `folktales.stages.${item}RowHint`,
         STAGE_ROW_HINT_FALLBACKS[item],
       ),
-      state: stateFor(item),
+      state: getStagePresentationState({
+        valid: isStageValid(item),
+        passed: passedStages.has(item),
+        hasInput: hasStageInput(
+          item,
+          core,
+          illustrations,
+          characters,
+          glossary,
+        ),
+        active: item === activeStage,
+        attempted: attemptedStages.has(item),
+        preview: item === "preview",
+      }),
       issueCount:
         item === "preview"
           ? issues.length
           : counts[item as FolktaleIssueStage],
+      locked: wizardHydrated && stageAccess.isLocked(item),
     }),
   );
 
@@ -186,24 +231,32 @@ function CreateFolktaleWizard({
 
   const handleClear = () => {
     clearDraft();
+    resetProgress();
     toast.success(t("folktales.stages.cleared", "Draft cleared"));
     router.replace(folktaleStageHref("overview"));
   };
 
   const handlePrimary = () => {
     if (activeStage === "preview") {
+      if (!isStageValid("preview")) markStageFailed("preview");
       void submit();
       return;
     }
 
     let valid = true;
     if (activeStage === "details") valid = validateDetails();
+    else if (activeStage === "illustrations") valid = validateIllustrations();
     else if (activeStage === "story") valid = validateStory();
     else if (activeStage === "media") valid = validateMedia();
-    else valid = validateContent();
+    else if (activeStage === "characters") valid = validateCharacters();
+    else valid = validateGlossary();
 
-    if (!valid) return;
+    if (!valid) {
+      markStageFailed(activeStage);
+      return;
+    }
 
+    markStagePassed(activeStage);
     persistDraft();
     const next = FOLKTALE_WIZARD_STAGES[activeIndex + 1];
     if (next) router.push(folktaleStageHref(next));
@@ -215,8 +268,14 @@ function CreateFolktaleWizard({
     pendingUpdatedAt: pendingDraft?.updatedAt ?? null,
     restoredDraft,
     storageError,
-    onRestore: acceptPendingDraft,
-    onDiscard: discardPendingDraft,
+    onRestore: () => {
+      reloadProgress();
+      acceptPendingDraft();
+    },
+    onDiscard: () => {
+      if (pendingDraft?.source === "saved") resetProgress();
+      discardPendingDraft();
+    },
     onDismissRestored: dismissRestoredDraft,
     onDismissStorageError: dismissStorageError,
   };
@@ -234,6 +293,7 @@ function CreateFolktaleWizard({
   };
 
   const isPreview = activeStage === "preview";
+  const isOptionalStage = OPTIONAL_FOLKTALE_STAGES.has(activeStage);
   const primaryLabel = isPreview
     ? saving
       ? t("common.saving", "Saving...")
@@ -250,6 +310,7 @@ function CreateFolktaleWizard({
         "Create folktale sections",
       )}
       heading={stageLabel(t, activeStage)}
+      optional={isOptionalStage}
       hint={t(
         `folktales.stages.${activeStage}Hint`,
         STAGE_HINT_FALLBACKS[activeStage],
@@ -260,10 +321,12 @@ function CreateFolktaleWizard({
       clearDraft={clearDraftConfig}
       onBack={handleBack}
       backLabel={t("common.back", "Back")}
+      onSkip={isOptionalStage ? handlePrimary : undefined}
+      skipLabel={t("common.wizard.skip", "Skip")}
       onPrimary={handlePrimary}
       primaryLabel={primaryLabel}
       primaryBusy={saving}
-      hydrated={hydrated}
+      hydrated={wizardHydrated}
       saveStatus={
         <DraftSaveStatus hydrated={hydrated} lastSavedAt={lastSavedAt} />
       }

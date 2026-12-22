@@ -705,7 +705,16 @@
       "discardDraft": "Discard draft",
       "draftRestored": "Restored your saved draft",
       "autosaveHint": "Draft saves automatically on this device",
-      "saveAndNext": "Save & next"
+      "saveAndNext": "Save & next",
+      "skip": "Skip",
+      "optional": "Optional",
+      "stepLocked": "Locked until earlier steps are complete",
+      "stepLoading": "Loading step",
+      "stepIssueCount": "Issues",
+      "stepStateError": "Has errors",
+      "stepStateComplete": "Completed",
+      "stepStateInProgress": "In progress",
+      "stepStateNotStarted": "Not started"
     }
   },
   "figures": {
@@ -1157,6 +1166,7 @@
     "avgActiveDays": "Avg. active days / user",
     "sevenDayRetention": "7-day retention",
     "accountsByStatus": "Accounts by status",
+    "accountsByStatusTotalCaption": "accounts",
     "awaitingReview": "Awaiting review",
     "awaitingReviewDesc": "Entries waiting for moderation",
     "unspecified": "Unspecified",

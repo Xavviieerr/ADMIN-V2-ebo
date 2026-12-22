@@ -1,14 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { MonitorSmartphone } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
-import { usePermissions } from "@/hooks/usePermissions";
 import type { PlatformRegistration } from "../../types";
 import { BREAKDOWN_CHART_COLORS } from "../../constants";
 import { buildPlatformBreakdown } from "../../utils/breakdowns";
-import { cardLinkClass } from "../dashboard-card";
 import { BreakdownCard } from "./breakdown-card";
 import { BreakdownPieChart } from "./breakdown-pie-chart";
 
@@ -32,7 +29,6 @@ export default function PlatformRegistrationsCard({
 }) {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
-  const { hasPermission } = usePermissions();
   const breakdown = buildPlatformBreakdown(data);
 
   const slices =
@@ -47,18 +43,8 @@ export default function PlatformRegistrationsCard({
   return (
     <BreakdownCard
       title={t("home.registrationByPlatform", "Registration by platform")}
-      action={
-        hasPermission("view_user") ? (
-          <Link href="/users" className={cardLinkClass}>
-            {t("home.viewUsers", "View users")}
-          </Link>
-        ) : undefined
-      }
       breakdown={breakdown ? { total: breakdown.total } : null}
-      totalCaption={t(
-        "home.registrationByPlatformTotalCaption",
-        "registered users",
-      )}
+      showTotal={false}
       emptyMessage={t(
         "home.noRegistrationByPlatformData",
         "Platform registration data is not available yet.",
@@ -68,6 +54,10 @@ export default function PlatformRegistrationsCard({
       <BreakdownPieChart
         slices={slices}
         total={breakdown?.total ?? 0}
+        totalCaption={t(
+          "home.registrationByPlatformTotalCaption",
+          "registered users",
+        )}
         emptyLabel={t(
           "home.noPlatformRegistrations",
           "No platform registrations yet.",

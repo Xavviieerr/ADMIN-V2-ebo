@@ -1,4 +1,8 @@
-export type WizardStepState = "notStarted" | "inProgress" | "complete";
+export type WizardStepState =
+  | "notStarted"
+  | "inProgress"
+  | "complete"
+  | "error";
 
 export type WizardStep<TStage extends string> = {
   stage: TStage;
@@ -6,6 +10,7 @@ export type WizardStep<TStage extends string> = {
   description?: string;
   state?: WizardStepState;
   issueCount?: number;
+  locked?: boolean;
 };
 
 export type WizardBannerContent = {

@@ -14,6 +14,7 @@ import {
   validateIllustration,
   validateStoryBody,
 } from "../model/validation";
+import { isFolktaleDraftEmpty } from "./draft";
 import type { FolktaleStage } from "./stage-nav";
 
 export type StageState = "notStarted" | "inProgress" | "complete";
@@ -28,6 +29,41 @@ export function stageStateLabelKey(state: StageState): string {
   if (state === "complete") return "folktales.stages.complete";
   if (state === "inProgress") return "folktales.stages.inProgress";
   return "folktales.stages.notStarted";
+}
+
+function hasAnyNonEmpty(values: string[]): boolean {
+  return values.some((value) => value.trim() !== "");
+}
+
+/**
+ * A newly added illustration row has an auto-generated anchor key but no user
+ * content yet. It should be ignored everywhere until the admin fills it in.
+ */
+export function isIllustrationDraftTouched(item: IllustrationDraft): boolean {
+  return hasAnyNonEmpty([
+    item.imageUrl,
+    item.altText,
+    item.caption,
+    item.illustrator,
+  ]);
+}
+
+export function isCharacterDraftTouched(item: CharacterDraft): boolean {
+  return hasAnyNonEmpty([
+    item.name,
+    item.localName,
+    item.role,
+    item.description,
+    item.image,
+  ]);
+}
+
+export function isGlossaryDraftTouched(item: GlossaryDraft): boolean {
+  return hasAnyNonEmpty([
+    item.term,
+    item.pronunciation,
+    item.linkedWordId,
+  ]);
 }
 
 export function detailsStageState(core: FolktaleCoreDraft): StageState {
@@ -55,32 +91,24 @@ export function storyStageState(
   core: FolktaleCoreDraft,
   illustrations: IllustrationDraft[] = [],
 ): StageState {
+  const usedIllustrations = illustrations.filter(isIllustrationDraftTouched);
   const bodyError = validateStoryBody(core.body);
   const issues = findAnchorIssues(
     core.body,
-    illustrations.map((item) => item.anchorKey),
+    usedIllustrations.map((item) => item.anchorKey),
   );
   if (!bodyError && !hasAnchorIssues(issues)) return "complete";
 
   const hasAny =
     core.body.trim() !== "" ||
     core.moral.trim() !== "" ||
-    illustrations.length > 0;
+    usedIllustrations.length > 0;
   return hasAny ? "inProgress" : "notStarted";
 }
 
+// Media is optional, so a valid empty step is completed and never blocks the
+// next stage.
 export function mediaStageState(core: FolktaleCoreDraft): StageState {
-  const hasAny =
-    core.coverImage.trim() !== "" ||
-    core.tags.length > 0 ||
-    core.audioUrl.trim() !== "" ||
-    core.narratorName.trim() !== "" ||
-    core.narratorBio.trim() !== "" ||
-    core.narratorImage.trim() !== "" ||
-    core.storytellerName.trim() !== "" ||
-    core.storytellerBio.trim() !== "";
-
-  if (!hasAny) return "notStarted";
   return Object.keys(validateFolktaleMedia(core)).length > 0
     ? "inProgress"
     : "complete";
@@ -89,37 +117,26 @@ export function mediaStageState(core: FolktaleCoreDraft): StageState {
 export function illustrationsStageState(
   illustrations: IllustrationDraft[],
 ): StageState {
-  if (illustrations.length === 0) return "notStarted";
-  return illustrations.every((item) => !validateIllustration(item))
+  return illustrations
+    .filter(isIllustrationDraftTouched)
+    .every((item) => !validateIllustration(item))
     ? "complete"
     : "inProgress";
 }
 
 export function charactersStageState(characters: CharacterDraft[]): StageState {
-  if (characters.length === 0) return "notStarted";
   const errors = characters
-    .filter((item) =>
-      [item.name, item.localName, item.role, item.description, item.image].some(
-        (value) => value.trim() !== "",
-      ),
-    )
+    .filter(isCharacterDraftTouched)
     .map((item) => validateCharacter(item.name, item.role));
 
-  if (errors.length === 0) return "notStarted";
   return errors.every((error) => !error) ? "complete" : "inProgress";
 }
 
 export function glossaryStageState(glossary: GlossaryDraft[]): StageState {
-  if (glossary.length === 0) return "notStarted";
   const errors = glossary
-    .filter((item) =>
-      [item.term, item.pronunciation, item.linkedWordId].some(
-        (value) => value.trim() !== "",
-      ),
-    )
+    .filter(isGlossaryDraftTouched)
     .map((item) => validateGlossaryTerm(item));
 
-  if (errors.length === 0) return "notStarted";
   return errors.every((error) => !error) ? "complete" : "inProgress";
 }
 
@@ -150,13 +167,14 @@ export function collectStageIssues(
     if (key) issues.push({ stage: "details", field, messageKey: key });
   });
 
+  const usedIllustrations = illustrations.filter(isIllustrationDraftTouched);
   const bodyError = validateStoryBody(core.body);
   if (bodyError) {
     issues.push({ stage: "story", field: "body", messageKey: bodyError });
   } else {
     const anchorIssues = findAnchorIssues(
       core.body,
-      illustrations.map((item) => item.anchorKey),
+      usedIllustrations.map((item) => item.anchorKey),
     );
     if (anchorIssues.invalid.length > 0) {
       issues.push({
@@ -193,29 +211,108 @@ export function collectStageIssues(
   });
 
   illustrations.forEach((item) => {
+    if (!isIllustrationDraftTouched(item)) return;
     const key = validateIllustration(item);
     if (key) issues.push({ stage: "illustrations", field: item.key, messageKey: key });
   });
 
   characters.forEach((item) => {
-    const touched = [item.name, item.localName, item.role, item.description, item.image].some(
-      (value) => value.trim() !== "",
-    );
-    if (!touched) return;
+    if (!isCharacterDraftTouched(item)) return;
     const key = validateCharacter(item.name, item.role);
     if (key) issues.push({ stage: "characters", field: item.key, messageKey: key });
   });
 
   glossary.forEach((item) => {
-    const touched = [item.term, item.pronunciation, item.linkedWordId].some(
-      (value) => value.trim() !== "",
-    );
-    if (!touched) return;
+    if (!isGlossaryDraftTouched(item)) return;
     const key = validateGlossaryTerm(item);
     if (key) issues.push({ stage: "glossary", field: item.key, messageKey: key });
   });
 
   return issues;
+}
+
+export function stageStateFor(
+  stage: FolktaleStage,
+  core: FolktaleCoreDraft,
+  illustrations: IllustrationDraft[],
+  characters: CharacterDraft[],
+  glossary: GlossaryDraft[],
+): StageState {
+  if (stage === "details") return detailsStageState(core);
+  if (stage === "illustrations") return illustrationsStageState(illustrations);
+  if (stage === "story") return storyStageState(core, illustrations);
+  if (stage === "media") return mediaStageState(core);
+  if (stage === "characters") return charactersStageState(characters);
+  if (stage === "glossary") return glossaryStageState(glossary);
+  if (
+    collectStageIssues(core, illustrations, characters, glossary).length === 0
+  ) {
+    return "complete";
+  }
+  return isFolktaleDraftEmpty({ core, illustrations, characters, glossary })
+    ? "notStarted"
+    : "inProgress";
+}
+
+/** A stage unlocks the next one once it is valid and complete. */
+export function isStageReady(
+  stage: Exclude<FolktaleStage, "overview">,
+  core: FolktaleCoreDraft,
+  illustrations: IllustrationDraft[],
+  characters: CharacterDraft[],
+  glossary: GlossaryDraft[],
+): boolean {
+  return (
+    stageStateFor(stage, core, illustrations, characters, glossary) ===
+    "complete"
+  );
+}
+
+function hasMediaInput(core: FolktaleCoreDraft): boolean {
+  return (
+    core.coverImage.trim() !== "" ||
+    core.tags.some((tag) => tag.trim() !== "") ||
+    core.audioUrl.trim() !== "" ||
+    core.audioDurationSeconds.trim() !== "" ||
+    core.narratorName.trim() !== "" ||
+    core.narratorBio.trim() !== "" ||
+    core.narratorImage.trim() !== "" ||
+    core.storytellerName.trim() !== "" ||
+    core.storytellerBio.trim() !== ""
+  );
+}
+
+/** Whether a stage contains user input. Blank added rows do not count. */
+export function hasStageInput(
+  stage: FolktaleStage,
+  core: FolktaleCoreDraft,
+  illustrations: IllustrationDraft[],
+  characters: CharacterDraft[],
+  glossary: GlossaryDraft[],
+): boolean {
+  if (stage === "details") {
+    return (
+      core.title.trim() !== "" ||
+      core.localTitle.trim() !== "" ||
+      core.type !== "" ||
+      core.summary.trim() !== "" ||
+      core.region.trim() !== "" ||
+      core.collectedYear.trim() !== "" ||
+      core.sourceNote.trim() !== ""
+    );
+  }
+  if (stage === "illustrations") {
+    return illustrations.some(isIllustrationDraftTouched);
+  }
+  if (stage === "story") {
+    return core.body.trim() !== "" || core.moral.trim() !== "";
+  }
+  if (stage === "media") return hasMediaInput(core);
+  if (stage === "characters") {
+    return characters.some(isCharacterDraftTouched);
+  }
+  if (stage === "glossary") return glossary.some(isGlossaryDraftTouched);
+  return false;
 }
 
 export function issuesByStage(issues: StageIssue[]): Record<IssueStage, number> {

@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -8,12 +8,16 @@ import { useTranslation } from "@/hooks/useTranslation";
 import {
   CreateWizard,
   DraftSaveStatus,
+  getSequentialStageAccess,
+  getStagePresentationState,
+  useSequentialStageProgress,
   type DraftRecoveryProps,
   type WizardClearDraftConfig,
   type WizardStep,
 } from "@/features/shared/wizard";
 import { CUSTOMS_LIST_PATH } from "../model/constants";
 import AddCustomProvider, { useAddCustomDraft } from "./context";
+import { CUSTOM_DRAFT_MODULE } from "./draft";
 import BasicDetailsStage from "./basic-details-stage";
 import MediaStage from "./media-stage";
 import SectionsStage from "./sections-stage";
@@ -25,14 +29,11 @@ import {
   type CustomStage,
 } from "./stage-nav";
 import {
-  basicStageState,
   collectCustomIssues,
   customIssuesByStage,
-  mediaStageState,
-  previewStageState,
-  sectionsStageState,
+  hasStageInput,
+  isStageReady,
   type CustomIssueStage,
-  type StageState,
 } from "./stage-status";
 
 const CUSTOM_WIZARD_STAGES = CUSTOM_STAGE_ORDER.filter(
@@ -40,6 +41,10 @@ const CUSTOM_WIZARD_STAGES = CUSTOM_STAGE_ORDER.filter(
 );
 
 type CustomWizardStage = Exclude<CustomStage, "overview">;
+
+const OPTIONAL_CUSTOM_STAGES: ReadonlySet<CustomWizardStage> = new Set([
+  "media",
+]);
 
 const STAGE_LABEL_FALLBACKS: Record<CustomWizardStage, string> = {
   basicDetails: "Basic Details",
@@ -78,7 +83,7 @@ function CreateCustomWizard({ stage }: { stage?: string }) {
   const { t } = useTranslation(locale);
 
   const requested = toCustomStage(stage);
-  const activeStage: CustomWizardStage =
+  const requestedWizardStage: CustomWizardStage =
     requested === "overview" ? "basicDetails" : requested;
 
   const {
@@ -105,13 +110,42 @@ function CreateCustomWizard({ stage }: { stage?: string }) {
 
   const issues = collectCustomIssues(core, sections);
   const counts = customIssuesByStage(issues);
+  const isStageValid = useCallback(
+    (item: CustomWizardStage) => isStageReady(item, core, sections),
+    [core, sections],
+  );
+  const {
+    passedStages,
+    attemptedStages,
+    progressHydrated,
+    markStagePassed,
+    markStageFailed,
+    reloadProgress,
+    resetProgress,
+  } = useSequentialStageProgress({
+    stages: CUSTOM_WIZARD_STAGES,
+    moduleName: CUSTOM_DRAFT_MODULE,
+    hydrated,
+    hasPendingDraft: Boolean(pendingDraft),
+  });
+  const wizardHydrated = hydrated && progressHydrated;
+  const isStageComplete = useCallback(
+    (item: CustomWizardStage) =>
+      passedStages.has(item) && isStageValid(item),
+    [isStageValid, passedStages],
+  );
+  const stageAccess = getSequentialStageAccess(
+    CUSTOM_WIZARD_STAGES,
+    isStageComplete,
+  );
+  const activeStage = wizardHydrated
+    ? stageAccess.resolve(requestedWizardStage)
+    : requestedWizardStage;
 
-  const stateFor = (item: CustomWizardStage): StageState => {
-    if (item === "basicDetails") return basicStageState(core);
-    if (item === "media") return mediaStageState(core);
-    if (item === "sections") return sectionsStageState(sections);
-    return previewStageState(core, sections);
-  };
+  useEffect(() => {
+    if (!wizardHydrated || activeStage === requestedWizardStage) return;
+    router.replace(customStageHref(activeStage));
+  }, [activeStage, requestedWizardStage, router, wizardHydrated]);
 
   const steps: WizardStep<CustomWizardStage>[] = CUSTOM_WIZARD_STAGES.map(
     (item) => ({
@@ -121,9 +155,17 @@ function CreateCustomWizard({ stage }: { stage?: string }) {
         `customs.stages.${item}RowHint`,
         STAGE_ROW_HINT_FALLBACKS[item],
       ),
-      state: stateFor(item),
+      state: getStagePresentationState({
+        valid: isStageValid(item),
+        passed: passedStages.has(item),
+        hasInput: hasStageInput(item, core, sections),
+        active: item === activeStage,
+        attempted: attemptedStages.has(item),
+        preview: item === "preview",
+      }),
       issueCount:
         item === "preview" ? issues.length : counts[item as CustomIssueStage],
+      locked: wizardHydrated && stageAccess.isLocked(item),
     }),
   );
 
@@ -140,19 +182,28 @@ function CreateCustomWizard({ stage }: { stage?: string }) {
 
   const handleClear = () => {
     clearDraft();
+    resetProgress();
     toast.success(t("customs.stages.cleared", "Draft cleared"));
     router.replace(customStageHref("overview"));
   };
 
   const handlePrimary = () => {
     if (activeStage === "preview") {
+      if (!isStageValid("preview")) markStageFailed("preview");
       void submit();
       return;
     }
 
-    if (activeStage === "basicDetails" && !validateBasic()) return;
-    if (activeStage === "sections" && !validateSections()) return;
+    let valid = true;
+    if (activeStage === "basicDetails") valid = validateBasic();
+    else if (activeStage === "sections") valid = validateSections();
 
+    if (!valid) {
+      markStageFailed(activeStage);
+      return;
+    }
+
+    markStagePassed(activeStage);
     persistDraft();
     const next = CUSTOM_WIZARD_STAGES[activeIndex + 1];
     if (next) router.push(customStageHref(next));
@@ -164,8 +215,14 @@ function CreateCustomWizard({ stage }: { stage?: string }) {
     pendingUpdatedAt: pendingDraft?.updatedAt ?? null,
     restoredDraft,
     storageError,
-    onRestore: acceptPendingDraft,
-    onDiscard: discardPendingDraft,
+    onRestore: () => {
+      reloadProgress();
+      acceptPendingDraft();
+    },
+    onDiscard: () => {
+      if (pendingDraft?.source === "saved") resetProgress();
+      discardPendingDraft();
+    },
     onDismissRestored: dismissRestoredDraft,
     onDismissStorageError: dismissStorageError,
   };
@@ -183,6 +240,7 @@ function CreateCustomWizard({ stage }: { stage?: string }) {
   };
 
   const isPreview = activeStage === "preview";
+  const isOptionalStage = OPTIONAL_CUSTOM_STAGES.has(activeStage);
   const primaryLabel = isPreview
     ? saving
       ? t("common.saving", "Saving...")
@@ -196,6 +254,7 @@ function CreateCustomWizard({ stage }: { stage?: string }) {
       stepHref={customStageHref}
       navLabel={t("customs.stages.navigatorLabel", "Create custom sections")}
       heading={stageLabel(t, activeStage)}
+      optional={isOptionalStage}
       hint={t(
         `customs.stages.${activeStage}Hint`,
         STAGE_HINT_FALLBACKS[activeStage],
@@ -206,10 +265,12 @@ function CreateCustomWizard({ stage }: { stage?: string }) {
       clearDraft={clearDraftConfig}
       onBack={handleBack}
       backLabel={t("common.back", "Back")}
+      onSkip={isOptionalStage ? handlePrimary : undefined}
+      skipLabel={t("common.wizard.skip", "Skip")}
       onPrimary={handlePrimary}
       primaryLabel={primaryLabel}
       primaryBusy={saving}
-      hydrated={hydrated}
+      hydrated={wizardHydrated}
       saveStatus={
         <DraftSaveStatus hydrated={hydrated} lastSavedAt={lastSavedAt} />
       }

@@ -11,6 +11,9 @@ export default function WizardFooter({
   backDisabled = false,
   clearDraft,
   actionsDisabled = false,
+  onSkip,
+  skipLabel,
+  skipDisabled = false,
   primaryLabel,
   onPrimary,
   primaryBusy = false,
@@ -22,6 +25,9 @@ export default function WizardFooter({
   backDisabled?: boolean;
   clearDraft?: WizardClearDraftConfig;
   actionsDisabled?: boolean;
+  onSkip?: () => void;
+  skipLabel?: string;
+  skipDisabled?: boolean;
   primaryLabel: string;
   onPrimary: () => void;
   primaryBusy?: boolean;
@@ -57,19 +63,31 @@ export default function WizardFooter({
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={onPrimary}
-          disabled={primaryBusy || primaryDisabled}
-          className="primary-btn flex min-w-[160px] items-center justify-center gap-2 max-md:w-full disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {primaryBusy ? (
-            <Loader className="h-4 w-4 animate-spin" />
-          ) : (
-            <ArrowRight className="h-4 w-4" />
+        <div className="flex flex-col gap-2 max-md:w-full sm:flex-row sm:items-center">
+          {onSkip && (
+            <button
+              type="button"
+              onClick={onSkip}
+              disabled={actionsDisabled || skipDisabled}
+              className="secondary-btn !py-2 !text-sm max-md:w-full disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {skipLabel ?? "Skip"}
+            </button>
           )}
-          {primaryLabel}
-        </button>
+          <button
+            type="button"
+            onClick={onPrimary}
+            disabled={primaryBusy || primaryDisabled}
+            className="primary-btn flex min-w-[160px] items-center justify-center gap-2 max-md:w-full disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {primaryBusy ? (
+              <Loader className="h-4 w-4 animate-spin" />
+            ) : (
+              <ArrowRight className="h-4 w-4" />
+            )}
+            {primaryLabel}
+          </button>
+        </div>
       </div>
     </div>
   );

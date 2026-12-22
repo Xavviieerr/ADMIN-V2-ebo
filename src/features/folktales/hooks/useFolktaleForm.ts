@@ -42,6 +42,9 @@ import {
 } from "../model/validation";
 import {
   collectStageIssues,
+  isCharacterDraftTouched,
+  isGlossaryDraftTouched,
+  isIllustrationDraftTouched,
   type IssueStage,
 } from "../create/stage-status";
 import {
@@ -69,7 +72,9 @@ function storyIssueKey(
   if (bodyError) return bodyError;
   const issues = findAnchorIssues(
     core.body,
-    illustrations.map((item) => item.anchorKey),
+    illustrations
+      .filter(isIllustrationDraftTouched)
+      .map((item) => item.anchorKey),
   );
   return hasAnchorIssues(issues) ? firstAnchorIssueKey(issues) : undefined;
 }
@@ -102,10 +107,6 @@ const EMPTY_ERRORS: FolktaleFormErrors = {
   form: "",
 };
 
-function hasAnyValue(values: string[]): boolean {
-  return values.some((value) => value.trim() !== "");
-}
-
 function validateDraft(
   core: FolktaleCoreDraft,
   illustrations: IllustrationDraft[],
@@ -117,39 +118,21 @@ function validateDraft(
 
   const illustrationErrors: Record<string, string> = {};
   illustrations.forEach((item) => {
-    const touched = hasAnyValue([
-      item.imageUrl,
-      item.altText,
-      item.caption,
-      item.illustrator,
-    ]);
-    if (!touched) return;
+    if (!isIllustrationDraftTouched(item)) return;
     const error = validateIllustration(item);
     if (error) illustrationErrors[item.key] = error;
   });
 
   const characterErrors: Record<string, string> = {};
   characters.forEach((item) => {
-    const touched = hasAnyValue([
-      item.name,
-      item.localName,
-      item.role,
-      item.description,
-      item.image,
-    ]);
-    if (!touched) return;
+    if (!isCharacterDraftTouched(item)) return;
     const error = validateCharacter(item.name, item.role);
     if (error) characterErrors[item.key] = error;
   });
 
   const glossaryErrors: Record<string, string> = {};
   glossary.forEach((item) => {
-    const touched = hasAnyValue([
-      item.term,
-      item.pronunciation,
-      item.linkedWordId,
-    ]);
-    if (!touched) return;
+    if (!isGlossaryDraftTouched(item)) return;
     const error = validateGlossaryTerm(item);
     if (error) glossaryErrors[item.key] = error;
   });
@@ -297,20 +280,53 @@ export function useCreateFolktaleForm() {
     return true;
   };
 
-  const validateContent = () => {
-    const next = validateDraft(core, illustrations, characters, glossary);
-    setErrors((current) => ({
-      ...current,
-      illustrations: next.illustrations,
-      characters: next.characters,
-      glossary: next.glossary,
-    }));
-    const first = firstErrorKey({
-      ...EMPTY_ERRORS,
-      illustrations: next.illustrations,
-      characters: next.characters,
-      glossary: next.glossary,
+  const validateIllustrations = () => {
+    const next: Record<string, string> = {};
+    illustrations.forEach((item) => {
+      if (!isIllustrationDraftTouched(item)) return;
+      const error = validateIllustration(item);
+      if (error) next[item.key] = error;
     });
+    setErrors((current) => ({ ...current, illustrations: next }));
+    const first = Object.values(next).find(Boolean);
+    if (first) {
+      const message = translate(first);
+      setFormError(message);
+      toast.error(message);
+      return false;
+    }
+    setFormError("");
+    return true;
+  };
+
+  const validateCharacters = () => {
+    const next: Record<string, string> = {};
+    characters.forEach((item) => {
+      if (!isCharacterDraftTouched(item)) return;
+      const error = validateCharacter(item.name, item.role);
+      if (error) next[item.key] = error;
+    });
+    setErrors((current) => ({ ...current, characters: next }));
+    const first = Object.values(next).find(Boolean);
+    if (first) {
+      const message = translate(first);
+      setFormError(message);
+      toast.error(message);
+      return false;
+    }
+    setFormError("");
+    return true;
+  };
+
+  const validateGlossary = () => {
+    const next: Record<string, string> = {};
+    glossary.forEach((item) => {
+      if (!isGlossaryDraftTouched(item)) return;
+      const error = validateGlossaryTerm(item);
+      if (error) next[item.key] = error;
+    });
+    setErrors((current) => ({ ...current, glossary: next }));
+    const first = Object.values(next).find(Boolean);
     if (first) {
       const message = translate(first);
       setFormError(message);
@@ -437,8 +453,10 @@ export function useCreateFolktaleForm() {
     patchCore,
     validateDetails,
     validateStory,
-    validateContent,
     validateMedia,
+    validateIllustrations,
+    validateCharacters,
+    validateGlossary,
     resetDraft,
     clearDraft: resetDraft,
     addIllustration,

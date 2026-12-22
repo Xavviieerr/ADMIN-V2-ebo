@@ -7,6 +7,7 @@ import {
   validateEntry,
   validateSectionTitle,
 } from "../model/validation";
+import type { CustomStage } from "./stage-nav";
 
 export type StageState = "notStarted" | "inProgress" | "complete";
 
@@ -43,13 +44,10 @@ export function basicStageState(core: CustomCoreDraft): StageState {
   return hasAny ? "inProgress" : "notStarted";
 }
 
-export function mediaStageState(core: CustomCoreDraft): StageState {
-  const hasAny =
-    core.coverImage.trim() !== "" ||
-    core.images.length > 0 ||
-    core.tags.length > 0;
-
-  return hasAny ? "complete" : "notStarted";
+// Media is optional, so an empty step counts as completed and never blocks
+// the sections stage.
+export function mediaStageState(): StageState {
+  return "complete";
 }
 
 export function sectionsStageState(sections: CustomSectionDraft[]): StageState {
@@ -159,7 +157,78 @@ export function previewStageState(
   if (collectCustomIssues(core, sections).length === 0) return "complete";
   const hasAny =
     basicStageState(core) !== "notStarted" ||
-    mediaStageState(core) !== "notStarted" ||
     sectionsStageState(sections) !== "notStarted";
   return hasAny ? "inProgress" : "notStarted";
+}
+
+export function stageStateFor(
+  stage: Exclude<CustomStage, "overview">,
+  core: CustomCoreDraft,
+  sections: CustomSectionDraft[],
+): StageState {
+  if (stage === "basicDetails") return basicStageState(core);
+  if (stage === "media") return mediaStageState();
+  if (stage === "sections") return sectionsStageState(sections);
+  return previewStageState(core, sections);
+}
+
+/** A stage unlocks the next one once it is valid and complete. */
+export function isStageReady(
+  stage: Exclude<CustomStage, "overview">,
+  core: CustomCoreDraft,
+  sections: CustomSectionDraft[],
+): boolean {
+  return stageStateFor(stage, core, sections) === "complete";
+}
+
+function hasBasicInput(core: CustomCoreDraft): boolean {
+  return (
+    core.title.trim() !== "" ||
+    core.localTitle.trim() !== "" ||
+    core.category !== "" ||
+    core.subCategory !== "" ||
+    core.shortDescription.trim() !== "" ||
+    core.introDescription.trim() !== "" ||
+    core.region.trim() !== "" ||
+    core.season.trim() !== "" ||
+    core.period.trim() !== "" ||
+    core.historicalOrigin.trim() !== "" ||
+    core.isStillPracticed !== "" ||
+    core.modernAdaptation !== ""
+  );
+}
+
+function hasMediaInput(core: CustomCoreDraft): boolean {
+  return (
+    core.coverImage.trim() !== "" ||
+    core.images.some((image) => image.trim() !== "") ||
+    core.tags.some((tag) => tag.trim() !== "") ||
+    core.videoUrls.some((url) => url.trim() !== "")
+  );
+}
+
+function hasSectionsInput(sections: CustomSectionDraft[]): boolean {
+  return sections.some(
+    (section) =>
+      section.title.trim() !== "" ||
+      section.overview.trim() !== "" ||
+      section.entries.some(
+        (entry) =>
+          entry.title.trim() !== "" ||
+          entry.content.trim() !== "" ||
+          entry.photos.some((photo) => photo.trim() !== ""),
+      ),
+  );
+}
+
+/** Whether a stage contains user input. Default blank sections do not count. */
+export function hasStageInput(
+  stage: Exclude<CustomStage, "overview">,
+  core: CustomCoreDraft,
+  sections: CustomSectionDraft[],
+): boolean {
+  if (stage === "basicDetails") return hasBasicInput(core);
+  if (stage === "media") return hasMediaInput(core);
+  if (stage === "sections") return hasSectionsInput(sections);
+  return hasBasicInput(core) || hasMediaInput(core) || hasSectionsInput(sections);
 }

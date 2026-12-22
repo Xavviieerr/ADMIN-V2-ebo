@@ -206,6 +206,9 @@ export type ContentHealth = {
   names?: HealthSection;
   dictionaryHealth?: HealthSection;
   dictionary?: HealthSection;
+  expressionHealth?: HealthSection;
+  expressionsHealth?: HealthSection;
+  expressions?: HealthSection;
   placeHealth?: HealthSection;
   placesHealth?: HealthSection;
   places?: HealthSection;

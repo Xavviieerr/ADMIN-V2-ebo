@@ -12,6 +12,7 @@ import {
   removeIllustrationAnchor,
 } from "../model/validation";
 import type { FolktaleCoreDraft, IllustrationDraft } from "../model/payload";
+import { isIllustrationDraftTouched } from "../create/stage-status";
 import FormFieldError from "./FormFieldError";
 
 /**
@@ -38,11 +39,12 @@ const FolktaleStoryFields = ({
   const bodyRef = useRef<HTMLTextAreaElement>(null);
 
   const anchors = extractAnchors(core.body);
+  const activeIllustrations = illustrations.filter(isIllustrationDraftTouched);
   const issues = findAnchorIssues(
     core.body,
-    illustrations.map((item) => item.anchorKey),
+    activeIllustrations.map((item) => item.anchorKey),
   );
-  const placedCount = illustrations.filter((item) =>
+  const placedCount = activeIllustrations.filter((item) =>
     anchors.includes(item.anchorKey),
   ).length;
   const orphanMarkers = Array.from(new Set(issues.missingInIllustrations));
@@ -104,11 +106,11 @@ const FolktaleStoryFields = ({
               "{placed} of {total} placed in the story",
             )
               .replace("{placed}", String(placedCount))
-              .replace("{total}", String(illustrations.length))}
+              .replace("{total}", String(activeIllustrations.length))}
           </span>
         </div>
 
-        {illustrations.length === 0 ? (
+        {activeIllustrations.length === 0 ? (
           <p className="mt-3 text-xs text-gray-400">
             {t(
               "folktales.form.illustrationPickerEmpty",
@@ -117,7 +119,7 @@ const FolktaleStoryFields = ({
           </p>
         ) : (
           <ul className="mt-3 flex flex-col gap-2">
-            {illustrations.map((item, index) => {
+            {activeIllustrations.map((item, index) => {
               const placed = anchors.includes(item.anchorKey);
               return (
                 <li
@@ -172,7 +174,8 @@ const FolktaleStoryFields = ({
           </ul>
         )}
 
-        {illustrations.length > 0 && placedCount < illustrations.length && (
+        {activeIllustrations.length > 0 &&
+          placedCount < activeIllustrations.length && (
           <p className="mt-3 flex items-start gap-1 text-xs text-amber-300">
             <Check size={13} className="mt-0.5 shrink-0" />
             {t(

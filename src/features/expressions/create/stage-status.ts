@@ -112,24 +112,23 @@ export function detailsStageState(values: ExpressionFormValues): StageState {
   return hasAnyDetailsInput(values) ? "inProgress" : "notStarted";
 }
 
-export function themesStageState(values: ExpressionFormValues): StageState {
-  return values.themeIds.length > 0 ? "complete" : "notStarted";
+// Themes are optional, so an empty selection is already a valid, completed
+// step rather than something that blocks the next stage.
+export function themesStageState(_values: ExpressionFormValues): StageState {
+  return "complete";
 }
 
 export function translationsStageState(values: ExpressionFormValues): StageState {
-  if (values.translations.length === 0) return "notStarted";
   const errors = errorsForStage(validateExpressionForm(values, "create"), "translations");
   return Object.keys(errors).length === 0 ? "complete" : "inProgress";
 }
 
 export function wordsStageState(values: ExpressionFormValues): StageState {
-  if (values.words.length === 0) return "notStarted";
   const errors = errorsForStage(validateExpressionForm(values, "create"), "words");
   return Object.keys(errors).length === 0 ? "complete" : "inProgress";
 }
 
 export function examplesStageState(values: ExpressionFormValues): StageState {
-  if (values.examples.length === 0) return "notStarted";
   const errors = errorsForStage(validateExpressionForm(values, "create"), "examples");
   return Object.keys(errors).length === 0 ? "complete" : "inProgress";
 }
@@ -157,6 +156,33 @@ export function stageState(
   if (stage === "examples") return examplesStageState(values);
   if (stage === "preview") return previewStageState(values);
   return "notStarted";
+}
+
+/** A stage unlocks the next one once it is valid and complete. */
+export function isStageReady(
+  stage: ExpressionStage,
+  values: ExpressionFormValues,
+): boolean {
+  return stageState(stage, values) === "complete";
+}
+
+/** Whether the stage contains user input (including rows the user added). */
+export function hasStageInput(
+  stage: ExpressionStage,
+  values: ExpressionFormValues,
+): boolean {
+  if (stage === "details") return hasAnyDetailsInput(values);
+  if (stage === "themes") return values.themeIds.length > 0;
+  if (stage === "translations") return values.translations.length > 0;
+  if (stage === "words") return values.words.length > 0;
+  if (stage === "examples") return values.examples.length > 0;
+  return (
+    hasAnyDetailsInput(values) ||
+    values.themeIds.length > 0 ||
+    values.translations.length > 0 ||
+    values.words.length > 0 ||
+    values.examples.length > 0
+  );
 }
 
 export function overviewContinueStage(values: ExpressionFormValues): ExpressionStage {

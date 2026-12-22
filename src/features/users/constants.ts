@@ -159,6 +159,7 @@ export const ADMIN_PERMISSION_CATEGORIES: PermissionCategory[] = [
   { key: "expression_theme", title: "common.expressionThemeManagement" },
   { key: "class", title: "common.classManagement" },
   { key: "donation", title: "common.donationManagement" },
+  { key: "settings", title: "common.settingsManagement" },
   { key: "admin", title: "common.adminManagement" },
 ];
 

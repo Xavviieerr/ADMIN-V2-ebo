@@ -13,7 +13,7 @@ export default function DictionaryGuidelinesStrip() {
       <span>
         {t(
           "common.dictionary.guidelinesPrompt",
-          "Want to know how your dictionary entries look in Guonopedia?",
+          "Follow these guidelines to ensure consistency and quality across all content.",
         )}
       </span>
       <Link

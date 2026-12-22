@@ -8,12 +8,14 @@ import {
 	ChevronDownIcon,
 	ChevronRightIcon,
 } from "@heroicons/react/24/outline";
-import { Settings, LifeBuoy } from "lucide-react";
+import { Settings, LifeBuoy, LogOut } from "lucide-react";
 import clsx from "clsx";
 import { useState, useEffect } from "react";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocale } from "@/contexts/LocaleContext";
+import { useLogout } from "@/features/auth/hooks/useLogout";
+import { SETTINGS_PERMISSIONS } from "@/types/permissions";
 import Image from "next/image";
 import { navigation } from "../config/navigation";
 
@@ -26,8 +28,10 @@ export default function Sidebar() {
 	const [mobileOpen, setMobileOpen] = useState(false);
 	const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
 	const { hasPermission, isSuperAdmin } = usePermissions();
+	const { logout } = useLogout();
 	const { locale } = useLocale();
 	const { t } = useTranslation(locale);
+	const canViewSettings = hasPermission(SETTINGS_PERMISSIONS.view);
 
 	useEffect(() => {
 		navigation.forEach((item) => {
@@ -242,24 +246,37 @@ export default function Sidebar() {
 						/>
 						{t("sidebar.helpSupport")}
 					</Link>
-					<Link
-						href="/settings"
-						onClick={() => setMobileOpen(false)}
-						className={clsx(
-							"flex items-center gap-3 px-4 py-3 rounded-lg text-base font-medium transition w-full",
-							pathname === "/settings"
-								? "bg-[#ffe6b0] text-black shadow"
-								: "text-[#f5f5f5] hover:bg-[#23232a] hover:text-[#ffe6b0]",
-						)}
-					>
-						<Settings
+					{canViewSettings && (
+						<Link
+							href="/settings"
+							onClick={() => setMobileOpen(false)}
 							className={clsx(
-								"h-6 w-6",
-								pathname === "/settings" ? "text-black" : "text-[#ffe6b0]",
+								"flex items-center gap-3 px-4 py-3 rounded-lg text-base font-medium transition w-full",
+								pathname === "/settings"
+									? "bg-[#ffe6b0] text-black shadow"
+									: "text-[#f5f5f5] hover:bg-[#23232a] hover:text-[#ffe6b0]",
 							)}
-						/>
-						{t("sidebar.settings")}
-					</Link>
+						>
+							<Settings
+								className={clsx(
+									"h-6 w-6",
+									pathname === "/settings" ? "text-black" : "text-[#ffe6b0]",
+								)}
+							/>
+							{t("sidebar.settings")}
+						</Link>
+					)}
+					<button
+						type="button"
+						onClick={() => {
+							setMobileOpen(false);
+							void logout();
+						}}
+						className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-base font-medium text-red-400 transition hover:bg-[#23232a] hover:text-red-300"
+					>
+						<LogOut className="h-6 w-6 shrink-0" />
+						{t("sidebar.logout")}
+					</button>
 				</div>
 			</aside>
 		</>

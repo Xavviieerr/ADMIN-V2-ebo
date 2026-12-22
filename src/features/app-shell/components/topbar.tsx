@@ -2,7 +2,7 @@
 
 import { LocaleSwitcher } from "@/components/i18n/LocaleSwitcher";
 import NotificationBell from "@/features/notifications/components/notification-bell";
-import { ChevronDown, LogOut, Settings, User } from "lucide-react";
+import { ChevronDown, Settings, User } from "lucide-react";
 import {
   useParams,
   usePathname,
@@ -11,9 +11,9 @@ import {
 } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
 import { usePermissions } from "@/hooks/usePermissions";
-import { useLogout } from "@/features/auth/hooks/useLogout";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocale } from "@/contexts/LocaleContext";
+import { SETTINGS_PERMISSIONS } from "@/types/permissions";
 import Image from "next/image";
 
 export default function Topbar() {
@@ -23,10 +23,10 @@ export default function Topbar() {
   const params = useParams();
   const pathname = usePathname();
   const router = useRouter();
-  const { currentUser } = usePermissions();
-  const { logout } = useLogout();
+  const { currentUser, hasPermission } = usePermissions();
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
+  const canViewSettings = hasPermission(SETTINGS_PERMISSIONS.view);
 
   const name = searchParams.get("name");
 
@@ -114,28 +114,19 @@ export default function Topbar() {
                 <User className="w-4 h-4" />
                 {t("sidebar.profile")}
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDropdownOpen(false);
-                  router.push("/settings");
-                }}
-                className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-[#f5f5f5] hover:bg-[#23232a] transition-colors"
-              >
-                <Settings className="w-4 h-4" />
-                {t("sidebar.settings")}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDropdownOpen(false);
-                  logout();
-                }}
-                className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-red-400 hover:bg-[#23232a] transition-colors"
-              >
-                <LogOut className="w-4 h-4" />
-                {t("sidebar.logout")}
-              </button>
+              {canViewSettings && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDropdownOpen(false);
+                    router.push("/settings");
+                  }}
+                  className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-[#f5f5f5] hover:bg-[#23232a] transition-colors"
+                >
+                  <Settings className="w-4 h-4" />
+                  {t("sidebar.settings")}
+                </button>
+              )}
             </div>
           )}
         </div>

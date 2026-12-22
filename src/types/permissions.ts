@@ -67,6 +67,10 @@ export interface Permission {
     delete: "delete_donation",
   } as const;
 
+  export const SETTINGS_PERMISSIONS = {
+    view: "view_settings",
+  } as const;
+
   // Permission mapping configuration
   export const PERMISSION_MAPPING: PermissionMapping = {
     // Dictionary permissions
@@ -406,6 +410,13 @@ export interface Permission {
       category: 'donation',
       title: 'Delete Donations',
       description: 'Can permanently remove donation channels'
+    },
+
+    // Settings access permissions
+    'view_settings': {
+      category: 'settings',
+      title: 'View Settings',
+      description: 'Can access the Settings page and its sections'
     }
   };
 

@@ -23,6 +23,7 @@ const CATEGORY_TITLES: Record<string, string> = {
   expression_theme: 'Expression Themes Management',
   class: 'Classes Management',
   donation: 'Donations Management',
+  settings: 'Settings Management',
   admin: 'Admin Management',
 };
 

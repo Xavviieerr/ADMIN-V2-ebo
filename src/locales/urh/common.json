@@ -613,7 +613,7 @@
       "translatingFrom": "URH",
       "totalWords": "Total Words",
       "totalWordsCaption": "Total number of words",
-      "guidelinesPrompt": "Want to know how your dictionary entries look in Guonopedia?",
+      "guidelinesPrompt": "Follow these guidelines to ensure consistency and quality across all content.",
       "guidelinesPromptLink": "Click here to read the guidelines."
     },
     "moveKeyboard": "Move Keyboard",
@@ -636,6 +636,7 @@
     "expressionThemeManagement": "Expression Themes Management",
     "classManagement": "Classes Management",
     "donationManagement": "Donations Management",
+    "settingsManagement": "Settings Management",
     "dismiss": "Dismiss",
     "allScopes": "All scopes",
     "applicationNote": "Application Note",

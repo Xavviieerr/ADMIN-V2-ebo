@@ -614,7 +614,8 @@
       "totalWords": "Total Words",
       "totalWordsCaption": "Total number of words",
       "guidelinesPrompt": "Follow these guidelines to ensure consistency and quality across all content.",
-      "guidelinesPromptLink": "Click here to read the guidelines."
+      "guidelinesPromptLink": "Click here to read the guidelines.",
+      "addSynonym": "Add synonym"
     },
     "moveKeyboard": "Move Keyboard",
     "rejectUser": "Rọvwọ Ẹnẹ",
@@ -1062,7 +1063,12 @@
     "noPlatformRegistrations": "No platform registrations yet.",
     "status": "Status",
     "applications": "Applications",
-    "share": "Share"
+    "share": "Share",
+    "statTotal": "total",
+    "statContacted": "contacted",
+    "statDeclined": "declined",
+    "statInProgress": "in-progress",
+    "statResolved": "resolved"
   },
   "notifications": {
     "title": "Ihimhiobọ",
@@ -2339,7 +2345,9 @@
     "resources": "Ẹkpẹrẹ ẹvwe ẹkpẹrẹ",
     "resourcesDesc": "Ọ rẹ ẹkpẹrẹ? Jẹ ẹphẹrẹ kẹ ẹkpẹrẹ ẹvwe support.",
     "session": "Session",
-    "sessionDesc": "Kpọ ẹrẹ vẹ admin dashboard vẹ ẹrọ na."
+    "sessionDesc": "Kpọ ẹrẹ vẹ admin dashboard vẹ ẹrọ na.",
+    "province": "Ubrotọ",
+    "provinceDesc": "View and manage provinces from the province management page."
   },
   "languages": {
     "english": "Ẹphẹrẹ Ẹnglish",
@@ -2384,6 +2392,13 @@
       "approved": "Ẹvwe",
       "rejected": "Ẹghwọ",
       "archived": "Ẹkpẹrẹ"
+    },
+    "stats": {
+      "total": "Ẹjẹ ẹkpẹrẹ",
+      "totalCaption": "Ẹjẹ ẹvwe, ẹrẹ ẹvwe, vẹ ẹkpẹrẹ ẹkpẹrẹ",
+      "approvedCaption": "Ẹjẹ ẹvwe na a rẹ vẹ Guonopedia",
+      "pendingCaption": "Ẹjẹ ẹrẹ ẹvwe rẹ",
+      "draftCaption": "Ẹjẹ ẹkpẹrẹ ẹkpẹrẹ"
     },
     "fields": {
       "expression": "Ẹjẹ",
@@ -2494,7 +2509,17 @@
       "deleteTitle": "Kpọ ẹjẹ ẹkpẹrẹ?",
       "deleteBody": "Ẹkpẹrẹ na a kpọ ẹjẹ, ẹkpẹrẹ ẹphẹrẹ, ẹrọ, ẹkpẹrẹ, na ẹjẹ ẹrẹ ẹrẹ kpẹrẹ. Ọ vẹ ẹrẹ ẹkpẹrẹ na.",
       "deleteSuccess": "Ẹjẹ kpọ ẹrẹ.",
-      "deleteFailed": "Ẹjẹ ọ kpọ ẹrẹ. Vẹ rẹ ẹkpẹrẹ."
+      "deleteFailed": "Ẹjẹ ọ kpọ ẹrẹ. Vẹ rẹ ẹkpẹrẹ.",
+      "submit": "Submit for review",
+      "submitTitle": "Submit expression for review?",
+      "submitBody": "This expression will leave your drafts and enter the moderation queue. Reviewers can approve, reject or ask for changes.",
+      "submitSuccess": "Expression submitted for review.",
+      "submitFailed": "Couldn't submit expression. Please try again.",
+      "withdraw": "Withdraw",
+      "withdrawTitle": "Withdraw expression from review?",
+      "withdrawBody": "This expression will return to drafts so you can keep editing. Reviewers will no longer see it in the queue.",
+      "withdrawSuccess": "Expression withdrawn to drafts.",
+      "withdrawFailed": "Couldn't withdraw expression. Please try again."
     },
     "add": "Add expression",
     "form": {
@@ -2563,7 +2588,12 @@
       "originFolktaleSearchFailed": "Couldn't search folktales. Please try again.",
       "originFolktaleSearchPlaceholder": "Search folktales by title or description",
       "originFolktaleSearching": "Searching folktales...",
-      "speakerPlaceholder": "Speaker name"
+      "speakerPlaceholder": "Speaker name",
+      "dictionaryWord": "Dictionary word",
+      "translation": "Translation",
+      "translationPlaceholder": "Explain what this word means",
+      "addWordManually": "Add word manually",
+      "searchDictionaryInstead": "Search dictionary instead"
     },
     "stages": {
       "overview": "Review expression information",

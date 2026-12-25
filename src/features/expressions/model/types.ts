@@ -5,6 +5,7 @@ import type {
   RelationType,
 } from "./constants";
 import type { ProvinceOption } from "@/features/shared/utils/provinces";
+import type { ExpressionActorRef } from "./actors";
 
 export type ExpressionThemeSummary = {
   id: string;
@@ -104,10 +105,11 @@ export type ExpressionDetail = ExpressionListItem & {
   words?: ExpressionWord[];
   examples?: ExpressionExample[];
   relations?: ExpressionRelation[];
-  submittedBy?: string | null;
-  approvedBy?: string | null;
+  submittedBy?: ExpressionActorRef;
+  submittedById?: string | null;
+  approvedBy?: ExpressionActorRef;
   approvedAt?: string | null;
-  rejectedBy?: string | null;
+  rejectedBy?: ExpressionActorRef;
   rejectionReason?: string | null;
   rowVersion?: number;
   deletedAt?: string | null;
@@ -180,12 +182,17 @@ export type ExpressionTranslationInput = {
   answer: string;
 };
 
+export type ExpressionWordTranslationInput = {
+  language: string;
+  gloss: string;
+};
+
 export type ExpressionWordInput = {
   position: number;
   word: string;
   pronunciation: string | null;
   linkedWordId: string | null;
-  translations: unknown[];
+  translations: ExpressionWordTranslationInput[];
 };
 
 export type ExpressionExampleInput = {
@@ -244,6 +251,8 @@ export type ExpressionWordFormRow = {
   word: string;
   pronunciation: string;
   linkedWordId: string;
+  translation: string;
+  manualEntry: boolean;
 };
 
 export type ExpressionExampleFormRow = {

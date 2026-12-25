@@ -6,6 +6,8 @@ import type {
 import {
   getOpenClassApplications,
   getOpenSupportTickets,
+  normalizeClassApplicationStats,
+  normalizeSupportTicketStats,
 } from "../utils/dashboard";
 
 type TFunction = (key: string, defaultValue?: string) => string;
@@ -30,6 +32,20 @@ export function getStatCards(
   classApplication?: ClassApplicationStats | null,
   supportTicket?: SupportTicketStats | null,
 ): StatCard[] {
+  const normalizedClassApplications =
+    normalizeClassApplicationStats(classApplication);
+  const normalizedSupportTickets = normalizeSupportTicketStats(supportTicket);
+  const classApplicationsCaption = [
+    `${formatNumber(normalizedClassApplications.total)} ${t("home.statTotal", "total")}`,
+    `${formatNumber(normalizedClassApplications.contacted)} ${t("home.statContacted", "contacted")}`,
+    `${formatNumber(normalizedClassApplications.declined)} ${t("home.statDeclined", "declined")}`,
+  ].join(" · ");
+  const supportTicketsCaption = [
+    `${formatNumber(normalizedSupportTickets.total)} ${t("home.statTotal", "total")}`,
+    `${formatNumber(normalizedSupportTickets.inProgress)} ${t("home.statInProgress", "in-progress")}`,
+    `${formatNumber(normalizedSupportTickets.resolved)} ${t("home.statResolved", "resolved")}`,
+  ].join(" · ");
+
   return [
     {
       key: "totalUsers",
@@ -80,10 +96,7 @@ export function getStatCards(
       key: "openClassApplications",
       label: t("home.openClassApplicationsStat", "Open class applications"),
       value: formatNumber(getOpenClassApplications(classApplication)),
-      caption: t(
-        "home.openClassApplicationsDesc",
-        "Applications still in progress",
-      ),
+      caption: classApplicationsCaption,
       href: "/classes",
       permission: "view_class",
     },
@@ -91,10 +104,7 @@ export function getStatCards(
       key: "openSupportTickets",
       label: t("home.openSupportTicketsStat", "Open support tickets"),
       value: formatNumber(getOpenSupportTickets(supportTicket)),
-      caption: t(
-        "home.openSupportTicketsDesc",
-        "Tickets waiting to be resolved",
-      ),
+      caption: supportTicketsCaption,
       href: "/support",
     },
   ];

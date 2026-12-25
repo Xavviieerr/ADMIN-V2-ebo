@@ -64,6 +64,8 @@ describe("normalizeExpressionDraft", () => {
       word: "w",
       pronunciation: "",
       linkedWordId: "",
+      translation: "",
+      manualEntry: true,
     });
     expect(normalized?.examples[0]).toEqual({
       type: "situation",

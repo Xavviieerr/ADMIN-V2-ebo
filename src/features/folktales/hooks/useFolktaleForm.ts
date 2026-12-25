@@ -187,6 +187,7 @@ export function useCreateFolktaleForm() {
   const [formError, setFormError] = useState("");
   const [formErrorStage, setFormErrorStage] = useState<IssueStage | null>(null);
   const [saving, setSaving] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
 
   const draftValues = useMemo<FolktaleDraftData>(
     () => ({ core, illustrations, characters, glossary }),
@@ -411,11 +412,12 @@ export function useCreateFolktaleForm() {
         tokenStorage.getAccessToken(),
       );
       setFormErrorStage(null);
+      setRedirecting(true);
       durable.clearDraft();
       toast.success(
         t("folktales.form.createdSuccess", "Folktale created as a draft"),
       );
-      router.push(folktaleDetailHref(created.id));
+      router.replace(folktaleDetailHref(created.id));
       return created;
     } catch (error) {
       const message = getFolktalesErrorMessage(
@@ -450,6 +452,7 @@ export function useCreateFolktaleForm() {
     formError,
     formErrorStage,
     saving,
+    redirecting,
     patchCore,
     validateDetails,
     validateStory,

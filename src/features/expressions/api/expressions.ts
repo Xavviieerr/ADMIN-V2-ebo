@@ -239,6 +239,34 @@ export async function fetchExpressionRegions(
   return fetchProvinces(token);
 }
 
+/** POST /expressions/{id}/submit — moves a draft into the moderation queue. */
+export async function submitExpression(
+  id: string,
+  token: ApiToken,
+): Promise<ExpressionDetail | null> {
+  return apiSend<ExpressionDetail | null>(
+    `/expressions/${encodeURIComponent(id)}/submit`,
+    "POST",
+    {},
+    token,
+    "Couldn't submit expression for review. Please try again.",
+  );
+}
+
+/** POST /expressions/{id}/withdraw — returns a pending expression to drafts. */
+export async function withdrawExpression(
+  id: string,
+  token: ApiToken,
+): Promise<ExpressionDetail | null> {
+  return apiSend<ExpressionDetail | null>(
+    `/expressions/${encodeURIComponent(id)}/withdraw`,
+    "POST",
+    {},
+    token,
+    "Couldn't withdraw expression. Please try again.",
+  );
+}
+
 export async function approveExpression(
   id: string,
   token: ApiToken,

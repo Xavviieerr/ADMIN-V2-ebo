@@ -190,8 +190,12 @@ export default function PreviewSummary() {
                   value={row.pronunciation}
                 />
                 <Row
+                  label={t("expressions.form.translation", "Translation")}
+                  value={row.translation}
+                />
+                <Row
                   label={t(
-                    "expressions.form.linkedWordId",
+                    "expressions.form.dictionaryWord",
                     "Dictionary word",
                   )}
                   value={row.linkedWordId ? <LinkedWordLabel id={row.linkedWordId} /> : null}

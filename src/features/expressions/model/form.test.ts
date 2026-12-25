@@ -43,6 +43,8 @@ describe("validateExpressionForm", () => {
           word: "",
           pronunciation: "",
           linkedWordId: "not-a-uuid",
+          translation: "",
+          manualEntry: false,
         },
       ],
       examples: [
@@ -85,11 +87,15 @@ describe("buildCreateExpressionPayload", () => {
             word: " word ",
             pronunciation: " ",
             linkedWordId: " ",
+            translation: "",
+            manualEntry: false,
           },
           {
             word: " second ",
             pronunciation: "p",
             linkedWordId: "",
+            translation: "",
+            manualEntry: false,
           },
         ],
         examples: [
@@ -250,6 +256,8 @@ describe("expressionFormValuesFromDetail", () => {
       word: "Text",
       pronunciation: "tekst",
       linkedWordId: "",
+      translation: "",
+      manualEntry: true,
     });
     expect(values.examples[0]).toEqual({
       type: "dialogue",

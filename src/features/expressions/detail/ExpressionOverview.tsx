@@ -16,6 +16,7 @@ import {
   humanizeValue,
 } from "../model/format";
 import type { ExpressionDetail } from "../model/types";
+import { getExpressionActorLabel } from "../model/actors";
 
 function Row({
   label,
@@ -169,14 +170,19 @@ const ExpressionOverview = ({
               </span>
             </div>
             <Row label={t("expressions.fields.submittedBy", "Submitted by")}>
-              {submittedByName || data.submittedBy || notSpecified}
+              {submittedByName ||
+                getExpressionActorLabel(data.submittedBy) ||
+                data.submittedById ||
+                notSpecified}
             </Row>
             <Row label={t("common.created", "Created")}>
               {formatDateTime(data.createdAt)}
             </Row>
             <Row label={t("expressions.fields.approvedBy", "Approved by")}>
               {data.approvedBy
-                ? approvedByName || data.approvedBy
+                ? approvedByName ||
+                  getExpressionActorLabel(data.approvedBy) ||
+                  notSpecified
                 : notSpecified}
             </Row>
             <Row label={t("expressions.fields.approvedAt", "Approved on")}>
@@ -184,7 +190,9 @@ const ExpressionOverview = ({
             </Row>
             <Row label={t("expressions.fields.rejectedBy", "Rejected by")}>
               {data.rejectedBy
-                ? rejectedByName || data.rejectedBy
+                ? rejectedByName ||
+                  getExpressionActorLabel(data.rejectedBy) ||
+                  notSpecified
                 : notSpecified}
             </Row>
             <Row label={t("expressions.fields.rejectionReason", "Reason for rejection")}>

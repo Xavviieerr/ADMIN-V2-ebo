@@ -111,21 +111,21 @@ const WordDetails = ({
                   setShowDialectOptions(false);
                 }
               }}
-              className="flex items-center justify-between gap-4 min-w-30 relative bg-secondary-bg focus:ring-1 ring-foreground-50 px-5 py-3 h-12 rounded-lg outline-none cursor-pointer"
+              className="relative flex h-9 min-w-30 cursor-pointer items-center justify-between gap-2 rounded-lg bg-secondary-bg px-3 text-sm outline-none ring-foreground-50 focus:ring-1"
             >
               <p className={data.erevwe ? "capitalize" : "text-gray-txt-50"}>
                 {data.erevwe ||
                   t("common.dictionary.selectDialectPlaceholder", "Select a dialect")}
               </p>
               <ChevronDown
-                className={`h-4 w-4 sm:h-5 sm:w-5 transition-transform ${showDialectOptions ? "rotate-180" : ""}`}
+                className={`h-4 w-4 shrink-0 transition-transform ${showDialectOptions ? "rotate-180" : ""}`}
               />
 
               {showDialectOptions && (
                 <div
                   role="listbox"
                   aria-label={t("common.dictionary.dialectLabel", "Dialect")}
-                  className="absolute top-full left-0 mt-2 w-full min-w-52 max-h-72 overflow-y-auto custom-scrollbar z-20 transition-all ease-in-out bg-secondary-bg rounded-lg shadow-lg"
+                  className="absolute top-full left-0 mt-2 w-full min-w-44 max-h-60 overflow-y-auto custom-scrollbar z-20 transition-all ease-in-out bg-secondary-bg rounded-lg shadow-lg"
                 >
                   <button
                     type="button"
@@ -135,7 +135,7 @@ const WordDetails = ({
                       setData({ ...data, erevwe: "" });
                       setShowDialectOptions(false);
                     }}
-                    className={`w-full text-left px-5 py-3 hover:bg-gray-txt-100 cursor-pointer text-gray-txt-50 ${!data.erevwe ? "text-foreground-50 font-medium" : ""}`}
+                    className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-txt-100 cursor-pointer text-gray-txt-50 ${!data.erevwe ? "text-foreground-50 font-medium" : ""}`}
                   >
                     {t("common.dictionary.selectDialectPlaceholder", "Select a dialect")}
                   </button>
@@ -149,7 +149,7 @@ const WordDetails = ({
                         setData({ ...data, erevwe: dialect.name });
                         setShowDialectOptions(false);
                       }}
-                      className={`w-full text-left px-5 py-3 hover:bg-gray-txt-100 cursor-pointer capitalize ${data.erevwe === dialect.name ? "text-foreground-50 font-medium" : ""}`}
+                      className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-txt-100 cursor-pointer capitalize ${data.erevwe === dialect.name ? "text-foreground-50 font-medium" : ""}`}
                     >
                       {dialect.name}
                     </button>

@@ -55,13 +55,13 @@ function FilterDropdown({
           setShowOptions(false);
         }
       }}
-      className="flex items-center justify-between gap-4 min-w-30 relative bg-gray-txt-100 focus:ring-1 ring-foreground-50 px-5 py-3 rounded-lg outline-none cursor-pointer"
+      className="relative flex h-9 min-w-30 cursor-pointer items-center justify-between gap-2 rounded-lg bg-gray-txt-100 px-3 text-sm outline-none ring-foreground-50 focus:ring-1"
     >
       <p className="whitespace-nowrap">
         {prefix}: {selectedLabel(options, value, "All")}
       </p>
       <ChevronDown
-        className={`h-4 w-4 sm:h-5 sm:w-5 transition-transform ${showOptions ? "rotate-180" : ""}`}
+        className={`h-4 w-4 shrink-0 transition-transform ${showOptions ? "rotate-180" : ""}`}
       />
 
       {showOptions && (
@@ -83,7 +83,7 @@ function FilterDropdown({
                   onChange(item.value);
                   setShowOptions(false);
                 }}
-                className={`w-full text-left px-5 py-2.5 cursor-pointer ${
+                className={`w-full text-left px-3 py-2 text-sm cursor-pointer ${
                   isActive ? "text-foreground-50 font-medium" : "hover:bg-gray-txt-100"
                 }`}
               >

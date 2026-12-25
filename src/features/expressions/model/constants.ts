@@ -135,3 +135,13 @@ export function isExpressionLanguage(value: string): value is ExpressionLanguage
 export function isRelationType(value: string): value is RelationType {
   return (RELATION_TYPES as readonly string[]).includes(value);
 }
+
+/** Drafts can be submitted for review from the expression detail page. */
+export function canSubmitExpression(status: string): boolean {
+  return status === "draft";
+}
+
+/** Pending expressions can be withdrawn back to drafts for editing. */
+export function canWithdrawExpression(status: string): boolean {
+  return status === "pending";
+}

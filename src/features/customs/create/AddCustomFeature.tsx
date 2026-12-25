@@ -96,6 +96,7 @@ function CreateCustomWizard({ stage }: { stage?: string }) {
     lastSavedAt,
     formError,
     saving,
+    redirecting,
     persistDraft,
     clearDraft,
     acceptPendingDraft,
@@ -143,9 +144,10 @@ function CreateCustomWizard({ stage }: { stage?: string }) {
     : requestedWizardStage;
 
   useEffect(() => {
-    if (!wizardHydrated || activeStage === requestedWizardStage) return;
+    if (redirecting || !wizardHydrated || activeStage === requestedWizardStage)
+      return;
     router.replace(customStageHref(activeStage));
-  }, [activeStage, requestedWizardStage, router, wizardHydrated]);
+  }, [activeStage, redirecting, requestedWizardStage, router, wizardHydrated]);
 
   const steps: WizardStep<CustomWizardStage>[] = CUSTOM_WIZARD_STAGES.map(
     (item) => ({

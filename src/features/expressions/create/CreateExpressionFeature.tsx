@@ -130,11 +130,13 @@ function CreateExpressionInner({ stage }: { stage?: string }) {
 
   const [saving, setSaving] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [redirecting, setRedirecting] = useState(false);
 
   useEffect(() => {
-    if (!wizardHydrated || activeStage === requestedWizardStage) return;
+    if (redirecting || !wizardHydrated || activeStage === requestedWizardStage)
+      return;
     router.replace(expressionStageHref(activeStage));
-  }, [activeStage, requestedWizardStage, router, wizardHydrated]);
+  }, [activeStage, redirecting, requestedWizardStage, router, wizardHydrated]);
 
   const steps: WizardStep<ExpressionWizardStage>[] =
     EXPRESSION_WIZARD_STAGES.map((item) => ({
@@ -198,12 +200,12 @@ function CreateExpressionInner({ stage }: { stage?: string }) {
         token,
       );
       toast.success(t("expressions.form.createSuccess", "Expression created."));
+      setRedirecting(true);
       clearDraft();
       resetProgress();
-      router.push(
+      router.replace(
         created?.id ? expressionDetailHref(created.id) : EXPRESSIONS_LIST_PATH,
       );
-      router.refresh();
     } catch (error) {
       const message = getExpressionsErrorMessage(
         error,

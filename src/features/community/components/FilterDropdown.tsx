@@ -73,7 +73,7 @@ function FilterDropdown({
           setShowOptions(false);
         }
       }}
-      className={`group relative flex min-w-30 cursor-pointer items-center justify-between gap-2 rounded-lg border border-white/5 bg-gray-txt-100 px-3 py-3 outline-none transition-colors hover:bg-gray-txt-100/80 focus:ring-1 focus:ring-foreground-50 focus-visible:border-white/20 ${
+      className={`group relative flex h-9 min-w-30 cursor-pointer items-center justify-between gap-2 rounded-lg border border-white/5 bg-gray-txt-100 px-3 text-sm outline-none transition-colors hover:bg-gray-txt-100/80 focus:ring-1 focus:ring-foreground-50 focus-visible:border-white/20 ${
         disabled ? "cursor-not-allowed opacity-60" : ""
       }`}
     >
@@ -81,7 +81,7 @@ function FilterDropdown({
         {prefix}: <span className="text-foreground-50">{label}</span>
       </p>
       <ChevronDown
-        className={`h-4 w-4 shrink-0 transition-transform sm:h-5 sm:w-5 ${
+        className={`h-4 w-4 shrink-0 transition-transform ${
           showOptions ? "rotate-180" : ""
         }`}
         aria-hidden="true"
@@ -106,7 +106,7 @@ function FilterDropdown({
                   onChange(item.value);
                   setShowOptions(false);
                 }}
-                className={`flex w-full cursor-pointer items-center gap-2 px-5 py-2.5 text-left text-sm transition-colors ${
+                className={`flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm transition-colors ${
                   isActive
                     ? "bg-white/[0.05] font-medium text-foreground-50"
                     : "text-gray-200 hover:bg-gray-txt-100"

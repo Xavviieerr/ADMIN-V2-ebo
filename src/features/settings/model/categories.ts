@@ -1,6 +1,7 @@
 export const SETTINGS_CATEGORIES = [
   "account",
   "donations",
+  "province",
   "resources",
   "session",
 ] as const;

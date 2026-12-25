@@ -117,6 +117,7 @@ export function useCreateCustomForm() {
   const [errors, setErrors] = useState<CustomFormErrors>(emptyFormErrors);
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
 
   const draftValues = useMemo<CustomDraftData>(
     () => ({ core, sections }),
@@ -269,9 +270,10 @@ export function useCreateCustomForm() {
         buildCustomCreatePayload(core, sections),
         tokenStorage.getAccessToken(),
       );
+      setRedirecting(true);
       durable.clearDraft();
       toast.success(t("customs.form.createdSuccess", "Custom created successfully"));
-      router.push(customDetailHref(created.id));
+      router.replace(customDetailHref(created.id));
       return created;
     } catch (error) {
       if (error instanceof CustomsApiError && error.isConflict) {
@@ -311,6 +313,7 @@ export function useCreateCustomForm() {
     errors,
     formError,
     saving,
+    redirecting,
     patchCore,
     validateBasic,
     validateSections,

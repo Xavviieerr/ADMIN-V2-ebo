@@ -4,6 +4,10 @@ import {
 } from "@/features/expressions";
 import { fetchExpressionDetail } from "@/features/expressions/api/expressions";
 import { resolveExpressionActorName } from "@/features/expressions/api/actors";
+import {
+  getExpressionActorId,
+  getExpressionSubmitterId,
+} from "@/features/expressions/model/actors";
 import { ExpressionsApiError, getExpressionsErrorMessage } from "@/features/expressions/api/errors";
 import { isUuid } from "@/features/expressions/model/list-query";
 import { getServerAccessToken } from "@/features/auth/utils/serverTokenStorage";
@@ -26,9 +30,9 @@ const SingleExpressionPage = async ({
     const initial = await fetchExpressionDetail(id, token);
 
     const [submittedByName, approvedByName, rejectedByName] = await Promise.all([
-      resolveExpressionActorName(initial.submittedBy),
-      resolveExpressionActorName(initial.approvedBy),
-      resolveExpressionActorName(initial.rejectedBy),
+      resolveExpressionActorName(getExpressionSubmitterId(initial)),
+      resolveExpressionActorName(getExpressionActorId(initial.approvedBy)),
+      resolveExpressionActorName(getExpressionActorId(initial.rejectedBy)),
     ]);
 
     const relations: ExpressionRelation[] = await Promise.all(

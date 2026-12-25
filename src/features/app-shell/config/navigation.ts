@@ -13,7 +13,6 @@ import {
   GraduationCap,
 } from "lucide-react";
 import { GlobeAltIcon } from "@heroicons/react/24/outline";
-import { TreePalmIcon } from "lucide-react";
 import { LucideIcon } from "lucide-react";
 
 export type NavItem = {
@@ -118,11 +117,5 @@ export const navigation: NavItem[] = [
     href: "/games",
     icon: Gamepad2,
     permission: null,
-  },
-  {
-    translationKey: "sidebar.province",
-    href: "/province",
-    icon: TreePalmIcon,
-    permission: "view_province",
   },
 ];

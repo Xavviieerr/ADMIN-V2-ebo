@@ -59,19 +59,19 @@ function FilterDropdown({
           setShowOptions(false);
         }
       }}
-      className="flex items-center justify-between gap-4 min-w-30 max-md:w-full relative bg-gray-txt-100 focus:ring-1 ring-foreground-50 px-5 py-3 rounded-lg outline-none cursor-pointer"
+      className="relative flex h-9 min-w-30 max-md:w-full cursor-pointer items-center justify-between gap-2 rounded-lg bg-gray-txt-100 px-3 text-sm outline-none ring-foreground-50 focus:ring-1"
     >
       <p>
         <span className="text-gray-400 mr-2">{prefix}:</span>
         {selectedLabel(options, value, t("common.all", "All"))}
       </p>
-      <ChevronDown className="h-4 w-4 sm:h-5 sm:w-5" />
+      <ChevronDown className="h-4 w-4 shrink-0" />
 
       {showOptions && (
         <div
           role="listbox"
           aria-labelledby={id}
-          className="absolute top-full left-0 mt-2 w-full transition-all ease-in-out bg-secondary-bg rounded-lg shadow-lg z-20"
+          className="absolute top-full left-0 mt-2 w-full max-h-60 overflow-y-auto custom-scrollbar transition-all ease-in-out bg-secondary-bg rounded-lg shadow-lg z-20"
         >
           {options.map((item) => (
             <button
@@ -83,7 +83,7 @@ function FilterDropdown({
                 onChange(item.value);
                 setShowOptions(false);
               }}
-              className="w-full text-left px-5 py-3 hover:bg-gray-txt-100 cursor-pointer first:rounded-t-lg last:rounded-b-lg"
+              className="w-full text-left px-3 py-2 text-sm hover:bg-gray-txt-100 cursor-pointer first:rounded-t-lg last:rounded-b-lg"
             >
               {item.label}
             </button>

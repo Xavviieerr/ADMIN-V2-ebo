@@ -13,7 +13,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { USER_ROLES, type UserRole } from "@/types/userTypes";
 
 const ROLE_OPTIONS: Array<{
-  value: UserRole;
+  value: Exclude<UserRole, "super_admin">;
   labelKey: string;
   fallback: string;
 }> = [
@@ -25,11 +25,6 @@ const ROLE_OPTIONS: Array<{
   },
   { value: "moderator", labelKey: "common.moderator", fallback: "Moderator" },
   { value: "admin", labelKey: "common.admin", fallback: "Admin" },
-  {
-    value: "super_admin",
-    labelKey: "common.superAdmin",
-    fallback: "Super Admin",
-  },
 ];
 
 function normalizeRole(role: string | null | undefined): UserRole {
@@ -57,14 +52,18 @@ const RoleControl = ({
 
   const currentRole = normalizeRole(role);
   const isSelf = currentUser?.id === userId;
+  const isSuperAdminTarget = currentRole === "super_admin";
 
   const close = useCallback(() => {
     if (!isLoading) setOpen(false);
   }, [isLoading]);
 
-  if (!isSuperAdmin || isSelf) return null;
+  if (!isSuperAdmin || isSelf || isSuperAdminTarget) return null;
 
   const roleLabel = (value: UserRole) => {
+    if (value === "super_admin") {
+      return t("common.superAdmin", "Super Admin");
+    }
     const option =
       ROLE_OPTIONS.find((item) => item.value === value) ?? ROLE_OPTIONS[0];
     return t(option.labelKey, option.fallback);
@@ -153,15 +152,6 @@ const RoleControl = ({
               "Changing a role changes what this user can access.",
             )}
           </p>
-
-          {nextRole === "super_admin" && (
-            <p className="mt-2 text-sm text-amber-300">
-              {t(
-                "common.superAdminRoleWarning",
-                "Super admins can manage everything, including other admins.",
-              )}
-            </p>
-          )}
 
           <div className="mt-6 flex w-full gap-3 font-medium">
             <button

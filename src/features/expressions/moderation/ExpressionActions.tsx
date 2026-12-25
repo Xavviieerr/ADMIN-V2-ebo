@@ -3,7 +3,15 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCheck, Archive, RotateCcw, Trash2, Pencil } from "lucide-react";
+import {
+  CheckCheck,
+  Archive,
+  RotateCcw,
+  Trash2,
+  Pencil,
+  Send,
+  Undo2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { tokenStorage } from "@/features/auth/utils/tokenStorage";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -15,15 +23,29 @@ import {
   archiveExpression,
   deleteExpression,
   fetchExpressionDetail,
+  submitExpression,
   unarchiveExpression,
+  withdrawExpression,
 } from "../api/expressions";
 import { getExpressionsErrorMessage } from "../api/errors";
-import { EXPRESSIONS_LIST_PATH, expressionEditHref } from "../model/constants";
+import {
+  EXPRESSIONS_LIST_PATH,
+  canSubmitExpression,
+  canWithdrawExpression,
+  expressionEditHref,
+} from "../model/constants";
 import type { ExpressionDetail } from "../model/types";
+import { isExpressionOwner } from "../model/actors";
 import ExpressionConfirmDialog from "./ExpressionConfirmDialog";
 import ExpressionRejectDialog from "./ExpressionRejectDialog";
 
-type ConfirmAction = "approve" | "archive" | "unarchive" | "delete";
+type ConfirmAction =
+  | "submit"
+  | "withdraw"
+  | "approve"
+  | "archive"
+  | "unarchive"
+  | "delete";
 
 const ExpressionActions = ({
   data,
@@ -35,10 +57,11 @@ const ExpressionActions = ({
   const router = useRouter();
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
-  const { hasPermission } = usePermissions();
+  const { hasPermission, currentUser } = usePermissions();
   const canEdit = hasPermission(EXPRESSION_PERMISSIONS.edit);
   const canModerate = hasPermission(EXPRESSION_PERMISSIONS.moderate);
   const canDelete = hasPermission(EXPRESSION_PERMISSIONS.delete);
+  const isOwner = isExpressionOwner(data, currentUser?.id);
   const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null);
   const [showReject, setShowReject] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -50,6 +73,43 @@ const ExpressionActions = ({
     ConfirmAction,
     { title: string; body: string; confirmLabel: string; success: string; failed: string; confirmClass: string }
   > = {
+    submit: {
+      title: t("expressions.actions.submitTitle", "Submit expression for review?"),
+      body: t(
+        "expressions.actions.submitBody",
+        "This expression will leave your drafts and enter the moderation queue. Reviewers can approve, reject or ask for changes.",
+      ),
+      confirmLabel: t("expressions.actions.submit", "Submit for review"),
+      success: t(
+        "expressions.actions.submitSuccess",
+        "Expression submitted for review.",
+      ),
+      failed: t(
+        "expressions.actions.submitFailed",
+        "Couldn't submit expression. Please try again.",
+      ),
+      confirmClass: "primary-btn",
+    },
+    withdraw: {
+      title: t(
+        "expressions.actions.withdrawTitle",
+        "Withdraw expression from review?",
+      ),
+      body: t(
+        "expressions.actions.withdrawBody",
+        "This expression will return to drafts so you can keep editing. Reviewers will no longer see it in the queue.",
+      ),
+      confirmLabel: t("expressions.actions.withdraw", "Withdraw"),
+      success: t(
+        "expressions.actions.withdrawSuccess",
+        "Expression withdrawn to drafts.",
+      ),
+      failed: t(
+        "expressions.actions.withdrawFailed",
+        "Couldn't withdraw expression. Please try again.",
+      ),
+      confirmClass: "secondary-btn",
+    },
     approve: {
       title: t("expressions.actions.approveTitle", "Approve expression?"),
       body: t(
@@ -123,7 +183,11 @@ const ExpressionActions = ({
       }
 
       let result: ExpressionDetail | null = null;
-      if (confirmAction === "approve") {
+      if (confirmAction === "submit") {
+        result = await submitExpression(data.id, token);
+      } else if (confirmAction === "withdraw") {
+        result = await withdrawExpression(data.id, token);
+      } else if (confirmAction === "approve") {
         result = await approveExpression(data.id, token);
       } else if (confirmAction === "archive") {
         result = await archiveExpression(data.id, token);
@@ -132,11 +196,15 @@ const ExpressionActions = ({
       }
 
       const fallbackStatus =
-        confirmAction === "archive"
-          ? "archived"
-          : confirmAction === "approve"
-            ? "approved"
-            : result?.status ?? "approved";
+        confirmAction === "submit"
+          ? "pending"
+          : confirmAction === "withdraw"
+            ? "draft"
+            : confirmAction === "archive"
+              ? "archived"
+              : confirmAction === "approve"
+                ? "approved"
+                : result?.status ?? "approved";
 
       try {
         const fresh = await fetchExpressionDetail(data.id, token);
@@ -162,13 +230,17 @@ const ExpressionActions = ({
 
   const actionConfig = confirmAction ? config[confirmAction] : null;
   const ActionIcon =
-    confirmAction === "archive"
-      ? Archive
-      : confirmAction === "unarchive"
-        ? RotateCcw
-        : confirmAction === "delete"
-          ? Trash2
-          : CheckCheck;
+    confirmAction === "submit"
+      ? Send
+      : confirmAction === "withdraw"
+        ? Undo2
+        : confirmAction === "archive"
+          ? Archive
+          : confirmAction === "unarchive"
+            ? RotateCcw
+            : confirmAction === "delete"
+              ? Trash2
+              : CheckCheck;
 
   return (
     <>
@@ -181,6 +253,26 @@ const ExpressionActions = ({
             <Pencil size={18} />
             {t("common.edit", "Edit")}
           </Link>
+        )}
+        {canEdit && isOwner && canSubmitExpression(data.status) && (
+          <button
+            type="button"
+            onClick={() => setConfirmAction("submit")}
+            className="primary-btn flex items-center gap-2"
+          >
+            <Send size={18} />
+            {t("expressions.actions.submit", "Submit for review")}
+          </button>
+        )}
+        {canEdit && isOwner && canWithdrawExpression(data.status) && (
+          <button
+            type="button"
+            onClick={() => setConfirmAction("withdraw")}
+            className="secondary-btn flex items-center gap-2"
+          >
+            <Undo2 size={18} />
+            {t("expressions.actions.withdraw", "Withdraw")}
+          </button>
         )}
         {canModerate && isPending && (
           <button

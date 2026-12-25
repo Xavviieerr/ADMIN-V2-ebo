@@ -30,12 +30,16 @@ function formatWordLabel(word: { ota: string; efaEng?: { otaWord?: string }[] })
 export function DictionaryWordPicker({
   id,
   value,
+  selectedWord,
   onChange,
+  onAddManual,
   error,
 }: {
   id: string;
   value: string;
-  onChange: (wordId: string) => void;
+  selectedWord?: string;
+  onChange: (selection: { id: string; word: string } | null) => void;
+  onAddManual?: () => void;
   error?: string;
 }) {
   const { locale } = useLocale();
@@ -59,7 +63,7 @@ export function DictionaryWordPicker({
   const selectedLabel =
     selected && selected.id === value
       ? selected.label
-      : resolvedLabel || value;
+      : resolvedLabel || selectedWord || value;
 
   const showPicker = !value || editing;
   const shouldSearch = showPicker && debounced.length >= MIN_QUERY_LENGTH;
@@ -88,14 +92,14 @@ export function DictionaryWordPicker({
   const select = (option: WordOption) => {
     const label = option.gloss ? `${option.ota} — ${option.gloss}` : option.ota;
     setSelected({ id: option.id, label });
-    onChange(option.id);
+    onChange({ id: option.id, word: option.ota });
     setQuery("");
     setEditing(false);
   };
 
   const clear = () => {
     setSelected(null);
-    onChange("");
+    onChange(null);
     setQuery("");
     setEditing(true);
   };
@@ -231,12 +235,23 @@ export function DictionaryWordPicker({
         !isFetching &&
         !isError &&
         options.length === 0 && (
-          <p className="text-xs text-gray-400">
-            {t(
-              "expressions.form.linkedWordEmpty",
-              "No dictionary words match that search.",
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-white/10 bg-white/[0.02] px-3 py-2">
+            <p className="text-xs text-gray-400">
+              {t(
+                "expressions.form.linkedWordEmpty",
+                "No dictionary words match that search.",
+              )}
+            </p>
+            {onAddManual && (
+              <button
+                type="button"
+                onClick={onAddManual}
+                className="text-xs font-medium text-foreground-50 underline hover:text-white"
+              >
+                {t("expressions.form.addWordManually", "Add word manually")}
+              </button>
             )}
-          </p>
+          </div>
         )}
 
       <FieldError message={error} />

@@ -9,6 +9,7 @@ import {
   HandCoins,
   LifeBuoy,
   LogOut,
+  MapPin,
   Settings,
   ShieldCheck,
   UserRound,
@@ -44,6 +45,12 @@ const CATEGORY_CONFIG: {
     icon: HandCoins,
   },
   {
+    id: "province",
+    labelKey: "settings.province",
+    fallback: "Province",
+    icon: MapPin,
+  },
+  {
     id: "resources",
     labelKey: "settings.resources",
     fallback: "Resources",
@@ -73,8 +80,12 @@ const SettingsFeature = ({
   const { t } = useTranslation(locale);
   const canViewDonations = hasPermission(DONATION_PERMISSIONS.view);
   const showDonationsTab = permissionsLoading || canViewDonations;
+  const canViewProvince = hasPermission("view_province");
+  const showProvinceTab = permissionsLoading || canViewProvince;
   const visibleCategories = CATEGORY_CONFIG.filter(
-    (item) => item.id !== "donations" || showDonationsTab,
+    (item) =>
+      (item.id !== "donations" || showDonationsTab) &&
+      (item.id !== "province" || showProvinceTab),
   );
 
   const displayName = currentUser?.firstName
@@ -210,6 +221,42 @@ const SettingsFeature = ({
             {category === "donations" && (
               <section className="dark-box flex flex-col gap-5">
                 {showDonationsTab ? <DonationsPanel /> : <NoAccessState />}
+              </section>
+            )}
+
+            {category === "province" && (
+              <section className="dark-box flex flex-col gap-4">
+                {showProvinceTab ? (
+                  <>
+                    <div>
+                      <h2 className="text-lg font-semibold">
+                        {t("settings.province", "Province")}
+                      </h2>
+                      <p className="mt-1 text-sm text-gray-500">
+                        {t(
+                          "settings.provinceDesc",
+                          "View and manage provinces from the province management page.",
+                        )}
+                      </p>
+                    </div>
+
+                    <Link
+                      href="/province"
+                      className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-medium transition-colors hover:border-foreground/40 hover:bg-white/10"
+                    >
+                      <span className="flex items-center gap-3">
+                        <MapPin className="h-5 w-5 text-foreground" />
+                        {t(
+                          "common.provinceManagement",
+                          "Province Management",
+                        )}
+                      </span>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-gray-500" />
+                    </Link>
+                  </>
+                ) : (
+                  <NoAccessState />
+                )}
               </section>
             )}
 

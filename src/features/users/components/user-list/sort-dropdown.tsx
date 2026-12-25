@@ -48,18 +48,18 @@ export default function SortDropdown({
 					setOpen(false);
 				}
 			}}
-			className="flex items-center justify-between gap-4 min-w-30 relative bg-gray-txt-100 focus:ring-1 ring-foreground-50 px-5 py-3 rounded-lg outline-none cursor-pointer"
+			className="relative flex h-9 min-w-30 cursor-pointer items-center justify-between gap-2 rounded-lg bg-gray-txt-100 px-3 text-sm outline-none ring-foreground-50 focus:ring-1"
 		>
 			<p>
 				<span className="text-gray-400 mr-2">{label}:</span>
 				{options.find((o) => o.value === value)?.label || label}
 			</p>
-			<ChevronDown className="h-4 w-4 sm:h-5 sm:w-5" />
+			<ChevronDown className="h-4 w-4 shrink-0" />
 
 			{open && (
 				<div
 					role="listbox"
-					className="absolute top-full left-0 z-10 mt-2 max-h-72 w-full overflow-y-auto overscroll-contain rounded-lg bg-secondary-bg shadow-lg transition-all ease-in-out custom-scrollbar"
+					className="absolute top-full left-0 z-10 mt-2 max-h-60 w-full overflow-y-auto overscroll-contain rounded-lg bg-secondary-bg shadow-lg transition-all ease-in-out custom-scrollbar"
 				>
 					{options.map((item) => (
 						<button
@@ -70,7 +70,7 @@ export default function SortDropdown({
 								onChange(item.value);
 								setOpen(false);
 							}}
-							className="w-full text-left px-5 py-3 hover:bg-gray-txt-100 cursor-pointer"
+							className="w-full text-left px-3 py-2 text-sm hover:bg-gray-txt-100 cursor-pointer"
 						>
 							{item.label}
 						</button>

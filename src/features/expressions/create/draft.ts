@@ -46,11 +46,22 @@ function normalizeTranslations(value: unknown): ExpressionTranslationFormRow[] {
 
 function normalizeWords(value: unknown): ExpressionWordFormRow[] {
   if (!Array.isArray(value)) return [];
-  return value.filter(isRecord).map((row) => ({
-    word: stringOr(row.word),
-    pronunciation: stringOr(row.pronunciation),
-    linkedWordId: stringOr(row.linkedWordId),
-  }));
+  return value.filter(isRecord).map((row) => {
+    const linkedWordId = stringOr(row.linkedWordId);
+    const word = stringOr(row.word);
+    const translation = stringOr(row.translation);
+    const manualEntry =
+      typeof row.manualEntry === "boolean"
+        ? row.manualEntry
+        : !linkedWordId && Boolean(word || translation);
+    return {
+      word,
+      pronunciation: stringOr(row.pronunciation),
+      linkedWordId,
+      translation,
+      manualEntry,
+    };
+  });
 }
 
 function normalizeExamples(value: unknown): ExpressionExampleFormRow[] {

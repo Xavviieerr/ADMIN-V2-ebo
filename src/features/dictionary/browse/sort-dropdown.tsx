@@ -82,7 +82,7 @@ const SortDropdown = () => {
             setShowOptions(false);
           }
         }}
-        className="flex items-center justify-between gap-2 md:gap-4 min-w-0 md:min-w-30 relative whitespace-nowrap bg-gray-txt-100 focus:ring-1 ring-foreground-50 px-3 md:px-5 py-3 rounded-lg outline-none cursor-pointer"
+        className="relative flex h-9 min-w-0 cursor-pointer items-center justify-between gap-2 whitespace-nowrap rounded-lg bg-gray-txt-100 px-3 text-sm outline-none ring-foreground-50 focus:ring-1 md:min-w-30"
       >
         <p>
           <span className="text-gray-400 mr-2">
@@ -91,14 +91,14 @@ const SortDropdown = () => {
           {t(activeOption.labelKey, activeOption.label)}
         </p>
         <ChevronDown
-          className={`h-4 w-4 sm:h-5 sm:w-5 transition-transform ${showOptions ? "rotate-180" : ""}`}
+          className={`h-4 w-4 shrink-0 transition-transform ${showOptions ? "rotate-180" : ""}`}
         />
 
         {showOptions && (
           <div
             role="listbox"
             aria-label={t("common.dictionary.sortOptions", "Sort options")}
-            className="absolute top-full left-0 max-sm:left-auto max-sm:right-0 mt-2 flex w-full min-w-52 flex-col max-h-72 overflow-y-auto custom-scrollbar z-50 transition-all ease-in-out bg-secondary-bg rounded-lg shadow-lg"
+            className="absolute top-full left-0 max-sm:left-auto max-sm:right-0 mt-2 flex w-full min-w-44 flex-col max-h-60 overflow-y-auto custom-scrollbar z-50 transition-all ease-in-out bg-secondary-bg rounded-lg shadow-lg"
           >
             {DICTIONARY_SORT_OPTIONS.map((item) => (
               <button
@@ -109,7 +109,7 @@ const SortDropdown = () => {
                   e.stopPropagation();
                   handleSort(item.value);
                 }}
-                className={`w-full text-left px-5 py-3 hover:bg-gray-txt-100 cursor-pointer ${isActive(item.value) ? "text-foreground-50 font-medium" : ""}`}
+                className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-txt-100 cursor-pointer ${isActive(item.value) ? "text-foreground-50 font-medium" : ""}`}
               >
                 {t(item.labelKey, item.label)}
               </button>

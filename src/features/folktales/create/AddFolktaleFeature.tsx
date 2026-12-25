@@ -127,6 +127,7 @@ function CreateFolktaleWizard({
     formError,
     formErrorStage,
     saving,
+    redirecting,
     persistDraft,
     clearDraft,
     acceptPendingDraft,
@@ -184,9 +185,10 @@ function CreateFolktaleWizard({
     : requestedWizardStage;
 
   useEffect(() => {
-    if (!wizardHydrated || activeStage === requestedWizardStage) return;
+    if (redirecting || !wizardHydrated || activeStage === requestedWizardStage)
+      return;
     router.replace(folktaleStageHref(activeStage));
-  }, [activeStage, requestedWizardStage, router, wizardHydrated]);
+  }, [activeStage, redirecting, requestedWizardStage, router, wizardHydrated]);
 
   const steps: WizardStep<FolktaleWizardStage>[] = FOLKTALE_WIZARD_STAGES.map(
     (item) => ({

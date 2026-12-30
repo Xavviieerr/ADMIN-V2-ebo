@@ -22,6 +22,8 @@ const StatusCard = ({
         return "common.rejected";
       case "approved":
         return "common.approved";
+      case "in-review":
+        return "common.dictionary.inReview";
       case "draft":
         return "common.draft";
       case "archived":

@@ -153,18 +153,13 @@ export type UserStats = {
 };
 
 export const CONTRIBUTOR_SCOPES = [
-  "lyrics",
-  "customs",
-  "folktales",
   "dictionary",
   "name",
   "figure",
   "place",
-  "culture",
-  "community",
-  "music",
-  "education",
-  "other",
+  "customs",
+  "folktales",
+  "expression",
 ] as const;
 
 export type ContributorScope = (typeof CONTRIBUTOR_SCOPES)[number];

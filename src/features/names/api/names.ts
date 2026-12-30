@@ -13,6 +13,7 @@ export type ListNamesParams = {
   sortDir?: string;
   nameType?: string;
   status?: string;
+  createdBy?: string;
 };
 
 export function buildNamesQuery(params: ListNamesParams): string {
@@ -24,6 +25,7 @@ export function buildNamesQuery(params: ListNamesParams): string {
   if (params.sortDir) query.set("sortDir", params.sortDir);
   if (params.nameType) query.set("nameType", params.nameType);
   if (params.status) query.set("status", params.status);
+  if (params.createdBy) query.set("createdBy", params.createdBy);
   const encoded = query.toString();
   return encoded ? `/names?${encoded}` : "/names";
 }

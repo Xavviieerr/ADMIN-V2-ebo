@@ -11,11 +11,10 @@ import {
 } from "./word-detail/index";
 import { SingleWordSenseProvider } from "./word-detail/contexts/SingleWordSenseContext";
 import { SingleWordReviewProvider } from "./word-detail/contexts/SingleWordReviewContext";
-import { ArrowLeftCircle, Info } from "lucide-react";
+import { Info } from "lucide-react";
 import { getServerAccessToken } from "@/features/auth/utils/serverTokenStorage";
 import { fetchSingleWord } from "./word-detail/fetch-single-word";
 import { SingleWord } from "./lib";
-import Link from "next/link";
 import {
   ReviewListWrapper,
   SenseListWrapper,
@@ -44,12 +43,10 @@ const SingleWordFeature = async ({ id }: { id: string }) => {
         <div className="flex flex-col items-center justify-center input py-7 gap-4 my-10">
           <Info size={52} className="text-base-red" strokeWidth={1.2} />
           <p className="text-lg"><LocaleWrapper item="common.dictionary.notFoundTitle" /></p>
-          <Link
-            href={"/guonopedia/dictionary"}
+          <GoBackButton
+            fallbackHref="/guonopedia/dictionary"
             className="primary-btn px-10 flex items-center gap-3 py-2"
-          >
-            <ArrowLeftCircle width={16} /> <LocaleWrapper item="common.dictionary.goBack" />
-          </Link>
+          />
         </div>
       </div>
     );
@@ -59,7 +56,7 @@ const SingleWordFeature = async ({ id }: { id: string }) => {
       <SingleWordReviewProvider>
       <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 text-white">
         <div className="flex w-full items-center justify-between">
-          <GoBackButton />
+          <GoBackButton fallbackHref="/guonopedia/dictionary" />
           <PermissionGate permission="delete_word">
             <DeleteWordButton data={data} />
           </PermissionGate>

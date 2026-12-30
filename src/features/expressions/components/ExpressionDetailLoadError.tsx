@@ -1,6 +1,5 @@
 import React from "react";
-import Link from "next/link";
-import { LocaleWrapper } from "@/features/shared";
+import { GoBackButton, LocaleWrapper } from "@/features/shared";
 import { EXPRESSIONS_LIST_PATH } from "../model/constants";
 
 const ExpressionDetailLoadError = ({ message }: { message?: string }) => (
@@ -18,12 +17,10 @@ const ExpressionDetailLoadError = ({ message }: { message?: string }) => (
       {message && message !== "Failed to load this expression" && (
         <p className="break-words text-sm text-gray-300">{message}</p>
       )}
-      <Link href={EXPRESSIONS_LIST_PATH} className="secondary-btn">
-        <LocaleWrapper
-          item="expressions.detail.backToList"
-          fallback="Back to expressions"
-        />
-      </Link>
+      <GoBackButton
+        fallbackHref={EXPRESSIONS_LIST_PATH}
+        className="secondary-btn inline-flex items-center gap-2"
+      />
     </div>
   </div>
 );

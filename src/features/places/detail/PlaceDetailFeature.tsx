@@ -35,7 +35,7 @@ const PlaceDetailFeature = async ({ id, tab }: { id: string; tab?: string }) => 
     // Malformed ids can 500 on the backend — present a clean error, not a leak.
     return (
       <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 text-white">
-        <GoBackButton link={PLACES_LIST_PATH} />
+        <GoBackButton fallbackHref={PLACES_LIST_PATH} />
         <div
           role="alert"
           className="dark-box px-4 w-full py-10 flex flex-col items-center gap-3 text-center"
@@ -57,7 +57,7 @@ const PlaceDetailFeature = async ({ id, tab }: { id: string; tab?: string }) => 
 
   return (
     <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 text-white">
-      <GoBackButton link={PLACES_LIST_PATH} />
+      <GoBackButton fallbackHref={PLACES_LIST_PATH} />
 
       <div className="dark-box px-4 w-full space-y-6 pb-20">
         <PlaceHeader data={data} />

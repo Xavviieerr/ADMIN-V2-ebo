@@ -5,6 +5,7 @@ import React from "react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import { PermissionGate } from "@/features/shared";
+import { useOrigin, withOrigin } from "@/features/shared/navigation";
 import Link from "next/link";
 import FigureApproveDialog from "../moderation/FigureApproveDialog";
 import FigureRejectDialog from "../moderation/FigureRejectDialog";
@@ -13,6 +14,7 @@ import { figureEditHref } from "../model/routes";
 
 const FigureActions = ({ status, figureId }: { status: string; figureId: string }) => {
   const { locale } = useLocale();
+  const origin = useOrigin();
   const { t } = useTranslation(locale);
   const [showReject, setShowReject] = useState(false);
   const [showApprove, setShowApprove] = useState(false);
@@ -23,7 +25,7 @@ const FigureActions = ({ status, figureId }: { status: string; figureId: string 
       <div className="md:flex grid grid-cols-2 max-sm:grid-cols-1 justify-end items-center gap-4">
         <PermissionGate permission="edit_figure">
           <Link
-            href={figureEditHref(figureId)}
+            href={withOrigin(figureEditHref(figureId), origin)}
             className="secondary-btn flex items-center gap-3"
           >
             <PenBox strokeWidth={1.4} size={16} />

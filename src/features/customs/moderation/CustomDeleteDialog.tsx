@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { deleteCustom } from "../api/customs";
 import { getCustomsErrorMessage } from "../api/errors";
 import { CUSTOMS_LIST_PATH } from "../model/constants";
+import { useOrigin } from "@/features/shared/navigation";
 
 const CustomDeleteDialog = ({
   show,
@@ -25,6 +26,7 @@ const CustomDeleteDialog = ({
   const router = useRouter();
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
+  const origin = useOrigin();
 
   const handleDelete = async () => {
     setLoading(true);
@@ -34,7 +36,7 @@ const CustomDeleteDialog = ({
       setShow(false);
       // The list is server-rendered; this navigation fetches it fresh without
       // an extra detail GET (which would increment viewCount).
-      router.push(CUSTOMS_LIST_PATH);
+      router.replace(origin ?? CUSTOMS_LIST_PATH);
     } catch (error) {
       toast.error(
         getCustomsErrorMessage(

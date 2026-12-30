@@ -10,6 +10,7 @@ import Image from "next/image";
 import { deleteName } from "../api/names";
 import { getNamesErrorMessage } from "../api/errors";
 import { canDeleteName } from "../api/capabilities";
+import { useOrigin } from "@/features/shared/navigation";
 
 const DeleteNameDialog = ({
     show,
@@ -24,6 +25,7 @@ const DeleteNameDialog = ({
     const router = useRouter();
     const { locale } = useLocale();
     const { t } = useTranslation(locale);
+    const origin = useOrigin();
 
     const handleDelete = async () => {
         setLoading(true);
@@ -32,7 +34,7 @@ const DeleteNameDialog = ({
             await deleteName(nameId, tokenStorage.getAccessToken());
             toast.success(t("names.moderation.deletedSuccess", "Name deleted successfully"));
             setShow(false);
-            router.push("/guonopedia/names");
+            router.replace(origin ?? "/guonopedia/names");
         } catch (error) {
             toast.error(getNamesErrorMessage(error, t("names.moderation.deleteFailed", "Failed to delete name")));
         } finally {

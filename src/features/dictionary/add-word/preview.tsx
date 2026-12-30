@@ -11,9 +11,11 @@ import SensesList from "./preview-senses-list";
 import { useAddWordWizard } from "./contexts/AddWordWizardContext";
 import { useSubmitWord } from "./preview/useSubmitWord";
 import PreviewSummary from "./preview/preview-summary";
+import { useOrigin, withOrigin } from "@/features/shared/navigation";
 
 const Preview = () => {
   const { data } = useAddWordWizard();
+  const origin = useOrigin();
   const { submitting, handleSubmit, duplicateError, clearDuplicateError } =
     useSubmitWord();
   const { locale } = useLocale();
@@ -72,7 +74,10 @@ const Preview = () => {
           </div>
           {duplicateError.existingWordId && (
             <Link
-              href={`/guonopedia/dictionary/${duplicateError.existingWordId}`}
+              href={withOrigin(
+                `/guonopedia/dictionary/${duplicateError.existingWordId}`,
+                origin,
+              )}
               className="mt-2 inline-block font-medium underline"
             >
               {t("common.dictionary.viewExistingWord", "View existing word")}

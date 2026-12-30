@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { deleteFigure } from "../api/figures";
 import { getFigureErrorMessage } from "../api/errors";
 import { FIGURES_LIST_PATH } from "../model/routes";
+import { useOrigin } from "@/features/shared/navigation";
 
 const FigureDeleteDialog = ({
   show,
@@ -25,6 +26,7 @@ const FigureDeleteDialog = ({
   const router = useRouter();
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
+  const origin = useOrigin();
 
   const handleDelete = async () => {
     setLoading(true);
@@ -32,7 +34,7 @@ const FigureDeleteDialog = ({
       await deleteFigure(figureId, tokenStorage.getAccessToken());
       toast.success(t("figures.actions.deletedSuccess", "Figure deleted successfully"));
       setShow(false);
-      router.push(FIGURES_LIST_PATH);
+      router.replace(origin ?? FIGURES_LIST_PATH);
       router.refresh();
     } catch (error) {
       toast.error(getFigureErrorMessage(error, t("figures.actions.deleteFailed", "Failed to delete figure")));

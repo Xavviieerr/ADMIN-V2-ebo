@@ -57,7 +57,7 @@ const ClaimsListFeature = async ({
 
   return (
     <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 bg-[#18191f] text-white pb-20 font-plus-sans">
-      <GoBackButton link={PLACES_LIST_PATH} />
+      <GoBackButton fallbackHref={PLACES_LIST_PATH} />
 
       <div className="flex flex-col gap-2 text-base">
         <h1 className="text-2xl font-semibold">

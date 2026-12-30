@@ -12,7 +12,7 @@ const AddNameFeature = async () => {
 
   return (
     <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 text-white">
-      <GoBackButton link="/guonopedia/names" />
+      <GoBackButton fallbackHref="/guonopedia/names" />
 
       <AddNameForm dialects={dialects} />
     </div>

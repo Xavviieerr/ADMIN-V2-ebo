@@ -94,6 +94,10 @@ export const CONTRIBUTOR_SCOPE_LABELS: Record<
   name: { label: "Names", labelKey: "common.contributorScopes.name" },
   figure: { label: "Figures", labelKey: "common.contributorScopes.figure" },
   place: { label: "Places", labelKey: "common.contributorScopes.place" },
+  expression: {
+    label: "Expressions",
+    labelKey: "common.contributorScopes.expression",
+  },
   culture: { label: "Culture", labelKey: "common.contributorScopes.culture" },
   community: {
     label: "Community",
@@ -107,13 +111,21 @@ export const CONTRIBUTOR_SCOPE_LABELS: Record<
   other: { label: "Other", labelKey: "common.contributorScopes.other" },
 };
 
-/** Scopes that are not offered in the contributors filter dropdown. */
-const HIDDEN_CONTRIBUTOR_SCOPE_FILTERS = new Set(["lyrics", "education"]);
+/** Scopes that are currently contributable and offered in filters. */
+const AVAILABLE_CONTRIBUTOR_SCOPE_FILTERS = new Set([
+  "dictionary",
+  "name",
+  "figure",
+  "place",
+  "customs",
+  "folktales",
+  "expression",
+]);
 
 export const CONTRIBUTOR_SCOPE_OPTIONS: FilterOption[] = Object.entries(
   CONTRIBUTOR_SCOPE_LABELS,
 )
-  .filter(([value]) => !HIDDEN_CONTRIBUTOR_SCOPE_FILTERS.has(value))
+  .filter(([value]) => AVAILABLE_CONTRIBUTOR_SCOPE_FILTERS.has(value))
   .map(([value, meta]) => ({
     value,
     label: meta.label,

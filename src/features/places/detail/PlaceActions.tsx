@@ -5,6 +5,7 @@ import React from 'react'
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import { PermissionGate } from "@/features/shared";
+import { useOrigin, withOrigin } from "@/features/shared/navigation";
 import Link from 'next/link';
 import PlaceApproveDialog from '../moderation/PlaceApproveDialog';
 import PlaceRejectDialog from '../moderation/PlaceRejectDialog';
@@ -16,6 +17,7 @@ import { placeEditHref } from '../model/routes';
 // remains authoritative and 403s surface as toasts from the dialogs.
 const PlaceActions = ({ status, placeId, verificationStatus }: { status: string, placeId: string, verificationStatus?: string }) => {
     const { locale } = useLocale();
+    const origin = useOrigin();
     const { t } = useTranslation(locale);
     const [showReject, setShowReject] = useState(false);
     const [showApprove, setShowApprove] = useState(false);
@@ -28,7 +30,7 @@ const PlaceActions = ({ status, placeId, verificationStatus }: { status: string,
 
                 <PermissionGate permission="edit_place">
                     <Link
-                        href={placeEditHref(placeId)}
+                        href={withOrigin(placeEditHref(placeId), origin)}
                         className="secondary-btn flex items-center gap-3">
                         <PenBox strokeWidth={1.4} size={16} />
                         {t("places.actions.edit", "Edit")}

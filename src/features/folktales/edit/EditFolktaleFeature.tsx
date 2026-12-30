@@ -4,6 +4,11 @@ import React from "react";
 import Link from "next/link";
 import { Loader } from "lucide-react";
 import { ErrorWidget, GoBackButton } from "@/features/shared";
+import {
+  useAppBack,
+  useOrigin,
+  withOrigin,
+} from "@/features/shared/navigation";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { FolktaleDetail } from "../model/types";
@@ -25,13 +30,15 @@ const EditFolktaleFeature: React.FC<{
 }> = ({ initial, regions = [], regionsLoadError = null }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
+  const origin = useOrigin();
+  const goBack = useAppBack();
   const coreController = useEditFolktaleForm(initial);
-  const detailHref = folktaleDetailHref(initial.id);
+  const detailHref = withOrigin(folktaleDetailHref(initial.id), origin);
   const locked = isFolktaleContentLocked(initial.status);
 
   return (
     <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 text-white pb-20">
-      <GoBackButton link={detailHref} />
+      <GoBackButton fallbackHref={detailHref} />
 
       <div className="dark-box w-full">
         <div className="flex items-center justify-between gap-4 max-md:flex-col max-md:items-start">
@@ -123,9 +130,13 @@ const EditFolktaleFeature: React.FC<{
         </div>
 
         <div className="flex max-sm:flex-col gap-4 mt-6">
-          <Link href={detailHref} className="secondary-btn text-center">
+          <button
+            type="button"
+            onClick={() => goBack({ fallbackHref: detailHref })}
+            className="secondary-btn text-center"
+          >
             {t("folktales.form.backToDetail", "Back to detail")}
-          </Link>
+          </button>
           <button
             type="button"
             onClick={coreController.save}

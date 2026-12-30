@@ -30,7 +30,7 @@ const SingleUserFeature = ({
 
   return (
     <div className="min-h-screen p-4 md:p-6 text-white">
-      <GoBackButton link="/users" />
+      <GoBackButton fallbackHref="/users" />
 
       <div className="flex max-md:flex-col items-start justify-between gap-6 rounded-xl px-6 md:p-8 mb-8 relative">
         <AvatarNameSection user={user} adminData={adminData} />

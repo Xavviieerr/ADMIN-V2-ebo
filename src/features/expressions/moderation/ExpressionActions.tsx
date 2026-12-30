@@ -13,6 +13,7 @@ import {
   Undo2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useOrigin, withOrigin } from "@/features/shared/navigation";
 import { tokenStorage } from "@/features/auth/utils/tokenStorage";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -58,6 +59,7 @@ const ExpressionActions = ({
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
   const { hasPermission, currentUser } = usePermissions();
+  const origin = useOrigin();
   const canEdit = hasPermission(EXPRESSION_PERMISSIONS.edit);
   const canModerate = hasPermission(EXPRESSION_PERMISSIONS.moderate);
   const canDelete = hasPermission(EXPRESSION_PERMISSIONS.delete);
@@ -177,7 +179,7 @@ const ExpressionActions = ({
         await deleteExpression(data.id, token);
         toast.success(config.delete.success);
         setConfirmAction(null);
-        router.push(EXPRESSIONS_LIST_PATH);
+        router.replace(origin ?? EXPRESSIONS_LIST_PATH);
         router.refresh();
         return;
       }
@@ -247,7 +249,7 @@ const ExpressionActions = ({
       <div className="flex flex-wrap items-center gap-3 md:justify-end">
         {canEdit && (
           <Link
-            href={expressionEditHref(data.id)}
+            href={withOrigin(expressionEditHref(data.id), origin)}
             className="secondary-btn flex items-center gap-2"
           >
             <Pencil size={18} />

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
 	Bars3Icon,
 	XMarkIcon,
@@ -17,34 +17,85 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { useLogout } from "@/features/auth/hooks/useLogout";
 import { SETTINGS_PERMISSIONS } from "@/types/permissions";
 import Image from "next/image";
+import { getOriginFromSearchParams } from "@/features/shared/navigation";
 import { navigation } from "../config/navigation";
+import { resolveSidebarActiveContext } from "../config/sidebar-context";
 
-function isPathActive(pathname: string, href: string) {
-	return href !== "#" && (pathname === href || pathname.startsWith(`${href}/`));
+const SIDEBAR_EXPANDED_STORAGE_KEY = "guono.sidebar.expanded.v1";
+
+function readExpandedItems(): Set<string> {
+	if (typeof window === "undefined") return new Set();
+	try {
+		const raw = window.sessionStorage.getItem(SIDEBAR_EXPANDED_STORAGE_KEY);
+		if (!raw) return new Set();
+		const parsed: unknown = JSON.parse(raw);
+		if (!Array.isArray(parsed)) return new Set();
+		return new Set(parsed.filter((item): item is string => typeof item === "string"));
+	} catch {
+		return new Set();
+	}
+}
+
+function writeExpandedItems(items: Set<string>) {
+	if (typeof window === "undefined") return;
+	try {
+		window.sessionStorage.setItem(
+			SIDEBAR_EXPANDED_STORAGE_KEY,
+			JSON.stringify([...items]),
+		);
+	} catch {
+		// Storage unavailable; expanded state still lives in memory.
+	}
 }
 
 export default function Sidebar() {
 	const pathname = usePathname();
+	const searchParams = useSearchParams();
+	const origin = getOriginFromSearchParams(searchParams);
+	const activeContext = resolveSidebarActiveContext(pathname, origin);
 	const [mobileOpen, setMobileOpen] = useState(false);
-	const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
+	const [expandedItems, setExpandedItems] = useState<Set<string>>(
+		() => readExpandedItems(),
+	);
 	const { hasPermission, isSuperAdmin } = usePermissions();
 	const { logout } = useLogout();
 	const { locale } = useLocale();
 	const { t } = useTranslation(locale);
 	const canViewSettings = hasPermission(SETTINGS_PERMISSIONS.view);
 
+	const searchKey = searchParams.toString();
+
 	useEffect(() => {
-		navigation.forEach((item) => {
-			if (item.children) {
-				const isActive =
-					isPathActive(pathname, item.href) ||
-					item.children.some((child) => isPathActive(pathname, child.href));
-				if (isActive) {
-					setExpandedItems((prev) => new Set(prev).add(item.translationKey));
-				}
-			}
+		setMobileOpen(false);
+	}, [pathname, searchKey]);
+
+	useEffect(() => {
+		const activeItem = navigation.find(
+			(item) => item.translationKey === activeContext.itemKey,
+		);
+		if (!activeItem?.children?.length) return;
+		const parentKey = activeItem.translationKey;
+		setExpandedItems((prev) => {
+			if (prev.has(parentKey)) return prev;
+			const next = new Set(prev);
+			next.add(parentKey);
+			writeExpandedItems(next);
+			return next;
 		});
-	}, [pathname]);
+	}, [activeContext.itemKey]);
+
+	const toggleExpanded = (key: string) => {
+		setExpandedItems((prev) => {
+			const next = new Set(prev);
+			if (next.has(key)) {
+				next.delete(key);
+			} else {
+				next.add(key);
+			}
+			writeExpandedItems(next);
+			return next;
+		});
+	};
 
 	return (
 		<>
@@ -106,12 +157,7 @@ export default function Sidebar() {
 
 						const hasChildren = visibleChildren.length > 0;
 						const isExpanded = expandedItems.has(item.translationKey);
-						const isActive =
-							isPathActive(pathname, item.href) ||
-							(hasChildren &&
-								visibleChildren.some((child) =>
-									isPathActive(pathname, child.href),
-								));
+						const isActive = activeContext.itemKey === item.translationKey;
 
 						const handleNavClick = (href: string) => {
 							if (typeof window !== "undefined") {
@@ -131,17 +177,7 @@ export default function Sidebar() {
 							return (
 								<div key={item.translationKey} className="flex flex-col">
 									<button
-										onClick={() => {
-											setExpandedItems((prev) => {
-												const newSet = new Set(prev);
-												if (newSet.has(item.translationKey)) {
-													newSet.delete(item.translationKey);
-												} else {
-													newSet.add(item.translationKey);
-												}
-												return newSet;
-											});
-										}}
+										onClick={() => toggleExpanded(item.translationKey)}
 										className={clsx(
 											"flex items-center gap-3 px-4 py-3 rounded-lg text-base font-medium transition w-full",
 											isActive
@@ -167,7 +203,9 @@ export default function Sidebar() {
 									{isExpanded && visibleChildren.length > 0 && (
 										<div className="ml-4 mt-1 space-y-1">
 											{visibleChildren.map((child) => {
-												const isChildActive = isPathActive(pathname, child.href);
+												const isChildActive =
+													activeContext.itemKey === item.translationKey &&
+													activeContext.childKey === child.translationKey;
 												return (
 													<Link
 														key={child.translationKey}
@@ -208,7 +246,7 @@ export default function Sidebar() {
 								}}
 								className={clsx(
 									"flex items-center gap-3 px-4 py-3 rounded-lg text-base font-medium transition",
-									isPathActive(pathname, item.href)
+									isActive
 										? "bg-[#ffe6b0] text-black shadow"
 										: "text-[#f5f5f5] hover:bg-[#23232a] hover:text-[#ffe6b0]",
 								)}
@@ -216,7 +254,7 @@ export default function Sidebar() {
 								<item.icon
 									className={clsx(
 										"h-6 w-6",
-										isPathActive(pathname, item.href) ? "text-black" : "text-[#ffe6b0]",
+										isActive ? "text-black" : "text-[#ffe6b0]",
 									)}
 								/>
 								{t(item.translationKey)}

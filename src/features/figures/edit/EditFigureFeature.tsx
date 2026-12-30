@@ -2,7 +2,7 @@
 
 import { ErrorWidget, GoBackButton } from "@/features/shared";
 import React from "react";
-import { useRouter } from "next/navigation";
+import { useAppBack, useOrigin, withOrigin } from "@/features/shared/navigation";
 import { Loader } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -17,16 +17,17 @@ import { useEditFigureForm } from "./useEditFigureForm";
 // yellow-dot cards. Only fields the backend accepts through PATCH are sent;
 // blank optionals are omitted rather than nulled.
 const EditFigureFeature: React.FC<{ initial: FigureDetail }> = ({ initial }) => {
-  const router = useRouter();
+  const origin = useOrigin();
+  const goBack = useAppBack();
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
   const controller = useEditFigureForm(initial);
   const { saving, error, clearError, save } = controller;
-  const detailHref = figureDetailHref(initial.id);
+  const detailHref = withOrigin(figureDetailHref(initial.id), origin);
 
   return (
     <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 text-white pb-20">
-      <GoBackButton link={detailHref} />
+      <GoBackButton fallbackHref={detailHref} />
 
       <div className="dark-box w-full">
         <div className="flex items-center justify-between gap-4">
@@ -52,7 +53,7 @@ const EditFigureFeature: React.FC<{ initial: FigureDetail }> = ({ initial }) => 
         </div>
 
         <div className="flex max-sm:flex-col gap-4 mt-6">
-          <button type="button" onClick={() => router.push(detailHref)} className="secondary-btn">
+          <button type="button" onClick={() => goBack({ fallbackHref: detailHref })} className="secondary-btn">
             {t("common.cancel", "Cancel")}
           </button>
         </div>

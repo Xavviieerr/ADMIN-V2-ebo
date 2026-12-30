@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { GoBackButton } from "@/features/shared";
+import { useScrollRestoration } from "@/features/shared/navigation";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import { EXPRESSIONS_LIST_PATH } from "../model/constants";
@@ -28,10 +29,14 @@ const ExpressionDetailFeature = ({
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
   const [data, setData] = useState<ExpressionDetail>(initial);
+  const scrollRef = useScrollRestoration<HTMLDivElement>("expression-detail");
 
   return (
-    <div className="h-full min-h-0 overflow-y-auto p-3 text-white custom-scrollbar sm:p-4 md:p-6 lg:p-8">
-      <GoBackButton link={EXPRESSIONS_LIST_PATH} />
+    <div
+      ref={scrollRef}
+      className="h-full min-h-0 overflow-y-auto p-3 text-white custom-scrollbar sm:p-4 md:p-6 lg:p-8"
+    >
+      <GoBackButton fallbackHref={EXPRESSIONS_LIST_PATH} />
 
       <div className="dark-box w-full space-y-6 px-4 pb-20">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-start">

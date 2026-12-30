@@ -35,7 +35,7 @@ const FigureDetailFeature = async ({ id, tab }: { id: string; tab?: string }) =>
     if (error instanceof Error && error.message.startsWith("Missing access token")) throw error;
     return (
       <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 text-white">
-        <GoBackButton link={FIGURES_LIST_PATH} />
+        <GoBackButton fallbackHref={FIGURES_LIST_PATH} />
         <div
           role="alert"
           className="dark-box px-4 w-full py-10 flex flex-col items-center gap-3 text-center"
@@ -55,7 +55,7 @@ const FigureDetailFeature = async ({ id, tab }: { id: string; tab?: string }) =>
 
   return (
     <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 text-white">
-      <GoBackButton link={FIGURES_LIST_PATH} />
+      <GoBackButton fallbackHref={FIGURES_LIST_PATH} />
 
       <div className="dark-box px-4 w-full space-y-6 pb-20">
         <div className="flex max-md:flex-col md:items-center justify-between gap-4">

@@ -92,6 +92,8 @@ export type ExpressionListItem = {
   playCount?: number;
   createdAt?: string;
   updatedAt?: string;
+  submittedBy?: ExpressionActorRef;
+  submittedById?: string | null;
 };
 
 export type ExpressionDetail = ExpressionListItem & {
@@ -105,8 +107,6 @@ export type ExpressionDetail = ExpressionListItem & {
   words?: ExpressionWord[];
   examples?: ExpressionExample[];
   relations?: ExpressionRelation[];
-  submittedBy?: ExpressionActorRef;
-  submittedById?: string | null;
   approvedBy?: ExpressionActorRef;
   approvedAt?: string | null;
   rejectedBy?: ExpressionActorRef;

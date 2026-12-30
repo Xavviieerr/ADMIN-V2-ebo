@@ -8,6 +8,7 @@ import RejectName from '../moderation/RejectNameDialog';
 import DeleteName from '../moderation/DeleteNameDialog';
 import ApproveName from '../moderation/ApproveNameDialog';
 import Link from 'next/link';
+import { useOrigin, withOrigin } from '@/features/shared/navigation';
 
 const NameActions = ({ status, nameId }: { status: string, nameId: string }) => {
     const { locale } = useLocale();
@@ -15,13 +16,14 @@ const NameActions = ({ status, nameId }: { status: string, nameId: string }) => 
     const [showReject, setShowReject] = useState(false);
     const [showApprove, setShowApprove] = useState(false);
     const [showDelete, setShowDelete] = useState(false);
+    const origin = useOrigin();
     const isPending = (status ?? "").toLowerCase() === "pending";
     return (
         <>
             <div className="md:flex grid grid-cols-2 max-sm:grid-cols-1 justify-end items-center gap-4">
 
                 <Link
-                    href={`/guonopedia/names/edit?id=${nameId}`}
+                    href={withOrigin(`/guonopedia/names/edit?id=${nameId}`, origin)}
                     className="secondary-btn flex items-center gap-3">
                     <PenBox strokeWidth={1.4} size={16} />
                     {t("common.edit", "Edit")}

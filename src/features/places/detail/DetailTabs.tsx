@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import React from "react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useOrigin, withOrigin } from "@/features/shared/navigation";
 import { placeTabHref } from "../model/routes";
 
 export type DetailTab = "overview" | "related" | "reviews" | "nearby";
@@ -21,6 +22,7 @@ const DetailTabs = ({
   hasProfile: boolean;
 }) => {
   const router = useRouter();
+  const origin = useOrigin();
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
 
@@ -32,7 +34,7 @@ const DetailTabs = ({
   ];
 
   const goTo = (value: DetailTab) => {
-    router.replace(placeTabHref(placeId, value), { scroll: false });
+    router.replace(withOrigin(placeTabHref(placeId, value), origin), { scroll: false });
   };
 
   return (

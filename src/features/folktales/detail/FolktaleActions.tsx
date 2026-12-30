@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { PermissionGate } from "@/features/shared";
+import { useOrigin, withOrigin } from "@/features/shared/navigation";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { FolktaleDetail } from "../model/types";
@@ -38,6 +39,7 @@ const FolktaleActions = ({
 }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
+  const origin = useOrigin();
   const [showApprove, setShowApprove] = useState(false);
   const [showReject, setShowReject] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
@@ -51,7 +53,7 @@ const FolktaleActions = ({
       <div className="md:flex grid grid-cols-2 max-sm:grid-cols-1 justify-end items-center gap-3">
         <PermissionGate permission={FOLKTALE_PERMISSIONS.edit}>
           <Link
-            href={folktaleEditHref(data.id)}
+            href={withOrigin(folktaleEditHref(data.id), origin)}
             className="secondary-btn flex items-center justify-center gap-3"
           >
             <PenBox strokeWidth={1.4} size={16} />

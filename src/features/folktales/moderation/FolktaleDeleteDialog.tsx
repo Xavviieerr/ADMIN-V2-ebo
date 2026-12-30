@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { deleteFolktale } from "../api/folktales";
 import { getFolktalesErrorMessage } from "../api/errors";
 import { FOLKTALES_LIST_PATH } from "../model/constants";
+import { useOrigin } from "@/features/shared/navigation";
 
 const FolktaleDeleteDialog = ({
   show,
@@ -25,6 +26,7 @@ const FolktaleDeleteDialog = ({
   const router = useRouter();
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
+  const origin = useOrigin();
 
   const handleDelete = async () => {
     setLoading(true);
@@ -32,7 +34,7 @@ const FolktaleDeleteDialog = ({
       await deleteFolktale(folktaleId, tokenStorage.getAccessToken());
       toast.success(t("folktales.actions.deleteSuccess", "Folktale deleted"));
       setShow(false);
-      router.push(FOLKTALES_LIST_PATH);
+      router.replace(origin ?? FOLKTALES_LIST_PATH);
     } catch (error) {
       toast.error(
         getFolktalesErrorMessage(

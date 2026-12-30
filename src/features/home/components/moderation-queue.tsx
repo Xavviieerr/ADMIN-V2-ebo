@@ -6,6 +6,10 @@ import moment from "moment";
 import { Check, Eye, ShieldCheck, X } from "lucide-react";
 import { toast } from "sonner";
 import { PermissionGate, StatusCard } from "@/features/shared";
+import {
+  useCurrentViewOrigin,
+  withOrigin,
+} from "@/features/shared/navigation";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useLocale } from "@/contexts/LocaleContext";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -209,6 +213,7 @@ function SubmitterName({ name }: { name?: string }) {
 
 const ModerationQueue = () => {
   const { locale } = useLocale();
+  const viewOrigin = useCurrentViewOrigin();
   const { t } = useTranslation(locale);
   const { hasPermission, isSuperAdmin } = usePermissions();
   const [selectedType, setSelectedType] = useState<"all" | ModerationType>(
@@ -767,7 +772,10 @@ const ModerationQueue = () => {
                         permission={selectedConfig.viewPermission}
                       >
                         <Link
-                          href={`${selectedConfig.detailPath}/${selectedItem.id}`}
+                          href={withOrigin(
+                            `${selectedConfig.detailPath}/${selectedItem.id}`,
+                            viewOrigin,
+                          )}
                           className={compactActionClass}
                         >
                           <Eye size={14} />

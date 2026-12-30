@@ -62,7 +62,7 @@ const AddNameForm = ({
 
       setFormData(emptyForm());
       toast.success(t("names.moderation.createdSuccess", "Name added successfully"));
-      router.push(`/guonopedia/names/${created.id}`);
+      router.replace(`/guonopedia/names/${created.id}`);
     } catch (error) {
       toast.error(
         getNamesErrorMessage(error, t("common.anErrorOccurred", "An error occurred")),

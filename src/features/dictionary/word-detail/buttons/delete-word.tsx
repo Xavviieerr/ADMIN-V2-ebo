@@ -9,10 +9,12 @@ import { ConfirmPopover } from "@/features/dictionary/word-detail/shared";
 import { Loader2 } from "lucide-react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useOrigin } from "@/features/shared/navigation";
 
 const DeleteWordButton = ({ data }: { data: SingleWord }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
+  const origin = useOrigin();
   const [deleteWord, { isLoading: loading }] = useDeleteWordMutation();
   const [show, setShow] = useState(false);
 
@@ -24,7 +26,7 @@ const DeleteWordButton = ({ data }: { data: SingleWord }) => {
       successMessage: t("common.dictionary.wordDeleted", "Word deleted successfully!"),
       errorMessage: t("common.dictionary.failedToDeleteWord", "Failed to delete word"),
       onSuccess: () => {
-        router.replace("/guonopedia/dictionary");
+        router.replace(origin ?? "/guonopedia/dictionary");
       },
     });
   };

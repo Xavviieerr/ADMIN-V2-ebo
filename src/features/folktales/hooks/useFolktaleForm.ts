@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { tokenStorage } from "@/features/auth/utils/tokenStorage";
 import { useDurableDraft } from "@/features/shared/drafts/use-durable-draft";
+import { useOrigin, withOrigin } from "@/features/shared/navigation";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import { createFolktale, updateFolktale } from "../api/folktales";
@@ -488,6 +489,7 @@ export function useEditFolktaleForm(initial: FolktaleDetail) {
   const router = useRouter();
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
+  const origin = useOrigin();
 
   const [core, setCore] = useState<FolktaleCoreDraft>(() =>
     coreDraftFromDetail(initial),
@@ -553,7 +555,7 @@ export function useEditFolktaleForm(initial: FolktaleDetail) {
       setCore(next);
       setBaseline(next);
       toast.success(t("folktales.form.updatedSuccess", "Changes saved successfully"));
-      router.push(folktaleDetailHref(initial.id));
+      router.replace(withOrigin(folktaleDetailHref(initial.id), origin));
     } catch (error) {
       const message = getFolktalesErrorMessage(
         error,

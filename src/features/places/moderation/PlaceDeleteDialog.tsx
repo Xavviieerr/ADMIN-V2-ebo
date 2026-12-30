@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { deletePlace } from "../api/places";
 import { getPlaceErrorMessage } from "../api/errors";
 import { PLACES_LIST_PATH } from "../model/routes";
+import { useOrigin } from "@/features/shared/navigation";
 
 const PlaceDeleteDialog = ({
   show,
@@ -23,6 +24,7 @@ const PlaceDeleteDialog = ({
   const router = useRouter();
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
+  const origin = useOrigin();
 
   const handleDelete = async () => {
     setLoading(true);
@@ -31,7 +33,7 @@ const PlaceDeleteDialog = ({
       await deletePlace(placeId, tokenStorage.getAccessToken());
       toast.success(t("places.actions.deletedSuccess", "Place deleted successfully"));
       setShow(false);
-      router.replace(PLACES_LIST_PATH);
+      router.replace(origin ?? PLACES_LIST_PATH);
     } catch (error) {
       toast.error(getPlaceErrorMessage(error, t("places.actions.deleteFailed", "Failed to delete place")));
     } finally {

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import React from "react";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useOrigin, withOrigin } from "@/features/shared/navigation";
 import { figureDetailHref } from "../model/routes";
 
 export type FigureDetailTab = "overview" | "biography" | "family" | "links";
@@ -16,6 +17,7 @@ const FigureDetailTabs = ({
   figureId: string;
 }) => {
   const router = useRouter();
+  const origin = useOrigin();
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
 
@@ -27,7 +29,7 @@ const FigureDetailTabs = ({
   ];
 
   const goTo = (value: FigureDetailTab) => {
-    router.replace(`${figureDetailHref(figureId)}?tab=${value}`, { scroll: false });
+    router.replace(withOrigin(`${figureDetailHref(figureId)}?tab=${value}`, origin), { scroll: false });
   };
 
   return (

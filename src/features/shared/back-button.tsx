@@ -2,28 +2,31 @@
 
 import { ArrowLeft } from "lucide-react";
 import LocaleWrapper from "./locale-wrapper";
-import { useRouter } from "next/navigation";
+import { useAppBack } from "./navigation";
 
 const GoBackButton = ({
   link,
+  fallbackHref,
   onClick,
   className = "text-gray-300 hover:text-white hover:bg-[#2a2a2a] px-5 py-2 rounded-lg flex items-center gap-2",
 }: {
+  /**
+   * @deprecated Use fallbackHref. Kept so older call sites keep compiling.
+   */
   link?: string;
+  fallbackHref?: string;
   onClick?: () => void;
   className?: string;
 }) => {
-  const router = useRouter();
+  const goBack = useAppBack();
 
-  const handleClick = () => {
-    if (onClick) return onClick();
-    if (link) return router.replace(link);
-    return router.back();
-  };
   return (
     <div className="mb-6">
       <button
-        onClick={handleClick}
+        type="button"
+        onClick={() =>
+          goBack({ fallbackHref: fallbackHref ?? link, onClick })
+        }
         className={className}
       >
         <ArrowLeft className="h-4 w-4" />

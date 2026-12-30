@@ -52,7 +52,7 @@ const AllContributorsFeature = ({
 
   return (
     <div className="min-h-screen w-full bg-[#18191f] p-3 text-white sm:p-4 md:p-6 lg:p-8">
-      <GoBackButton link="/users?role=contributor" />
+      <GoBackButton fallbackHref="/users?role=contributor" />
 
       <header className="mb-6 flex flex-col gap-2">
         <div className="flex min-w-0 items-start gap-3">

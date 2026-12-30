@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { tokenStorage } from "@/features/auth/utils/tokenStorage";
+import { useOrigin, withOrigin } from "@/features/shared/navigation";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import { fetchSinglePlace, updatePlace } from "../api/places";
@@ -26,6 +27,7 @@ export function useEditPlaceForm(placeId: string) {
   const router = useRouter();
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
+  const origin = useOrigin();
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -99,7 +101,7 @@ export function useEditPlaceForm(placeId: string) {
         tokenStorage.getAccessToken(),
       );
       toast.success(t("places.form.updatedSuccess", "Place updated successfully"));
-      router.replace(placeDetailHref(placeId));
+      router.replace(withOrigin(placeDetailHref(placeId), origin));
     } catch (err) {
       const msg = getPlaceErrorMessage(
         err,

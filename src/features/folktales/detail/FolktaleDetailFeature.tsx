@@ -132,7 +132,7 @@ const FolktaleDetailFeature = ({
 
   return (
     <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 text-white">
-      <GoBackButton link={FOLKTALES_LIST_PATH} />
+      <GoBackButton fallbackHref={FOLKTALES_LIST_PATH} />
 
       <div className="dark-box px-4 w-full space-y-6 pb-20">
         <div className="flex max-md:flex-col md:items-center justify-between gap-4">

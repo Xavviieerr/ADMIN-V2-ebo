@@ -4,6 +4,7 @@ import { tokenStorage } from "@/features/auth/utils/tokenStorage";
 import { Loader } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { useAppBack, useOrigin, withOrigin } from "@/features/shared/navigation";
 import type { NameFormDataType, SingleName } from "../model/types";
 import { validateNameForm, VALIDATION_EN } from "../model/validation";
 import { buildUpdatePayload } from "../model/payloads";
@@ -41,6 +42,8 @@ const EditNameForm = ({
   const router = useRouter();
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
+  const origin = useOrigin();
+  const goBack = useAppBack();
 
   const [formData, setFormData] = useState<NameFormDataType>({
     nameType: "given name",
@@ -196,7 +199,7 @@ const EditNameForm = ({
       toast.success(
         t("names.moderation.updatedSuccess", "Name updated successfully"),
       );
-      router.replace(`/guonopedia/names/${targetId}`);
+      router.replace(withOrigin(`/guonopedia/names/${targetId}`, origin));
     } catch (error) {
       toast.error(
         getNamesErrorMessage(
@@ -225,7 +228,14 @@ const EditNameForm = ({
 
         <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
           <button
-            onClick={() => router.replace(`/guonopedia/names/${name.id}`)}
+            onClick={() =>
+              goBack({
+                fallbackHref: withOrigin(
+                  `/guonopedia/names/${name.id}`,
+                  origin,
+                ),
+              })
+            }
             disabled={loading}
             className="secondary-btn font-medium disabled:opacity-50 disabled:cursor-not-allowed max-sm:flex-1"
           >

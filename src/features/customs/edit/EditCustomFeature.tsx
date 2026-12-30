@@ -4,6 +4,11 @@ import React from "react";
 import Link from "next/link";
 import { Loader } from "lucide-react";
 import { ErrorWidget, GoBackButton } from "@/features/shared";
+import {
+  useAppBack,
+  useOrigin,
+  withOrigin,
+} from "@/features/shared/navigation";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { CustomDetail } from "../model/types";
@@ -15,13 +20,18 @@ import { useEditCustomForm } from "../hooks/useCustomForm";
 const EditCustomFeature: React.FC<{ initial: CustomDetail }> = ({ initial }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
+  const origin = useOrigin();
+  const goBack = useAppBack();
   const coreController = useEditCustomForm(initial);
-  const detailHref = customDetailHref(initial.id);
-  const sectionsHref = `${detailHref}?tab=sections`;
+  const detailHref = withOrigin(customDetailHref(initial.id), origin);
+  const sectionsHref = withOrigin(
+    `${customDetailHref(initial.id)}?tab=sections`,
+    origin,
+  );
 
   return (
     <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 text-white pb-20">
-      <GoBackButton link={detailHref} />
+      <GoBackButton fallbackHref={detailHref} />
 
       <div className="dark-box w-full">
         <div className="flex items-center justify-between gap-4">
@@ -77,9 +87,13 @@ const EditCustomFeature: React.FC<{ initial: CustomDetail }> = ({ initial }) => 
         </div>
 
         <div className="flex max-sm:flex-col gap-4 mt-6">
-          <Link href={detailHref} className="secondary-btn text-center">
+          <button
+            type="button"
+            onClick={() => goBack({ fallbackHref: detailHref })}
+            className="secondary-btn text-center"
+          >
             {t("customs.form.backToDetail", "Back to detail")}
-          </Link>
+          </button>
           <button
             type="button"
             onClick={coreController.save}

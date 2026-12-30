@@ -1,6 +1,5 @@
 import React from "react";
-import Link from "next/link";
-import { LocaleWrapper } from "@/features/shared";
+import { GoBackButton, LocaleWrapper } from "@/features/shared";
 import { CUSTOMS_LIST_PATH } from "../model/constants";
 
 /**
@@ -20,9 +19,10 @@ const CustomLoadError = ({ message }: { message?: string }) => (
         />
       </p>
       {message && <p className="text-sm text-gray-300 break-words">{message}</p>}
-      <Link href={CUSTOMS_LIST_PATH} className="secondary-btn">
-        <LocaleWrapper item="customs.detail.backToList" fallback="Back to customs" />
-      </Link>
+      <GoBackButton
+        fallbackHref={CUSTOMS_LIST_PATH}
+        className="secondary-btn inline-flex items-center gap-2"
+      />
     </div>
   </div>
 );

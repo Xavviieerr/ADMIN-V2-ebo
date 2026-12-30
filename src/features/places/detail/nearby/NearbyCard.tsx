@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
+import { useOrigin, withOrigin } from "@/features/shared/navigation";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import { placeDetailHref } from "../../model/routes";
@@ -13,6 +14,7 @@ import type { NearbyPlace } from "../../model/types";
 const NearbyCard = ({ item }: { item: NearbyPlace }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
+  const origin = useOrigin();
 
   const name = item.name?.trim() || t("places.nearby.unnamed", "Unnamed place");
   const typeOption = PLACE_TYPE_OPTIONS.find((option) => option.value === item.type);
@@ -65,7 +67,7 @@ const NearbyCard = ({ item }: { item: NearbyPlace }) => {
 
   return (
     <Link
-      href={placeDetailHref(item.id)}
+      href={withOrigin(placeDetailHref(item.id), origin)}
       className="flex flex-col gap-3 rounded-md bg-gray-txt-100 p-3 transition-colors hover:bg-secondary-bg focus-visible:outline focus-visible:outline-2 focus-visible:outline-foreground"
     >
       {body}

@@ -55,7 +55,7 @@ const ContributorDetailFeature = ({
   if (isError || !contributor) {
     return (
       <div className="min-h-screen bg-[#18191f] p-4 text-white md:p-6 lg:p-8">
-        <GoBackButton link="/users/contributors" />
+        <GoBackButton fallbackHref="/users/contributors" />
         <div className="flex min-h-80 flex-col items-center justify-center gap-3 rounded-xl border border-white/10 bg-[#1E1E1E] p-8 text-center">
           <AlertCircle className="h-8 w-8 text-red-400" />
           <p className="text-sm text-gray-300">
@@ -78,7 +78,7 @@ const ContributorDetailFeature = ({
 
   return (
     <div className="min-h-screen min-w-0 overflow-x-clip bg-[#18191f] p-4 text-white md:p-6 lg:p-8">
-      <GoBackButton link="/users/contributors" />
+      <GoBackButton fallbackHref="/users/contributors" />
 
       <ContributorDetailHeader contributor={contributor} />
 

@@ -77,14 +77,56 @@ const ContributorScopesTab = ({
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-      {scopes.map((scope) => (
-        <ContributorScopeCard
-          key={scope.id}
-          contributorId={contributorId}
-          scope={scope}
-        />
-      ))}
+    <div className="w-full min-w-0">
+      <div className="hidden w-full min-w-0 overflow-hidden rounded bg-[#1E1E1E] lg:block">
+        <div className="overflow-x-auto custom-scrollbar">
+          <table className="w-full min-w-[760px]">
+            <thead className="border-b border-white/10 bg-gray-txt-100 text-sm font-medium sm:text-base">
+              <tr>
+                <th scope="col" className="p-4 text-left font-medium text-white xl:px-5">
+                  {t("common.scope", "Scope")}
+                </th>
+                <th scope="col" className="p-4 text-left font-medium text-white xl:px-5">
+                  {t("common.status", "Status")}
+                </th>
+                <th scope="col" className="p-4 text-left font-medium text-white xl:px-5">
+                  {t("common.submissions", "Submissions")}
+                </th>
+                <th scope="col" className="p-4 text-left font-medium text-white xl:px-5">
+                  {t("common.approved", "Approved")}
+                </th>
+                <th scope="col" className="p-4 text-left font-medium text-white xl:px-5">
+                  {t("common.reviewedBy", "Reviewed by")}
+                </th>
+                <th scope="col" className="p-4 text-right font-medium text-white xl:px-5">
+                  {t("common.actions", "Actions")}
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/10">
+              {scopes.map((scope) => (
+                <ContributorScopeCard
+                  key={scope.id}
+                  contributorId={contributorId}
+                  scope={scope}
+                  variant="row"
+                />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="flex w-full min-w-0 flex-col gap-4 lg:hidden">
+        {scopes.map((scope) => (
+          <ContributorScopeCard
+            key={scope.id}
+            contributorId={contributorId}
+            scope={scope}
+            variant="card"
+          />
+        ))}
+      </div>
     </div>
   );
 };

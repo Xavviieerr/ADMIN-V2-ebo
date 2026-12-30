@@ -183,6 +183,8 @@ export async function enrichExpressionListItems(
           // audioUrl: detail.audioUrl ?? item.audioUrl,
           playCount: detail.playCount ?? item.playCount,
           updatedAt: detail.updatedAt ?? item.updatedAt,
+          submittedBy: detail.submittedBy ?? item.submittedBy,
+          submittedById: detail.submittedById ?? item.submittedById,
         };
       } catch {
         return item;

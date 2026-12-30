@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { tokenStorage } from "@/features/auth/utils/tokenStorage";
+import { useOrigin, withOrigin } from "@/features/shared/navigation";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import { updateFigure } from "../api/figures";
@@ -21,6 +22,7 @@ export function useEditFigureForm(initial: FigureDetail) {
   const router = useRouter();
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
+  const origin = useOrigin();
 
   const [form, setForm] = useState<FigureUpdateDraft>(() => ({
     fullName: initial.fullName ?? "",
@@ -81,7 +83,7 @@ export function useEditFigureForm(initial: FigureDetail) {
 
     if (!dirty) {
       toast.success(t("figures.form.updatedSuccess", "Figure updated successfully"));
-      router.push(figureDetailHref(initial.id));
+      router.replace(withOrigin(figureDetailHref(initial.id), origin));
       return;
     }
 
@@ -93,7 +95,7 @@ export function useEditFigureForm(initial: FigureDetail) {
         tokenStorage.getAccessToken(),
       );
       toast.success(t("figures.form.updatedSuccess", "Figure updated successfully"));
-      router.replace(figureDetailHref(initial.id));
+      router.replace(withOrigin(figureDetailHref(initial.id), origin));
       router.refresh();
     } catch (err) {
       const msg = getFigureErrorMessage(

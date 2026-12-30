@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Trash2 } from "lucide-react";
 import { PermissionGate } from "@/features/shared";
+import { useOrigin, withOrigin } from "@/features/shared/navigation";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import { placeDetailHref } from "../../model/routes";
@@ -13,6 +14,7 @@ import type { RelatedController } from "./useRelatedPlaces";
 const RelatedPlaceList = ({ controller }: { controller: RelatedController }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
+  const origin = useOrigin();
   const { relations, setConfirmRemove } = controller;
 
   return (
@@ -34,7 +36,7 @@ const RelatedPlaceList = ({ controller }: { controller: RelatedController }) => 
               className="flex items-center justify-between gap-3 border border-white/10 rounded-lg px-4 py-3"
             >
               <Link
-                href={placeDetailHref(rel.relatedPlaceId)}
+                href={withOrigin(placeDetailHref(rel.relatedPlaceId), origin)}
                 className="font-medium capitalize hover:underline truncate"
               >
                 {rel.relatedPlace?.name ?? rel.relatedPlaceId}

@@ -27,8 +27,8 @@ const EntriesList = ({ data }: { data: SingleWord[] }) => {
             >
               <div className="flex flex-col max-md:gap-4 gap-2 max-md:w-full min-w-0">
                 <div className="flex justify-between items-center w-full gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <h3 className="font-medium text-lg leading-none truncate">
+                  <div className="flex min-w-0 items-start gap-2">
+                    <h3 className="min-w-0 break-words text-lg font-medium leading-normal">
                       {(entry.ota ?? "").toLowerCase()}
                     </h3>
                     <span className="text-gray-txt-50 text-sm whitespace-nowrap shrink-0">

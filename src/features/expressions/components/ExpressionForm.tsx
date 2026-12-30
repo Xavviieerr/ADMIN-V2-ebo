@@ -1,11 +1,16 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader, Save } from "lucide-react";
 import { toast } from "sonner";
 import { GoBackButton, NoAccessState } from "@/features/shared";
+import {
+  useAppBack,
+  useOrigin,
+  useScrollRestoration,
+  withOrigin,
+} from "@/features/shared/navigation";
 import { tokenStorage } from "@/features/auth/utils/tokenStorage";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -43,6 +48,9 @@ const ExpressionForm = ({
   const { t } = useTranslation(locale);
   const { hasPermission } = usePermissions();
   const canEditExpression = hasPermission(EXPRESSION_PERMISSIONS.edit);
+  const origin = useOrigin();
+  const goBack = useAppBack();
+  const scrollRef = useScrollRestoration<HTMLDivElement>("expression-edit");
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -83,7 +91,7 @@ const ExpressionForm = ({
         // Navigation refresh will re-fetch the saved detail.
       }
       toast.success(t("expressions.form.updateSuccess", "Expression updated."));
-      router.push(expressionDetailHref(expression.id));
+      router.replace(withOrigin(expressionDetailHref(expression.id), origin));
       router.refresh();
     } catch (error) {
       const message = getExpressionsErrorMessage(
@@ -100,12 +108,18 @@ const ExpressionForm = ({
     }
   };
 
-  const backHref = expressionDetailHref(expression.id);
+  const backHref = withOrigin(
+    expressionDetailHref(expression.id),
+    origin,
+  );
 
   if (!canEditExpression) {
     return (
-      <div className="h-full min-h-0 overflow-y-auto p-3 text-white custom-scrollbar sm:p-4 md:p-6 lg:p-8">
-        <GoBackButton link={EXPRESSIONS_LIST_PATH} />
+      <div
+        ref={scrollRef}
+        className="h-full min-h-0 overflow-y-auto p-3 text-white custom-scrollbar sm:p-4 md:p-6 lg:p-8"
+      >
+        <GoBackButton fallbackHref={EXPRESSIONS_LIST_PATH} />
         <div className="dark-box w-full px-4 py-8 md:px-8">
           <NoAccessState />
         </div>
@@ -114,8 +128,11 @@ const ExpressionForm = ({
   }
 
   return (
-    <div className="h-full min-h-0 overflow-y-auto p-3 text-white custom-scrollbar sm:p-4 md:p-6 lg:p-8">
-      <GoBackButton link={backHref} />
+    <div
+      ref={scrollRef}
+      className="h-full min-h-0 overflow-y-auto p-3 text-white custom-scrollbar sm:p-4 md:p-6 lg:p-8"
+    >
+      <GoBackButton fallbackHref={backHref} />
 
       <div className="dark-box w-full space-y-6 px-4 pb-20">
         <div className="flex flex-col gap-2">
@@ -170,9 +187,13 @@ const ExpressionForm = ({
           )}
 
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-            <Link href={backHref} className="secondary-btn text-center">
+            <button
+              type="button"
+              onClick={() => goBack({ fallbackHref: backHref })}
+              className="secondary-btn text-center"
+            >
               {t("common.cancel", "Cancel")}
-            </Link>
+            </button>
             <button
               type="submit"
               disabled={saving}

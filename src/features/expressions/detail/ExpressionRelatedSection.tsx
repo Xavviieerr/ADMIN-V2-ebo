@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Link2, Loader, Plus, Trash2 } from "lucide-react";
 import ModalLayout from "@/features/shared/modal-layout";
+import { useOrigin, withOrigin } from "@/features/shared/navigation";
 import { toast } from "sonner";
 import { tokenStorage } from "@/features/auth/utils/tokenStorage";
 import { useLocale } from "@/contexts/LocaleContext";
@@ -31,6 +32,7 @@ const RelatedExpressionsSection = ({
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
   const { hasPermission } = usePermissions();
+  const origin = useOrigin();
   const canEditRelation = hasPermission(EXPRESSION_PERMISSIONS.edit);
   const [showAdd, setShowAdd] = useState(false);
   const [relationToRemove, setRelationToRemove] =
@@ -125,7 +127,10 @@ const RelatedExpressionsSection = ({
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <Link
-                      href={expressionDetailHref(relation.relatedExpressionId)}
+                      href={withOrigin(
+                        expressionDetailHref(relation.relatedExpressionId),
+                        origin,
+                      )}
                       className="inline-flex items-center gap-2 text-sm font-medium text-foreground-50 hover:underline"
                     >
                       <Link2 className="h-4 w-4 shrink-0" />

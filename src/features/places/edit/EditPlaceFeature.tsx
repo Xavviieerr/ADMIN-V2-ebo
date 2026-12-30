@@ -3,6 +3,7 @@
 import { ErrorWidget, GoBackButton } from "@/features/shared";
 import React from "react";
 import { Loader } from "lucide-react";
+import { useOrigin, withOrigin } from "@/features/shared/navigation";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import { placeDetailHref } from "../model/routes";
@@ -16,14 +17,15 @@ import { useEditPlaceForm } from "./useEditPlaceForm";
 const EditPlaceFeature = ({ placeId }: { placeId: string }) => {
   const { locale } = useLocale();
   const { t } = useTranslation(locale);
+  const origin = useOrigin();
   const controller = useEditPlaceForm(placeId);
   const { loading, saving, error, clearError, handleSave } = controller;
-  const detailHref = placeDetailHref(placeId);
+  const detailHref = withOrigin(placeDetailHref(placeId), origin);
 
   if (loading) {
     return (
       <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 text-white">
-        <GoBackButton link={detailHref} />
+        <GoBackButton fallbackHref={detailHref} />
         <div className="dark-box w-full py-16 flex justify-center">
           <Loader className="animate-spin" />
         </div>
@@ -33,7 +35,7 @@ const EditPlaceFeature = ({ placeId }: { placeId: string }) => {
 
   return (
     <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 text-white pb-20">
-      <GoBackButton link={detailHref} />
+      <GoBackButton fallbackHref={detailHref} />
 
       <div className="dark-box w-full">
         <div className="flex items-center justify-between gap-4">

@@ -18,7 +18,7 @@ const UserApplicationFeature = ({
 }) => {
   return (
     <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 text-white">
-      <GoBackButton />
+      <GoBackButton fallbackHref={`/users/${userId}`} />
 
       <StagesTable stage={stage as ContributorApplicationStage} />
 

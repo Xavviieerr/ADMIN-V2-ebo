@@ -48,7 +48,7 @@ const SingleUserFeature = ({
 
   return (
     <div className="min-h-screen min-w-0 overflow-x-clip p-4 md:p-6 text-white">
-      <GoBackButton link="/users" />
+      <GoBackButton fallbackHref="/users" />
 
       <div className="dark-box rounded-xl px-6 py-6 md:px-8 md:py-8 mb-8">
         <div className="flex max-md:flex-col items-start justify-between gap-6">

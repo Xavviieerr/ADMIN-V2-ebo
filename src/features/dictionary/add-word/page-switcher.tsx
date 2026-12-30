@@ -1,6 +1,6 @@
 "use client";
 import { GoBackButton } from "@/features/shared";
-import { useRouter } from "next/navigation";
+import { useAppBack } from "@/features/shared/navigation";
 import React from "react";
 import SensesWrapper from "./senses-editor";
 import WordDetailsForm from "./word-details-form";
@@ -20,12 +20,12 @@ const PageSwitcher = ({
   const { data, senses } = useAddWordWizard();
   const { step, goStep } = useWizardStep();
 
-  const router = useRouter();
+  const goBack = useAppBack();
 
   const handleBack = () => {
     if (step === "preview") return goStep("senses");
     if (step === "senses") return goStep("details");
-    return router.push("/guonopedia/dictionary");
+    return goBack({ fallbackHref: "/guonopedia/dictionary" });
   };
 
   const effectiveStep: WizardStep = (() => {
